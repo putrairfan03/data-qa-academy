@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data QA Academy — Data Annotation &amp; Quality Assurance Studio</title>
+  <meta name="description" content="Complete interactive training, modality simulators (CV, NLP/RLHF, Audio), statistical IAA calculators, desk handbook, and certification exam for Data Quality Assurance specialists." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2318181b'/><text x='16' y='21' text-anchor='middle' fill='%23fafafa' font-family='monospace' font-size='14' font-weight='bold'>QA</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Sticky Minimalist Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-mark" onclick="switchTab('overview')">
+        <div class="brand-dot">QA</div>
+        <div>
+          <div class="brand-title">Data QA Academy</div>
+          <span class="brand-sub">Annotation &amp; Quality Assurance Studio</span>
+        </div>
+      </a>
+
+      <div class="topbar-controls">
+        <button class="search-trigger" onclick="openCmd()" aria-label="Quick Search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Jump to topic...</span>
+          <span class="kbd">Ctrl K</span>
+        </button>
+
+        <div class="progress-pill" title="Overall Job-Readiness Progress">
+          <svg class="ring-svg" width="20" height="20" viewBox="0 0 20 20">
+            <circle class="ring-bg" cx="10" cy="10" r="8" fill="none" stroke-width="2.4" />
+            <circle id="top-ring-fg" class="ring-fg" cx="10" cy="10" r="8" fill="none" stroke-width="2.4" stroke-dasharray="50.265" stroke-dashoffset="50.265" stroke-linecap="round" />
+          </svg>
+          <span id="top-progress-pct">0%</span>
+        </div>
+
+        <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle Light/Dark Theme" title="Toggle Theme">
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sliding Pill Navigation Bar -->
+  <div class="nav-wrap">
+    <nav class="nav-rail" aria-label="Primary">
+      <div id="nav-indicator" class="nav-indicator"></div>
+      <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+      <button class="nav-btn" data-tab="curriculum" onclick="switchTab('curriculum')">Curriculum <span id="nav-count-modules" class="nav-count">0/7</span></button>
+      <button class="nav-btn" data-tab="labs" onclick="switchTab('labs')">QA Simulators <span id="nav-count-labs" class="nav-count">0/14</span></button>
+      <button class="nav-btn" data-tab="metrics" onclick="switchTab('metrics')">Metrics &amp; IAA</button>
+      <button class="nav-btn" data-tab="handbook" onclick="switchTab('handbook')">Desk Handbook</button>
+      <button class="nav-btn" data-tab="exam" onclick="switchTab('exam')">Certification <span id="nav-count-exam" class="nav-count">0/15</span></button>
+    </nav>
+  </div>
+
+  <!-- Main Views -->
+  <main class="main-container">
+
+    <!-- ====================================================== -->
+    <!-- VIEW 1: OVERVIEW                                       -->
+    <!-- ====================================================== -->
+    <section id="view-overview" class="view-panel active stack-lg">
+      <div class="card stack-md" style="padding:28px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge badge-brand">All-In-One Job Prep</span>
+          <span class="badge">Computer Vision • NLP &amp; RLHF • Audio • Statistical QA</span>
+        </div>
+        <div class="stack-xs" style="max-width:740px;">
+          <h1 style="font-size:28px;letter-spacing:-0.03em;">Master Data Annotation &amp; Quality Assurance.</h1>
+          <p style="font-size:15px;color:var(--text-secondary);line-height:1.65;">
+            Everything you need before Day 1 as a Data QA Specialist—from pixel-tight bounding boxes and LLM hallucination audits to Cohen's Kappa calibration and actionable feedback templates.
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px;">
+          <button class="btn btn-primary" onclick="switchTab('curriculum')">Start Module 01 →</button>
+          <button class="btn" onclick="switchTab('labs')">Open QA Simulator Workbench</button>
+          <button class="btn" onclick="switchTab('handbook')">Browse Desk Cheat Sheets</button>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Cards -->
+      <div class="grid-4">
+        <div class="card stack-xs">
+          <div style="font-size:12px;color:var(--text-muted);">Overall Readiness</div>
+          <div id="ov-stat-pct" class="mono" style="font-size:24px;font-weight:700;">0%</div>
+          <div style="font-size:12px;color:var(--text-secondary);">36 interactive milestones</div>
+        </div>
+        <div class="card card-interactive stack-xs" onclick="switchTab('curriculum')">
+          <div style="font-size:12px;color:var(--text-muted);">Guided Modules</div>
+          <div id="ov-stat-mods" class="mono" style="font-size:24px;font-weight:700;">0 / 7</div>
+          <div style="font-size:12px;color:var(--brand);">Continue reading →</div>
+        </div>
+        <div class="card card-interactive stack-xs" onclick="switchTab('labs')">
+          <div style="font-size:12px;color:var(--text-muted);">Simulator Audits</div>
+          <div id="ov-stat-labs" class="mono" style="font-size:24px;font-weight:700;">0 / 14</div>
+          <div style="font-size:12px;color:var(--brand);">Practice spotting defects →</div>
+        </div>
+        <div class="card card-interactive stack-xs" onclick="switchTab('exam')">
+          <div style="font-size:12px;color:var(--text-muted);">Certification Score</div>
+          <div id="ov-stat-exam" class="mono" style="font-size:24px;font-weight:700;">Not started</div>
+          <div style="font-size:12px;color:var(--brand);">Target: 80% (12/15) →</div>
+        </div>
+      </div>
+
+      <!-- Study Roadmap + Interactive Day-1 Checklist -->
+      <div class="grid-2">
+        <div class="card stack-sm">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <h2 style="font-size:16px;">Day-1 Study Checklist</h2>
+            <span style="font-size:12px;color:var(--text-muted);">Click to check off</span>
+          </div>
+          <div id="overview-checklist" class="stack-xs"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <h2 style="font-size:16px;">Production QA Pipeline at a Glance</h2>
+          <div class="stack-xs" style="font-size:13px;">
+            <div class="card-subtle" style="display:flex;justify-content:space-between;"><span>1. Raw Ingestion &amp; Pre-Labeling</span><span class="mono" style="color:var(--text-muted);">Model Draft</span></div>
+            <div class="card-subtle" style="display:flex;justify-content:space-between;"><span>2. L1 Human Annotation Pass</span><span class="mono" style="color:var(--text-muted);">Production Queue</span></div>
+            <div class="card-subtle" style="display:flex;justify-content:space-between;"><span>3. Automated Lints &amp; Blind Gold</span><span class="mono" style="color:var(--text-muted);">Sentinel Check</span></div>
+            <div class="card-subtle" style="display:flex;justify-content:space-between;border-color:var(--brand-border);background:var(--brand-soft);"><strong style="color:var(--brand);">4. L2 Human QA Audit (Your Role)</strong><span class="mono" style="color:var(--brand);">Approve / Rework</span></div>
+            <div class="card-subtle" style="display:flex;justify-content:space-between;"><span>5. Consensus &amp; Model Training</span><span class="mono" style="color:var(--success);">Clean Ground Truth</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 2: CURRICULUM (7 MODULES)                         -->
+    <!-- ====================================================== -->
+    <section id="view-curriculum" class="view-panel">
+      <div class="layout-sidebar">
+        <aside class="card sidebar-sticky stack-xs" style="padding:12px;">
+          <div style="padding:4px 10px 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">
+            7-Chapter Syllabus
+          </div>
+          <div id="module-sidebar-list" class="stack-xs"></div>
+        </aside>
+        <div id="module-reader"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 3: HANDS-ON QA SIMULATOR WORKBENCHES              -->
+    <!-- ====================================================== -->
+    <section id="view-labs" class="view-panel stack-md">
+      <div class="card" style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="lab-pill-cv" class="btn btn-primary btn-sm" onclick="switchLab('cv')">Lab A • Computer Vision</button>
+          <button id="lab-pill-nlp" class="btn btn-sm" onclick="switchLab('nlp')">Lab B • NLP &amp; RLHF</button>
+          <button id="lab-pill-audio" class="btn btn-sm" onclick="switchLab('audio')">Lab C • Audio &amp; Diarization</button>
+        </div>
+        <span style="font-size:12px;color:var(--text-muted);">Audit realistic L1 submissions just like a live QA queue</span>
+      </div>
+
+      <!-- LAB A: CV -->
+      <div id="lab-view-cv" class="stack-md">
+        <div class="layout-cv">
+          <div class="card stack-sm">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div>
+                <h2 style="font-size:16px;">Urban Intersection Audit — Task #104</h2>
+                <p style="font-size:12px;color:var(--text-secondary);">Spec: <strong>Visible-Only Boxes</strong> (1–2px tight), exclude shadows &amp; glass reflections, label targets &ge; 25px.</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button id="gamma-toggle-btn" class="btn btn-sm" onclick="toggleGammaBoost()">☀ Gamma Boost: OFF</button>
+                <span id="cv-audit-score" class="badge badge-brand mono">0/6 Audited</span>
+              </div>
+            </div>
+
+            <div id="cv-viewport-wrap" class="cv-viewport">
+              <svg viewBox="0 0 640 360" style="width:100%;height:auto;display:block;user-select:none;">
+                <rect x="0" y="0" width="640" height="175" fill="#1e293b" />
+                <rect x="20" y="25" width="210" height="150" fill="#334155" stroke="#475569" />
+                <rect x="38" y="52" width="110" height="110" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+                <text x="44" y="45" fill="#cbd5e1" style="font-size:12px;font-weight:600;">CAFE GLASS</text>
+                <!-- Storefront reflection -->
+                <g opacity="0.38">
+                  <circle cx="88" cy="88" r="9" fill="#94a3b8" />
+                  <rect x="79" y="99" width="18" height="36" rx="4" fill="#94a3b8" />
+                  <line x1="83" y1="135" x2="81" y2="156" stroke="#94a3b8" stroke-width="4" />
+                  <line x1="93" y1="135" x2="95" y2="156" stroke="#94a3b8" stroke-width="4" />
+                </g>
+
+                <rect x="0" y="175" width="640" height="32" fill="#64748b" />
+                <rect x="0" y="207" width="640" height="153" fill="#0f172a" />
+                <g fill="#e2e8f0" opacity="0.72">
+                  <rect x="245" y="218" width="52" height="14" />
+                  <rect x="240" y="244" width="58" height="14" />
+                  <rect x="235" y="270" width="64" height="14" />
+                  <rect x="230" y="296" width="70" height="14" />
+                  <rect x="225" y="322" width="76" height="14" />
+                </g>
+
+                <!-- Bus -->
+                <g>
+                  <rect x="340" y="98" width="165" height="95" rx="8" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5" />
+                  <rect x="352" y="112" width="34" height="28" fill="#e0f2fe" />
+                  <rect x="394" y="112" width="34" height="28" fill="#e0f2fe" />
+                  <rect x="436" y="112" width="34" height="28" fill="#e0f2fe" />
+                  <rect x="476" y="112" width="20" height="44" fill="#e0f2fe" />
+                  <circle cx="375" cy="193" r="13" fill="#1e293b" stroke="#94a3b8" stroke-width="3" />
+                  <circle cx="470" cy="193" r="13" fill="#1e293b" stroke="#94a3b8" stroke-width="3" />
+                  <text x="386" y="164" fill="#ffffff" style="font-size:12px;font-weight:700;">CITY BUS</text>
+                </g>
+
+                <!-- Cargo Truck -->
+                <g>
+                  <rect x="45" y="215" width="112" height="66" rx="3" fill="#f59e0b" />
+                  <rect x="157" y="233" width="38" height="48" rx="4" fill="#d97706" />
+                  <rect x="167" y="239" width="22" height="18" fill="#fef3c7" />
+                  <circle cx="75" cy="283" r="11" fill="#1e293b" stroke="#cbd5e1" stroke-width="3" />
+                  <circle cx="172" cy="283" r="11" fill="#1e293b" stroke="#cbd5e1" stroke-width="3" />
+                  <text x="60" y="253" fill="#1e293b" style="font-size:12px;font-weight:700;">CARGO Co.</text>
+                </g>
+
+                <!-- Sedan + Shadow -->
+                <g>
+                  <ellipse cx="425" cy="322" rx="76" ry="18" fill="#020617" opacity="0.88" />
+                  <rect x="356" y="262" width="136" height="38" rx="8" fill="#f8fafc" stroke="#94a3b8" />
+                  <polygon points="378,262 396,240 454,240 472,262" fill="#e2e8f0" stroke="#94a3b8" />
+                  <circle cx="384" cy="300" r="10" fill="#1e293b" stroke="#cbd5e1" stroke-width="2.5" />
+                  <circle cx="464" cy="300" r="10" fill="#1e293b" stroke="#cbd5e1" stroke-width="2.5" />
+                </g>
+
+                <!-- Cyclist + Occluding Cabinet -->
+                <g>
+                  <circle cx="542" cy="242" r="14" fill="none" stroke="#e2e8f0" stroke-width="3" />
+                  <circle cx="556" cy="192" r="8" fill="#fb7185" />
+                  <line x1="556" y1="200" x2="548" y2="226" stroke="#fb7185" stroke-width="6" />
+                  <rect x="564" y="182" width="54" height="76" fill="#065f46" stroke="#34d399" stroke-width="1.5" />
+                  <text x="570" y="224" fill="#a7f3d0" style="font-size:12px;font-weight:600;">BOX</text>
+                </g>
+
+                <!-- Target 6 Unboxed Pedestrian -->
+                <g id="cv-svg-target-6" class="bbox-group" onclick="selectCvTarget(6)">
+                  <rect class="bbox-hit" x="252" y="218" width="38" height="78" fill="transparent" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.8" />
+                  <circle cx="271" cy="231" r="8" fill="#38bdf8" />
+                  <rect x="262" y="241" width="18" height="28" rx="4" fill="#38bdf8" />
+                  <line x1="266" y1="269" x2="261" y2="291" stroke="#e2e8f0" stroke-width="4" />
+                  <line x1="276" y1="269" x2="281" y2="291" stroke="#e2e8f0" stroke-width="4" />
+                  <rect x="238" y="199" width="72" height="17" rx="3" fill="#334155" />
+                  <text x="242" y="212" fill="#f8fafc" style="font-size:12px;font-weight:700;">#6 (No Box)</text>
+                </g>
+
+                <!-- Clickable Boxes 1-5 -->
+                <g id="cv-svg-target-3" class="bbox-group" onclick="selectCvTarget(3)">
+                  <rect class="bbox-hit" x="72" y="76" width="32" height="84" fill="rgba(244,63,94,0.12)" stroke="#fb7185" stroke-width="2" />
+                  <rect x="64" y="58" width="92" height="17" rx="3" fill="#be123c" />
+                  <text x="68" y="71" fill="#fff" style="font-size:12px;font-weight:700;">#3 Pedestrian</text>
+                </g>
+
+                <g id="cv-svg-target-2" class="bbox-group" onclick="selectCvTarget(2)">
+                  <rect class="bbox-hit" x="44" y="214" width="152" height="81" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-width="2" />
+                  <rect x="44" y="196" width="62" height="17" rx="3" fill="#a16207" />
+                  <text x="48" y="209" fill="#fff" style="font-size:12px;font-weight:700;">#2 Car</text>
+                </g>
+
+                <g id="cv-svg-target-4" class="bbox-group" onclick="selectCvTarget(4)">
+                  <rect class="bbox-hit" x="339" y="97" width="167" height="110" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="2" />
+                  <rect x="339" y="79" width="62" height="17" rx="3" fill="#047857" />
+                  <text x="344" y="92" fill="#fff" style="font-size:12px;font-weight:700;">#4 Bus</text>
+                </g>
+
+                <g id="cv-svg-target-1" class="bbox-group" onclick="selectCvTarget(1)">
+                  <rect class="bbox-hit" x="347" y="239" width="154" height="102" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2" />
+                  <rect x="347" y="221" width="62" height="17" rx="3" fill="#0369a1" />
+                  <text x="352" y="234" fill="#fff" style="font-size:12px;font-weight:700;">#1 Car</text>
+                </g>
+
+                <g id="cv-svg-target-5" class="bbox-group" onclick="selectCvTarget(5)">
+                  <rect class="bbox-hit" x="527" y="183" width="85" height="75" fill="rgba(167,139,250,0.14)" stroke="#a78bfa" stroke-width="2" />
+                  <rect x="520" y="165" width="82" height="17" rx="3" fill="#6d28d9" />
+                  <text x="524" y="178" fill="#fff" style="font-size:12px;font-weight:700;">#5 Cyclist</text>
+                </g>
+              </svg>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);">Click any numbered box (<strong>#1 – #6</strong>) directly on the canvas to inspect and grade it.</div>
+          </div>
+
+          <div class="stack-md">
+            <div class="card stack-sm">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:10px;">
+                <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Object Inspector</span>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  <button id="cv-num-btn-1" class="btn btn-sm" onclick="selectCvTarget(1)">#1</button>
+                  <button id="cv-num-btn-2" class="btn btn-sm" onclick="selectCvTarget(2)">#2</button>
+                  <button id="cv-num-btn-3" class="btn btn-sm" onclick="selectCvTarget(3)">#3</button>
+                  <button id="cv-num-btn-4" class="btn btn-sm" onclick="selectCvTarget(4)">#4</button>
+                  <button id="cv-num-btn-5" class="btn btn-sm" onclick="selectCvTarget(5)">#5</button>
+                  <button id="cv-num-btn-6" class="btn btn-sm" onclick="selectCvTarget(6)">#6</button>
+                </div>
+              </div>
+              <div id="cv-inspector-content" class="stack-sm"></div>
+            </div>
+
+            <!-- Live IoU Threshold Sandbox -->
+            <div class="card stack-sm">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <h3 style="font-size:14px;">Interactive IoU Threshold Sandbox</h3>
+                <span id="iou-readout-badge" class="badge badge-success mono">IoU 0.850</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm" onclick="setIouPreset(2,1,0)">1px Tight (0.95)</button>
+                <button class="btn btn-sm" onclick="setIouPreset(10,6,2)">Borderline (0.76)</button>
+                <button class="btn btn-sm" onclick="setIouPreset(22,14,8)">Loose Fail (0.52)</button>
+              </div>
+              <div class="grid-2" style="align-items:center;">
+                <svg viewBox="0 0 220 150" style="width:100%;height:132px;background:#0f172a;border-radius:8px;border:1px solid var(--border);">
+                  <rect x="60" y="32" width="92" height="82" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="2" />
+                  <rect id="iou-over-box" x="66" y="36" width="86" height="78" fill="rgba(96,165,250,0.34)" />
+                  <rect id="iou-pred-box" x="66" y="36" width="92" height="82" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 3" />
+                  <text x="10" y="18" fill="#34d399" style="font-size:11px;font-weight:600;">Solid: QA Truth</text>
+                  <text x="10" y="142" fill="#fbbf24" style="font-size:11px;font-weight:600;">Dashed: L1 Box</text>
+                </svg>
+                <div class="stack-xs" style="font-size:12px;">
+                  <label>
+                    <div style="display:flex;justify-content:space-between;color:var(--text-secondary);"><span>X Offset</span><span id="iou-dx-lbl" class="mono">+6px</span></div>
+                    <input id="iou-dx" type="range" min="-45" max="45" value="6" oninput="updateIouSandbox()" />
+                  </label>
+                  <label>
+                    <div style="display:flex;justify-content:space-between;color:var(--text-secondary);"><span>Y Offset</span><span id="iou-dy-lbl" class="mono">+4px</span></div>
+                    <input id="iou-dy" type="range" min="-40" max="40" value="4" oninput="updateIouSandbox()" />
+                  </label>
+                  <label>
+                    <div style="display:flex;justify-content:space-between;color:var(--text-secondary);"><span>Padding</span><span id="iou-pad-lbl" class="mono">+0px</span></div>
+                    <input id="iou-pad" type="range" min="-24" max="34" value="0" oninput="updateIouSandbox()" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB B: NLP & RLHF -->
+      <div id="lab-view-nlp" style="display:none;">
+        <div id="nlp-lab-list" class="stack-md"></div>
+      </div>
+
+      <!-- LAB C: AUDIO -->
+      <div id="lab-view-audio" style="display:none;" class="stack-md">
+        <div class="card stack-sm">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="font-size:16px;">Customer Support Call #309 — True Verbatim Spec</h2>
+              <p style="font-size:12.5px;color:var(--text-secondary);">Keep all fillers/stutters &amp; <code>[cough]</code> tags, enforce <strong>50–150ms</strong> boundary padding, preserve Speaker IDs.</p>
+            </div>
+            <span class="badge badge-brand">Click "▶ Preview Boundary" on cards to hear padding vs. clipping</span>
+          </div>
+          <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:#0f172a;padding:8px;">
+            <svg viewBox="0 0 760 120" style="width:100%;min-width:540px;height:auto;display:block;">
+              <line x1="20" y1="20" x2="740" y2="20" stroke="#475569" />
+              <text x="20" y="14" fill="#94a3b8" style="font-size:11px;">0.0s</text>
+              <text x="200" y="14" fill="#94a3b8" style="font-size:11px;">4.0s</text>
+              <text x="380" y="14" fill="#94a3b8" style="font-size:11px;">8.0s</text>
+              <text x="560" y="14" fill="#94a3b8" style="font-size:11px;">12.0s</text>
+              <text x="710" y="14" fill="#94a3b8" style="font-size:11px;">16.0s</text>
+
+              <rect x="69" y="32" width="151" height="68" rx="4" fill="rgba(52,211,153,0.14)" stroke="#34d399" stroke-width="1.6" />
+              <rect x="74" y="50" width="141" height="30" rx="3" fill="#0284c7" opacity="0.78" />
+              <text x="74" y="45" fill="#34d399" style="font-size:11px;font-weight:700;">Seg 1 [Spk_01]</text>
+
+              <rect x="233" y="50" width="128" height="30" rx="3" fill="#f59e0b" opacity="0.82" />
+              <rect x="249" y="32" width="117" height="68" rx="4" fill="rgba(244,63,94,0.14)" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 2" />
+              <text x="250" y="45" fill="#fb7185" style="font-size:11px;font-weight:700;">Seg 2 [Spk_02]</text>
+              <text x="232" y="114" fill="#fb7185" style="font-size:11px;font-weight:700;">▲ Clipped 300ms onset!</text>
+
+              <rect x="385" y="32" width="172" height="68" rx="4" fill="rgba(250,204,21,0.14)" stroke="#facc15" stroke-width="1.6" />
+              <rect x="390" y="50" width="115" height="30" rx="3" fill="#f59e0b" opacity="0.78" />
+              <rect x="515" y="44" width="30" height="42" rx="3" fill="#ef4444" opacity="0.86" />
+              <text x="390" y="45" fill="#facc15" style="font-size:11px;font-weight:700;">Seg 3 [Spk_02]</text>
+              <text x="506" y="114" fill="#fca5a5" style="font-size:11px;">[cough]</text>
+
+              <rect x="570" y="32" width="152" height="68" rx="4" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="1.6" />
+              <rect x="575" y="50" width="142" height="30" rx="3" fill="#0284c7" opacity="0.8" />
+              <text x="575" y="45" fill="#c4b5fd" style="font-size:11px;font-weight:700;">Seg 4 [Spk_02?]</text>
+              <text x="575" y="114" fill="#38bdf8" style="font-size:11px;">Blue = Agent Ch.1</text>
+            </svg>
+          </div>
+        </div>
+        <div id="audio-lab-list" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 4: METRICS & IAA CALCULATORS                      -->
+    <!-- ====================================================== -->
+    <section id="view-metrics" class="view-panel">
+      <div class="grid-2">
+        <!-- Cohen's Kappa -->
+        <div class="card stack-md">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <h2 style="font-size:17px;">Cohen's Kappa (&kappa;) — IAA Matrix</h2>
+              <p style="font-size:12.5px;color:var(--text-secondary);">Chance-corrected agreement between two raters: &kappa; = (p₀ &minus; pₑ) / (1 &minus; pₑ)</p>
+            </div>
+            <span id="kappa-badge" class="badge badge-danger mono">&kappa; = 0.390</span>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="setKappaPreset(4,5,5,86)">Imbalance Paradox (90% Raw, &kappa;=0.39)</button>
+            <button class="btn btn-sm" onclick="setKappaPreset(43,4,4,49)">Healthy Queue (&kappa;=0.84)</button>
+            <button class="btn btn-sm" onclick="setKappaPreset(25,25,25,25)">Random (&kappa;=0.00)</button>
+          </div>
+
+          <div class="grid-2">
+            <label class="card-subtle stack-xs">
+              <span style="font-size:11.5px;color:var(--text-secondary);">Both Positive (Agree +)</span>
+              <input id="kap-a" class="input-field" type="number" min="0" value="4" oninput="calcKappa()" />
+            </label>
+            <label class="card-subtle stack-xs">
+              <span style="font-size:11.5px;color:var(--text-secondary);">R1 Pos / R2 Neg (Disagree)</span>
+              <input id="kap-b" class="input-field" type="number" min="0" value="5" oninput="calcKappa()" />
+            </label>
+            <label class="card-subtle stack-xs">
+              <span style="font-size:11.5px;color:var(--text-secondary);">R1 Neg / R2 Pos (Disagree)</span>
+              <input id="kap-c" class="input-field" type="number" min="0" value="5" oninput="calcKappa()" />
+            </label>
+            <label class="card-subtle stack-xs">
+              <span style="font-size:11.5px;color:var(--text-secondary);">Both Negative (Agree &minus;)</span>
+              <input id="kap-d" class="input-field" type="number" min="0" value="86" oninput="calcKappa()" />
+            </label>
+          </div>
+
+          <div id="kappa-output" class="card-subtle stack-xs"></div>
+        </div>
+
+        <div class="stack-md">
+          <!-- Precision / Recall / F1 -->
+          <div class="card stack-sm">
+            <h2 style="font-size:17px;">Precision, Recall &amp; F₁ Coaching Diagnostic</h2>
+            <div class="grid-3">
+              <label class="stack-xs">
+                <span style="font-size:11.5px;color:var(--text-secondary);">True Pos (TP)</span>
+                <input id="prf-tp" class="input-field" type="number" min="0" value="84" oninput="calcPrf()" />
+              </label>
+              <label class="stack-xs">
+                <span style="font-size:11.5px;color:var(--text-secondary);">False Pos (FP)</span>
+                <input id="prf-fp" class="input-field" type="number" min="0" value="3" oninput="calcPrf()" />
+              </label>
+              <label class="stack-xs">
+                <span style="font-size:11.5px;color:var(--text-secondary);">False Neg (FN)</span>
+                <input id="prf-fn" class="input-field" type="number" min="0" value="22" oninput="calcPrf()" />
+              </label>
+            </div>
+            <div id="prf-output" class="card-subtle"></div>
+          </div>
+
+          <!-- Live Word-Diff WER -->
+          <div class="card stack-sm">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <h2 style="font-size:17px;">Live Word-Diff WER Tester</h2>
+              <span id="wer-badge" class="badge badge-danger mono">WER 20.0%</span>
+            </div>
+            <label class="stack-xs">
+              <span style="font-size:11.5px;color:var(--text-secondary);">QA Ground Truth Reference</span>
+              <input id="wer-ref" class="input-field" type="text" value="um I went to the downtown branch on Tuesday morning" oninput="calcWer()" />
+            </label>
+            <label class="stack-xs">
+              <span style="font-size:11.5px;color:var(--text-secondary);">Annotator Hypothesis Transcript</span>
+              <input id="wer-hyp" class="input-field" type="text" value="I went to the down town branch on Tuesday" oninput="calcWer()" />
+            </label>
+            <div id="wer-output" class="card-subtle"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 5: ALL-IN-ONE DESK HANDBOOK & TEMPLATES           -->
+    <!-- ====================================================== -->
+    <section id="view-handbook" class="view-panel stack-lg">
+      <!-- Interactive 3-Part Feedback Composer -->
+      <div class="card stack-md">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div>
+            <span class="badge badge-brand">Interactive Composer</span>
+            <h2 style="font-size:18px;margin-top:4px;">3-Part Constructive QA Feedback Builder</h2>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="copyFeedbackPreview()">Copy Formatted Feedback</button>
+        </div>
+        <div class="grid-3">
+          <label class="stack-xs">
+            <span style="font-size:11.5px;color:var(--text-secondary);">1. Exact Spec Section</span>
+            <input id="fb-spec" class="input-field" style="font-family:var(--font-sans);" type="text" placeholder="Spec §2.4 Occlusion" oninput="updateFeedbackBuilder()" />
+          </label>
+          <label class="stack-xs">
+            <span style="font-size:11.5px;color:var(--text-secondary);">2. Objective Observation</span>
+            <input id="fb-obs" class="input-field" style="font-family:var(--font-sans);" type="text" placeholder="On Task #104, box wraps bus bumper." oninput="updateFeedbackBuilder()" />
+          </label>
+          <label class="stack-xs">
+            <span style="font-size:11.5px;color:var(--text-secondary);">3. Concrete Required Fix</span>
+            <input id="fb-fix" class="input-field" style="font-family:var(--font-sans);" type="text" placeholder="Crop left edge to visible hood (x=1142)." oninput="updateFeedbackBuilder()" />
+          </label>
+        </div>
+        <div id="fb-preview" class="card-subtle mono" style="font-size:12.5px;"></div>
+      </div>
+
+      <!-- Ready-to-Copy Templates -->
+      <div class="stack-sm">
+        <h2 style="font-size:17px;">One-Click Copy QA &amp; Escalation Templates</h2>
+        <div id="handbook-templates" class="grid-3"></div>
+      </div>
+
+      <!-- Top 10 Qualification Test Traps -->
+      <div class="card stack-sm">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+          <div>
+            <h2 style="font-size:17px;">Top 10 Data QA Hiring &amp; Qualification Test Traps</h2>
+            <p style="font-size:12.5px;color:var(--text-secondary);">Review and tick off each trap right before taking a company onboarding test.</p>
+          </div>
+        </div>
+        <div id="handbook-traps" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 6: 15-QUESTION CERTIFICATION EXAM                 -->
+    <!-- ====================================================== -->
+    <section id="view-exam" class="view-panel stack-md">
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:18px;">Data QA Specialist — 15-Question Certification Mock Exam</h2>
+          <p style="font-size:13px;color:var(--text-secondary);">Passing Benchmark: <strong>80% (12 / 15)</strong> across Foundations, CV, NLP/RLHF, Audio, Metrics, and Workflows.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="exam-status-pill" class="badge badge-brand mono">0/15 Answered</span>
+          <button class="btn btn-sm" onclick="resetExam()">Reset</button>
+        </div>
+      </div>
+
+      <div id="exam-result-card" class="card" style="display:none;"></div>
+      <div id="exam-list" class="stack-sm"></div>
+    </section>
+
+  </main>
+
+  <!-- Command-K Quick Jump Modal -->
+  <div id="cmd-modal" class="modal-backdrop" onclick="closeCmd(event)">
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Jump to topic">
+      <input id="cmd-input" class="cmd-input" type="text" placeholder="Search modules, labs, formulas, templates..." oninput="renderCmdList(this.value)" />
+      <div id="cmd-results" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- Subtle Floating Micro-Toast -->
+  <div id="micro-toast" class="toast" role="status" aria-live="polite">
+    <span style="color:var(--success);">✓</span>
+    <span id="micro-toast-text">Saved</span>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

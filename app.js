@@ -1,0 +1,1003 @@
+/* ==========================================================================
+   Data QA Academy — Application Logic & Micro-Interactions
+   ========================================================================== */
+
+(function () {
+  const DATA = window.QA_DATA;
+
+  const state = {
+    tab: 'overview',
+    theme: 'light',
+    activeModule: 0,
+    completedModules: {},
+    moduleQuizAnswers: {},
+    checklist: {},
+    trapChecks: {},
+    activeLab: 'cv',
+    activeCvTarget: 1,
+    gammaBoost: false,
+    cvAudits: {},
+    nlpAudits: {},
+    nlpConstraintChecks: {},
+    audioAudits: {},
+    examAnswers: {}
+  };
+
+  // Persistence
+  function loadState() {
+    try {
+      const savedTheme = localStorage.getItem('dqa_theme');
+      if (savedTheme) {
+        state.theme = savedTheme;
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        state.theme = 'dark';
+      }
+      const raw = localStorage.getItem('dqa_state_v2');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        Object.assign(state, parsed);
+        if (savedTheme) state.theme = savedTheme;
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem('dqa_theme', state.theme);
+      localStorage.setItem('dqa_state_v2', JSON.stringify(state));
+    } catch (e) {}
+    updateProgressUI();
+  }
+
+  // Micro-Toast
+  let toastTimer = null;
+  window.showToast = function (msg) {
+    const el = document.getElementById('micro-toast');
+    const txt = document.getElementById('micro-toast-text');
+    if (!el || !txt) return;
+    txt.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  };
+
+  // Theme Toggle
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const sun = document.getElementById('icon-sun');
+    const moon = document.getElementById('icon-moon');
+    if (sun && moon) {
+      sun.style.display = state.theme === 'dark' ? 'block' : 'none';
+      moon.style.display = state.theme === 'dark' ? 'none' : 'block';
+    }
+  }
+
+  window.toggleTheme = function () {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveState();
+  };
+
+  // Sliding Pill Navigation
+  window.switchTab = function (tabId) {
+    state.tab = tabId;
+    document.querySelectorAll('.view-panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'view-' + tabId);
+    });
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+    requestAnimationFrame(updateNavIndicator);
+    saveState();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  function updateNavIndicator() {
+    const activeBtn = document.querySelector('.nav-btn.active');
+    const ind = document.getElementById('nav-indicator');
+    if (!activeBtn || !ind) return;
+    ind.style.width = activeBtn.offsetWidth + 'px';
+    ind.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
+  }
+
+  window.addEventListener('resize', () => requestAnimationFrame(updateNavIndicator));
+
+  // Progress Ring Calculation
+  function updateProgressUI() {
+    const modCount = Object.keys(state.completedModules).length;
+    const labCount = Object.keys(state.cvAudits).length + Object.keys(state.nlpAudits).length + Object.keys(state.audioAudits).length;
+    const examCount = Object.keys(state.examAnswers).length;
+    const total = 7 + 14 + 15; // 36 total milestones
+    const done = modCount + labCount + examCount;
+    const pct = Math.min(100, Math.round((done / total) * 100));
+
+    // Top ring (r=8 -> circumference ~ 50.265)
+    const circ = 50.265;
+    const ring = document.getElementById('top-ring-fg');
+    if (ring) {
+      ring.style.strokeDashoffset = (circ - (pct / 100) * circ).toFixed(2);
+    }
+    const pctLabel = document.getElementById('top-progress-pct');
+    if (pctLabel) pctLabel.textContent = pct + '%';
+
+    // Nav counts
+    const navMod = document.getElementById('nav-count-modules');
+    if (navMod) navMod.textContent = `${modCount}/7`;
+    const navLab = document.getElementById('nav-count-labs');
+    if (navLab) navLab.textContent = `${labCount}/14`;
+    const navExam = document.getElementById('nav-count-exam');
+    if (navExam) navExam.textContent = `${examCount}/15`;
+
+    // Overview stats
+    const ovPct = document.getElementById('ov-stat-pct');
+    if (ovPct) ovPct.textContent = pct + '%';
+    const ovMods = document.getElementById('ov-stat-mods');
+    if (ovMods) ovMods.textContent = `${modCount} / 7`;
+    const ovLabs = document.getElementById('ov-stat-labs');
+    if (ovLabs) ovLabs.textContent = `${labCount} / 14`;
+    const examCorrect = Object.entries(state.examAnswers).filter(([k, v]) => v === DATA.exam[k].correct).length;
+    const ovExam = document.getElementById('ov-stat-exam');
+    if (ovExam) ovExam.textContent = examCount > 0 ? `${examCorrect} / 15` : 'Not started';
+  }
+
+  // =====================================================
+  // 1. OVERVIEW VIEW
+  // =====================================================
+  window.toggleDayOneCheck = function (idx) {
+    state.checklist[idx] = !state.checklist[idx];
+    renderOverviewChecklist();
+    saveState();
+  };
+
+  function renderOverviewChecklist() {
+    const wrap = document.getElementById('overview-checklist');
+    if (!wrap) return;
+    wrap.innerHTML = DATA.dayOneChecklist.map((item, idx) => {
+      const checked = !!state.checklist[idx];
+      return `
+        <div class="check-row ${checked ? 'checked' : ''}" onclick="toggleDayOneCheck(${idx})">
+          <div class="check-box">✓</div>
+          <span class="check-text" style="font-size:13px;">${escapeHtml(item)}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // =====================================================
+  // 2. CURRICULUM (7 MODULES)
+  // =====================================================
+  window.selectModule = function (idx) {
+    state.activeModule = idx;
+    renderModuleSidebar();
+    renderModuleContent();
+    saveState();
+  };
+
+  window.answerModuleQuiz = function (modId, optIdx) {
+    state.moduleQuizAnswers[modId] = optIdx;
+    if (optIdx === DATA.modules[modId].quiz.correct) {
+      if (!state.completedModules[modId]) {
+        showToast(`Module 0${modId + 1} mastered`);
+      }
+      state.completedModules[modId] = true;
+    }
+    renderModuleSidebar();
+    renderModuleContent();
+    saveState();
+  };
+
+  function renderModuleSidebar() {
+    const rail = document.getElementById('module-sidebar-list');
+    if (!rail) return;
+    rail.innerHTML = DATA.modules.map((m, idx) => {
+      const active = state.activeModule === idx;
+      const done = !!state.completedModules[idx];
+      return `
+        <button class="module-item ${active ? 'active' : ''}" onclick="selectModule(${idx})">
+          <div style="min-width:0;">
+            <div class="mono" style="font-size:11px;color:var(--text-muted);">MODULE ${m.code} • ${m.readTime}</div>
+            <div style="font-size:13px;font-weight:${active ? '600' : '500'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${escapeHtml(m.title)}
+            </div>
+          </div>
+          <span class="check-dot ${done ? 'done' : ''}">${done ? '✓' : m.code}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderModuleContent() {
+    const container = document.getElementById('module-reader');
+    if (!container) return;
+    const m = DATA.modules[state.activeModule];
+    const ans = state.moduleQuizAnswers[m.id];
+    const answered = ans !== undefined;
+
+    const rulesHtml = m.rules.map(r => `
+      <div class="card-subtle stack-xs">
+        <div style="font-weight:600;font-size:13px;">${escapeHtml(r.title)}</div>
+        <p style="font-size:13px;color:var(--text-secondary);">${escapeHtml(r.text)}</p>
+      </div>
+    `).join('');
+
+    const tableRowsHtml = m.tableRows.map(row => `
+      <tr>${row.map((cell, ci) => `<td style="${ci === 0 ? 'font-weight:600;white-space:nowrap;' : ''}">${escapeHtml(cell)}</td>`).join('')}</tr>
+    `).join('');
+
+    const quizHtml = m.quiz.options.map((opt, oIdx) => {
+      let cls = '';
+      if (answered) {
+        if (oIdx === m.quiz.correct) cls = 'correct';
+        else if (oIdx === ans) cls = 'wrong';
+      }
+      const letter = ['A', 'B', 'C'][oIdx];
+      return `
+        <button class="option-btn ${cls}" onclick="answerModuleQuiz(${m.id}, ${oIdx})">
+          <span class="option-key">${letter}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="card stack-lg">
+        <div class="stack-xs" style="border-bottom:1px solid var(--border);padding-bottom:18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span class="badge badge-brand">Module ${m.code} of 07 • ${m.readTime} read</span>
+            ${state.completedModules[m.id] ? '<span class="badge badge-success">✓ Completed</span>' : '<span class="badge">Complete flashcard below</span>'}
+          </div>
+          <h2 style="font-size:22px;padding-top:4px;">${escapeHtml(m.title)}</h2>
+          <p style="color:var(--text-secondary);font-size:14px;">${escapeHtml(m.subtitle)}</p>
+        </div>
+
+        <p style="font-size:14px;line-height:1.7;color:var(--text);">${escapeHtml(m.overview)}</p>
+
+        <div class="stack-sm">
+          <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Core Audit Principles</h3>
+          ${rulesHtml}
+        </div>
+
+        <div class="stack-sm">
+          <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">${escapeHtml(m.tableTitle)}</h3>
+          <div class="table-wrap">
+            <table class="clean-table">
+              <thead><tr>${m.tableHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+              <tbody>${tableRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div style="padding:14px 16px;border-radius:var(--radius-sm);background:var(--danger-soft);border:1px solid var(--danger-border);" class="stack-xs">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--danger);">✗ Common Defect</div>
+            <p style="font-size:13px;">${escapeHtml(m.failCase)}</p>
+          </div>
+          <div style="padding:14px 16px;border-radius:var(--radius-sm);background:var(--success-soft);border:1px solid var(--success-border);" class="stack-xs">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--success);">✓ Job-Ready QA Standard</div>
+            <p style="font-size:13px;">${escapeHtml(m.passCase)}</p>
+          </div>
+        </div>
+
+        <div style="padding:13px 16px;border-radius:var(--radius-sm);background:var(--warning-soft);border:1px solid var(--warning-border);font-size:13px;">
+          <strong style="color:var(--warning);">Senior QA Pro Tip:</strong> ${escapeHtml(m.proTip)}
+        </div>
+
+        <div class="stack-sm" style="border-top:1px solid var(--border);padding-top:20px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Active Recall Scenario</div>
+          <p style="font-weight:600;font-size:14px;">${escapeHtml(m.quiz.q)}</p>
+          <div class="stack-xs">${quizHtml}</div>
+          ${answered ? `
+            <div class="card-subtle" style="font-size:13px;">
+              <strong>Audit Explanation:</strong> ${escapeHtml(m.quiz.explain)}
+            </div>
+          ` : ''}
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:16px;">
+          <button class="btn" onclick="selectModule(${Math.max(0, m.id - 1)})" ${m.id === 0 ? 'disabled' : ''}>← Previous</button>
+          ${m.id < DATA.modules.length - 1
+            ? `<button class="btn btn-primary" onclick="selectModule(${m.id + 1})">Next Module →</button>`
+            : `<button class="btn btn-primary" onclick="switchTab('labs')">Open QA Simulator Labs →</button>`
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  // =====================================================
+  // 3. HANDS-ON QA SIMULATOR WORKBENCHES
+  // =====================================================
+  window.switchLab = function (lab) {
+    state.activeLab = lab;
+    ['cv', 'nlp', 'audio'].forEach(id => {
+      document.getElementById('lab-view-' + id).style.display = id === lab ? 'block' : 'none';
+      const btn = document.getElementById('lab-pill-' + id);
+      if (btn) btn.className = id === lab ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+    });
+    saveState();
+  };
+
+  window.toggleGammaBoost = function () {
+    state.gammaBoost = !state.gammaBoost;
+    const vp = document.getElementById('cv-viewport-wrap');
+    const btn = document.getElementById('gamma-toggle-btn');
+    if (vp) vp.classList.toggle('gamma-boost', state.gammaBoost);
+    if (btn) {
+      btn.textContent = state.gammaBoost ? '☀ Gamma Boost: ON' : '☀ Gamma Boost: OFF';
+      btn.className = state.gammaBoost ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+    }
+  };
+
+  window.selectCvTarget = function (id) {
+    state.activeCvTarget = id;
+    renderCvInspector();
+  };
+
+  window.submitCvAudit = function (id, optIdx) {
+    state.cvAudits[id] = optIdx;
+    if (optIdx === DATA.cvTargets[id].correct) {
+      showToast(`Target #${id} audited accurately`);
+    }
+    renderCvInspector();
+    saveState();
+  };
+
+  function renderCvInspector() {
+    const id = state.activeCvTarget;
+    const t = DATA.cvTargets[id];
+    const chosen = state.cvAudits[id];
+    const done = chosen !== undefined;
+
+    for (let i = 1; i <= 6; i++) {
+      const g = document.getElementById('cv-svg-target-' + i);
+      if (g) {
+        const r = g.querySelector('rect.bbox-hit');
+        if (r) r.style.strokeWidth = i === id ? '3.5px' : '2px';
+      }
+      const pBtn = document.getElementById('cv-num-btn-' + i);
+      if (pBtn) {
+        const isAudited = state.cvAudits[i] !== undefined;
+        pBtn.className = i === id ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+        pBtn.textContent = `#${i}${isAudited ? ' ✓' : ''}`;
+      }
+    }
+
+    const doneCount = Object.keys(state.cvAudits).length;
+    const okCount = Object.entries(state.cvAudits).filter(([k, v]) => v === DATA.cvTargets[k].correct).length;
+    const badge = document.getElementById('cv-audit-score');
+    if (badge) badge.textContent = `${doneCount}/6 Audited (${okCount} Accurate)`;
+
+    const optsHtml = t.options.map((opt, idx) => {
+      let cls = '';
+      if (done) {
+        if (idx === t.correct) cls = 'correct';
+        else if (idx === chosen) cls = 'wrong';
+      }
+      return `
+        <button class="option-btn ${cls}" onclick="submitCvAudit(${id}, ${idx})">
+          <span class="option-key">${idx + 1}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `;
+    }).join('');
+
+    const panel = document.getElementById('cv-inspector-content');
+    if (panel) {
+      panel.innerHTML = `
+        <div class="stack-xs">
+          <div style="font-weight:600;font-size:14px;">${escapeHtml(t.label)}</div>
+          <div class="mono" style="font-size:11px;color:var(--text-muted);">${escapeHtml(t.coords)}</div>
+        </div>
+        <div class="stack-xs">${optsHtml}</div>
+        ${done ? `
+          <div class="card-subtle" style="font-size:12.5px;">
+            <strong>QA Ruling:</strong> ${escapeHtml(t.explain)}
+          </div>
+        ` : ''}
+      `;
+    }
+  }
+
+  // IoU Sandbox
+  window.setIouPreset = function (dx, dy, pad) {
+    document.getElementById('iou-dx').value = dx;
+    document.getElementById('iou-dy').value = dy;
+    document.getElementById('iou-pad').value = pad;
+    updateIouSandbox();
+  };
+
+  window.updateIouSandbox = function () {
+    const dx = parseInt(document.getElementById('iou-dx').value, 10);
+    const dy = parseInt(document.getElementById('iou-dy').value, 10);
+    const pad = parseInt(document.getElementById('iou-pad').value, 10);
+
+    document.getElementById('iou-dx-lbl').textContent = (dx >= 0 ? '+' : '') + dx + 'px';
+    document.getElementById('iou-dy-lbl').textContent = (dy >= 0 ? '+' : '') + dy + 'px';
+    document.getElementById('iou-pad-lbl').textContent = (pad >= 0 ? '+' : '') + pad + 'px';
+
+    const gx1 = 60, gy1 = 32, gw = 92, gh = 82;
+    const gx2 = gx1 + gw, gy2 = gy1 + gh;
+
+    const pw = Math.max(22, gw + pad * 2);
+    const ph = Math.max(22, gh + pad * 2);
+    const px1 = gx1 + dx - pad;
+    const py1 = gy1 + dy - pad;
+    const px2 = px1 + pw, py2 = py1 + ph;
+
+    const pred = document.getElementById('iou-pred-box');
+    pred.setAttribute('x', px1);
+    pred.setAttribute('y', py1);
+    pred.setAttribute('width', pw);
+    pred.setAttribute('height', ph);
+
+    const ix1 = Math.max(gx1, px1), iy1 = Math.max(gy1, py1);
+    const ix2 = Math.min(gx2, px2), iy2 = Math.min(gy2, py2);
+    const iw = Math.max(0, ix2 - ix1), ih = Math.max(0, iy2 - iy1);
+
+    const over = document.getElementById('iou-over-box');
+    over.setAttribute('x', ix1);
+    over.setAttribute('y', iy1);
+    over.setAttribute('width', iw);
+    over.setAttribute('height', ih);
+
+    const inter = iw * ih;
+    const union = (gw * gh) + (pw * ph) - inter;
+    const iou = union > 0 ? inter / union : 0;
+
+    const badge = document.getElementById('iou-readout-badge');
+    if (iou >= 0.85) {
+      badge.className = 'badge badge-success mono';
+      badge.textContent = `IoU ${iou.toFixed(3)} • Strict Pass (≥0.85)`;
+    } else if (iou >= 0.70) {
+      badge.className = 'badge badge-warning mono';
+      badge.textContent = `IoU ${iou.toFixed(3)} • Std Pass / Strict Fail`;
+    } else {
+      badge.className = 'badge badge-danger mono';
+      badge.textContent = `IoU ${iou.toFixed(3)} • Reject (<0.70)`;
+    }
+  };
+
+  // NLP Lab
+  window.toggleNlpCheck = function (key) {
+    state.nlpConstraintChecks[key] = !state.nlpConstraintChecks[key];
+    renderNlpLab();
+  };
+
+  window.submitNlpAudit = function (id, idx) {
+    state.nlpAudits[id] = idx;
+    const item = DATA.nlpCases.find(c => c.id === id);
+    if (item && idx === item.correct) showToast('Accurate RLHF/NLP audit');
+    renderNlpLab();
+    saveState();
+  };
+
+  function renderNlpLab() {
+    const wrap = document.getElementById('nlp-lab-list');
+    if (!wrap) return;
+    wrap.innerHTML = DATA.nlpCases.map((c, idx) => {
+      const chosen = state.nlpAudits[c.id];
+      const done = chosen !== undefined;
+
+      const checksHtml = c.checks.map((ck, ci) => {
+        const key = `${c.id}_${ci}`;
+        const on = !!state.nlpConstraintChecks[key];
+        return `
+          <button onclick="toggleNlpCheck('${key}')" class="badge ${on ? 'badge-success' : ''}" style="cursor:pointer;">
+            ${on ? '✓ ' : '○ '}${escapeHtml(ck)}
+          </button>
+        `;
+      }).join(' ');
+
+      const optsHtml = c.options.map((opt, oIdx) => {
+        let cls = '';
+        if (done) {
+          if (oIdx === c.correct) cls = 'correct';
+          else if (oIdx === chosen) cls = 'wrong';
+        }
+        return `
+          <button class="option-btn ${cls}" onclick="submitNlpAudit('${c.id}', ${oIdx})">
+            <span class="option-key">${['A', 'B', 'C'][oIdx]}</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="card stack-md">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge badge-brand">Case 0${idx + 1} • ${escapeHtml(c.tag)}</span>
+              <h3 style="font-size:15px;">${escapeHtml(c.title)}</h3>
+            </div>
+            ${done ? `<span class="badge ${chosen === c.correct ? 'badge-success' : 'badge-danger'}">${chosen === c.correct ? '✓ Accurate' : '✗ Review Critique'}</span>` : ''}
+          </div>
+
+          <div class="card-subtle stack-xs">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Prompt / Guideline Specification</div>
+            <div style="font-size:13px;font-weight:500;">${escapeHtml(c.prompt)}</div>
+            <div style="padding-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span style="font-size:11px;color:var(--text-muted);">Tick constraints:</span>
+              ${checksHtml}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card-subtle stack-xs" style="background:var(--bg);">
+              <div class="mono" style="font-size:11px;font-weight:600;color:var(--text-muted);">${escapeHtml(c.colAHeader)}</div>
+              <div style="font-size:12.5px;white-space:pre-line;line-height:1.6;">${escapeHtml(c.colA)}</div>
+            </div>
+            <div class="card-subtle stack-xs" style="background:var(--bg);">
+              <div class="mono" style="font-size:11px;font-weight:600;color:var(--text-muted);">${escapeHtml(c.colBHeader)}</div>
+              <div style="font-size:12.5px;white-space:pre-line;line-height:1.6;">${escapeHtml(c.colB)}</div>
+            </div>
+          </div>
+
+          <div style="padding:10px 14px;border-radius:var(--radius-sm);background:var(--warning-soft);border:1px solid var(--warning-border);font-size:12.5px;">
+            <strong>Submitted by L1:</strong> ${escapeHtml(c.l1Claim)}
+          </div>
+
+          <div class="stack-xs">${optsHtml}</div>
+
+          ${done ? `
+            <div class="card-subtle" style="font-size:13px;">
+              ${escapeHtml(c.rationale)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Audio Lab + Synthetic Web Audio Boundary Preview
+  let audioCtx = null;
+  window.playAudioPreview = function (mode) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(195, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.55);
+
+      if (mode === 'padded') {
+        // 110ms clean silence lead-in, gentle natural onset, clean release
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.setValueAtTime(0.0001, now + 0.11);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.145);
+        gain.gain.setValueAtTime(0.16, now + 0.45);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.65);
+        showToast('Playing clean 100ms padded onset');
+      } else {
+        // Abrupt hard-clipped mid-phoneme start (0ms padding, sudden jump click!)
+        gain.gain.setValueAtTime(0.26, now);
+        gain.gain.setValueAtTime(0.18, now + 0.28);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+        showToast('Heard that abrupt pop? Start marker clipped the onset!');
+      }
+    } catch (e) {}
+  };
+
+  window.submitAudioAudit = function (id, idx) {
+    state.audioAudits[id] = idx;
+    const seg = DATA.audioSegments.find(s => s.id === id);
+    if (seg && idx === seg.correct) showToast('Audio segment audited accurately');
+    renderAudioLab();
+    saveState();
+  };
+
+  function renderAudioLab() {
+    const wrap = document.getElementById('audio-lab-list');
+    if (!wrap) return;
+    wrap.innerHTML = DATA.audioSegments.map(s => {
+      const chosen = state.audioAudits[s.id];
+      const done = chosen !== undefined;
+      const optsHtml = s.options.map((opt, idx) => {
+        let cls = '';
+        if (done) {
+          if (idx === s.correct) cls = 'correct';
+          else if (idx === chosen) cls = 'wrong';
+        }
+        return `
+          <button class="option-btn ${cls}" onclick="submitAudioAudit('${s.id}', ${idx})">
+            <span class="option-key">${idx + 1}</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="card stack-sm">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:14px;">${escapeHtml(s.title)}</h3>
+            <button class="btn btn-sm" onclick="playAudioPreview('${s.previewMode}')">▶ Preview Boundary</button>
+          </div>
+          <div class="mono" style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(s.meta)}</div>
+          <div class="card-subtle stack-xs">
+            <div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(s.spoken)}</div>
+            <div class="mono" style="font-size:12.5px;font-weight:600;">${escapeHtml(s.submitted)}</div>
+          </div>
+          <div class="stack-xs">${optsHtml}</div>
+          ${done ? `<div class="card-subtle" style="font-size:12.5px;"><strong>QA Key:</strong> ${escapeHtml(s.explain)}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // =====================================================
+  // 4. LIVE QA METRICS CALCULATORS
+  // =====================================================
+  window.setKappaPreset = function (a, b, c, d) {
+    document.getElementById('kap-a').value = a;
+    document.getElementById('kap-b').value = b;
+    document.getElementById('kap-c').value = c;
+    document.getElementById('kap-d').value = d;
+    calcKappa();
+  };
+
+  window.calcKappa = function () {
+    const a = Math.max(0, Number(document.getElementById('kap-a').value) || 0);
+    const b = Math.max(0, Number(document.getElementById('kap-b').value) || 0);
+    const c = Math.max(0, Number(document.getElementById('kap-c').value) || 0);
+    const d = Math.max(0, Number(document.getElementById('kap-d').value) || 0);
+    const n = a + b + c + d;
+    if (n === 0) return;
+
+    const po = (a + d) / n;
+    const pe = (((a + b) / n) * ((a + c) / n)) + (((c + d) / n) * ((b + d) / n));
+    const kappa = (1 - pe) === 0 ? 1 : (po - pe) / (1 - pe);
+
+    let label = 'Substantial Agreement';
+    let badgeCls = 'badge badge-success mono';
+    if (kappa < 0.21) { label = 'Slight / Chance — Halt & Rewrite Spec'; badgeCls = 'badge badge-danger mono'; }
+    else if (kappa < 0.41) { label = 'Fair / Weak — Calibration Needed!'; badgeCls = 'badge badge-danger mono'; }
+    else if (kappa < 0.61) { label = 'Moderate — Tighten Edge Cases'; badgeCls = 'badge badge-warning mono'; }
+    else if (kappa >= 0.81) { label = 'Almost Perfect — Gold Standard'; badgeCls = 'badge badge-success mono'; }
+
+    const bEl = document.getElementById('kappa-badge');
+    if (bEl) {
+      bEl.className = badgeCls;
+      bEl.textContent = `κ = ${kappa.toFixed(3)}`;
+    }
+
+    const barWidth = Math.max(0, Math.min(100, Math.round(kappa * 100)));
+    document.getElementById('kappa-output').innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span>Observed Raw Agreement (p₀)</span><strong class="mono">${(po * 100).toFixed(1)}%</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span>Expected Chance Agreement (pₑ)</span><strong class="mono">${(pe * 100).toFixed(1)}%</strong></div>
+      <div style="height:6px;border-radius:999px;background:var(--border);overflow:hidden;margin:8px 0;">
+        <div style="height:100%;width:${barWidth}%;background:${kappa >= 0.61 ? 'var(--success)' : (kappa >= 0.41 ? 'var(--warning)' : 'var(--danger)')};transition:width 0.3s var(--ease-out);"></div>
+      </div>
+      <div style="font-size:12.5px;font-weight:600;">${label} (N = ${n})</div>
+    `;
+  };
+
+  window.calcPrf = function () {
+    const tp = Math.max(0, Number(document.getElementById('prf-tp').value) || 0);
+    const fp = Math.max(0, Number(document.getElementById('prf-fp').value) || 0);
+    const fn = Math.max(0, Number(document.getElementById('prf-fn').value) || 0);
+
+    const p = (tp + fp) > 0 ? tp / (tp + fp) : 0;
+    const r = (tp + fn) > 0 ? tp / (tp + fn) : 0;
+    const f1 = (p + r) > 0 ? (2 * p * r) / (p + r) : 0;
+
+    let diag = 'Balanced high accuracy — eligible for 10–15% steady-state sampling.';
+    if (p >= 0.92 && r < 0.85) diag = 'Coaching Diagnosis: High Precision, Low Recall — Annotator is rushing and missing valid objects (False Negatives). Coach systematic background & shadow scanning.';
+    else if (p < 0.85 && r >= 0.92) diag = 'Coaching Diagnosis: Low Precision, High Recall — Annotator is over-labeling reflections, shadows, or excluded classes (False Positives).';
+    else if (p < 0.85 && r < 0.85) diag = 'Coaching Diagnosis: Both Precision & Recall < 85% — Keep on 100% Ramp-Up Audit Gate and hold 1-on-1 calibration.';
+
+    document.getElementById('prf-output').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-bottom:1px solid var(--border);padding-bottom:10px;">
+        <div><div style="font-size:11px;color:var(--text-muted);">Precision</div><div class="mono" style="font-size:16px;font-weight:700;">${(p * 100).toFixed(1)}%</div></div>
+        <div><div style="font-size:11px;color:var(--text-muted);">Recall</div><div class="mono" style="font-size:16px;font-weight:700;">${(r * 100).toFixed(1)}%</div></div>
+        <div><div style="font-size:11px;color:var(--text-muted);">F₁ Score</div><div class="mono" style="font-size:16px;font-weight:700;">${(f1 * 100).toFixed(1)}%</div></div>
+      </div>
+      <p style="font-size:12.5px;padding-top:8px;">${diag}</p>
+    `;
+  };
+
+  window.calcWer = function () {
+    const ref = document.getElementById('wer-ref').value.trim().split(/\s+/).filter(Boolean);
+    const hyp = document.getElementById('wer-hyp').value.trim().split(/\s+/).filter(Boolean);
+    const N = ref.length, M = hyp.length;
+
+    const dp = Array.from({ length: N + 1 }, () => Array(M + 1).fill(0));
+    for (let i = 0; i <= N; i++) dp[i][0] = i;
+    for (let j = 0; j <= M; j++) dp[0][j] = j;
+    for (let i = 1; i <= N; i++) {
+      for (let j = 1; j <= M; j++) {
+        const cost = ref[i - 1] === hyp[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+
+    const edits = dp[N][M];
+    const wer = N > 0 ? (edits / N) * 100 : 0;
+    const badge = document.getElementById('wer-badge');
+    badge.className = (wer <= 5 ? 'badge badge-success' : (wer <= 12 ? 'badge badge-warning' : 'badge badge-danger')) + ' mono';
+    badge.textContent = `WER ${wer.toFixed(1)}%`;
+
+    const refSet = new Set(ref);
+    const diffTokens = hyp.map(w => `<span class="word-token ${refSet.has(w) ? 'word-ok' : 'word-err'}">${escapeHtml(w)}</span>`).join('');
+
+    document.getElementById('wer-output').innerHTML = `
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">
+        Ref Words: <strong class="mono">${N}</strong> • Edits (S+D+I): <strong class="mono">${edits}</strong> • Word Accuracy: <strong class="mono">${Math.max(0, 100 - wer).toFixed(1)}%</strong>
+      </div>
+      <div>${diffTokens}</div>
+    `;
+  };
+
+  // =====================================================
+  // 5. DESK HANDBOOK, FEEDBACK BUILDER & COPY TEMPLATES
+  // =====================================================
+  window.updateFeedbackBuilder = function () {
+    const spec = document.getElementById('fb-spec').value.trim() || 'Spec §2.4 Occlusion';
+    const obs = document.getElementById('fb-obs').value.trim() || 'On Task #104 (Vehicle_07), box extends across the occluding bus bumper.';
+    const fix = document.getElementById('fb-fix').value.trim() || 'Crop left edge tightly to visible sedan hood pixels (x = 1142).';
+    document.getElementById('fb-preview').textContent = `[${spec}] ${obs} ${fix}`;
+  };
+
+  window.copyText = function (text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(label || 'Copied to clipboard'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(label || 'Copied to clipboard');
+    }
+  };
+
+  window.copyFeedbackPreview = function () {
+    const txt = document.getElementById('fb-preview').textContent;
+    copyText(txt, '3-part QA feedback copied');
+  };
+
+  window.copyTemplateIdx = function (idx) {
+    copyText(DATA.templates[idx].body, `${DATA.templates[idx].tag} copied`);
+  };
+
+  window.toggleTrapCheck = function (idx) {
+    state.trapChecks[idx] = !state.trapChecks[idx];
+    renderHandbook();
+    saveState();
+  };
+
+  function renderHandbook() {
+    const tWrap = document.getElementById('handbook-templates');
+    if (tWrap) {
+      tWrap.innerHTML = DATA.templates.map((t, idx) => `
+        <div class="card stack-sm">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <span class="badge">${escapeHtml(t.tag)}</span>
+              <h3 style="font-size:14px;margin-top:4px;">${escapeHtml(t.title)}</h3>
+            </div>
+            <button class="btn btn-sm" onclick="copyTemplateIdx(${idx})">Copy</button>
+          </div>
+          <pre class="card-subtle mono" style="margin:0;white-space:pre-wrap;font-size:12px;line-height:1.55;color:var(--text-secondary);">${escapeHtml(t.body)}</pre>
+        </div>
+      `).join('');
+    }
+
+    const trapWrap = document.getElementById('handbook-traps');
+    if (trapWrap) {
+      trapWrap.innerHTML = DATA.traps.map((tr, idx) => {
+        const on = !!state.trapChecks[idx];
+        return `
+          <div class="check-row ${on ? 'checked' : ''}" onclick="toggleTrapCheck(${idx})">
+            <div class="check-box">✓</div>
+            <span class="check-text" style="font-size:13px;"><strong class="mono">#${idx + 1}</strong> ${escapeHtml(tr)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // =====================================================
+  // 6. FINAL 15-QUESTION CERTIFICATION EXAM
+  // =====================================================
+  window.answerExam = function (qIdx, optIdx) {
+    state.examAnswers[qIdx] = optIdx;
+    const answered = Object.keys(state.examAnswers).length;
+    if (answered === DATA.exam.length) {
+      const ok = Object.entries(state.examAnswers).filter(([k, v]) => v === DATA.exam[k].correct).length;
+      showToast(`Exam complete: ${ok}/15 (${Math.round((ok / 15) * 100)}%)`);
+    }
+    renderExam();
+    saveState();
+  };
+
+  window.resetExam = function () {
+    state.examAnswers = {};
+    renderExam();
+    saveState();
+    showToast('Exam reset');
+  };
+
+  function renderExam() {
+    const answered = Object.keys(state.examAnswers).length;
+    const correct = Object.entries(state.examAnswers).filter(([k, v]) => v === DATA.exam[k].correct).length;
+    const pct = Math.round((correct / DATA.exam.length) * 100);
+
+    const pill = document.getElementById('exam-status-pill');
+    if (pill) pill.textContent = `${answered}/15 Answered • Score: ${correct}/15`;
+
+    const banner = document.getElementById('exam-result-card');
+    if (banner) {
+      if (answered === DATA.exam.length) {
+        const passed = pct >= 80;
+        // Domain breakdown
+        const domains = {};
+        DATA.exam.forEach((q, idx) => {
+          if (!domains[q.domain]) domains[q.domain] = { total: 0, ok: 0 };
+          domains[q.domain].total++;
+          if (state.examAnswers[idx] === q.correct) domains[q.domain].ok++;
+        });
+        const domHtml = Object.entries(domains).map(([d, s]) => `
+          <div class="card-subtle" style="text-align:center;">
+            <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(d)}</div>
+            <div class="mono" style="font-size:15px;font-weight:700;">${s.ok}/${s.total}</div>
+          </div>
+        `).join('');
+
+        banner.style.display = 'block';
+        banner.innerHTML = `
+          <div class="stack-md">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div>
+                <span class="badge ${passed ? 'badge-success' : 'badge-warning'}">${passed ? '✓ CERTIFIED JOB-READY (≥80%)' : 'REVIEW MISSED RATIONALES BELOW'}</span>
+                <h3 style="font-size:18px;margin-top:6px;">Final Score: ${correct} / 15 (${pct}%)</h3>
+              </div>
+              <button class="btn btn-primary" onclick="resetExam()">Retake Exam</button>
+            </div>
+            <div class="grid-3">${domHtml}</div>
+          </div>
+        `;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    const list = document.getElementById('exam-list');
+    if (list) {
+      list.innerHTML = DATA.exam.map((item, qIdx) => {
+        const chosen = state.examAnswers[qIdx];
+        const done = chosen !== undefined;
+        const optsHtml = item.options.map((opt, oIdx) => {
+          let cls = '';
+          if (done) {
+            if (oIdx === item.correct) cls = 'correct';
+            else if (oIdx === chosen) cls = 'wrong';
+          }
+          return `
+            <button class="option-btn ${cls}" onclick="answerExam(${qIdx}, ${oIdx})">
+              <span class="option-key">${['A', 'B', 'C'][oIdx]}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="card stack-sm">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="badge">${escapeHtml(item.domain)}</span>
+              ${done ? `<span class="mono" style="font-size:12px;color:${chosen === item.correct ? 'var(--success)' : 'var(--danger)'};">${chosen === item.correct ? '✓ Correct' : '✗ Incorrect'}</span>` : ''}
+            </div>
+            <div style="font-weight:600;font-size:14px;">${escapeHtml(item.q)}</div>
+            <div class="stack-xs">${optsHtml}</div>
+            ${done ? `<div class="card-subtle" style="font-size:12.5px;"><strong>Rationale:</strong> ${escapeHtml(item.explain)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // =====================================================
+  // 7. COMMAND-K QUICK SEARCH PALETTE
+  // =====================================================
+  const SEARCH_ITEMS = [
+    ...DATA.modules.map(m => ({ title: `Module ${m.code}: ${m.title}`, sub: m.subtitle, action: () => { switchTab('curriculum'); selectModule(m.id); } })),
+    { title: 'Lab A: Computer Vision Street Scene & Live IoU Sandbox', sub: 'Audit 6 bounding boxes + Gamma Boost + IoU slider', action: () => { switchTab('labs'); switchLab('cv'); } },
+    { title: 'Lab B: NLP, NER & RLHF Preference Ranking Audit', sub: 'Verbosity bias, Python hallucination, false safety refusal, NER spans', action: () => { switchTab('labs'); switchLab('nlp'); } },
+    { title: 'Lab C: Audio Transcription & Diarization Audit', sub: 'Waveform timestamps, audio boundary preview, True Verbatim rules', action: () => { switchTab('labs'); switchLab('audio'); } },
+    { title: 'Calculator: Cohen\'s Kappa (κ) & Class-Imbalance Paradox', sub: 'Inter-Annotator Agreement 2×2 contingency matrix', action: () => switchTab('metrics') },
+    { title: 'Calculator: Precision, Recall, F1 & Coaching Diagnostic', sub: 'Diagnose False Negative rushing vs False Positive over-labeling', action: () => switchTab('metrics') },
+    { title: 'Calculator: Live Word-Diff ASR Word Error Rate (WER)', sub: 'Levenshtein edit distance word accuracy', action: () => switchTab('metrics') },
+    { title: 'Desk Handbook: 3-Part QA Feedback Builder & Escalation Templates', sub: 'Copy ready-to-paste QA comments & edge-case tickets', action: () => switchTab('handbook') },
+    { title: 'Desk Handbook: Top 10 Hiring Assessment Traps Checklist', sub: 'Avoid Hammer Syndrome, shadow boxes, and clipped audio plosives', action: () => switchTab('handbook') },
+    { title: 'Final 15-Question Data QA Certification Mock Exam', sub: 'Test job readiness across all modalities (target ≥80%)', action: () => switchTab('exam') }
+  ];
+
+  window.openCmd = function () {
+    const modal = document.getElementById('cmd-modal');
+    const input = document.getElementById('cmd-input');
+    if (!modal || !input) return;
+    modal.classList.add('open');
+    input.value = '';
+    renderCmdList('');
+    setTimeout(() => input.focus(), 20);
+  };
+
+  window.closeCmd = function (e) {
+    if (e && e.target !== document.getElementById('cmd-modal')) return;
+    document.getElementById('cmd-modal').classList.remove('open');
+  };
+
+  window.renderCmdList = function (q) {
+    const term = (q || '').toLowerCase().trim();
+    const matches = SEARCH_ITEMS.filter(it => !term || it.title.toLowerCase().includes(term) || it.sub.toLowerCase().includes(term));
+    const list = document.getElementById('cmd-results');
+    if (!list) return;
+    list.innerHTML = matches.length ? matches.map((it, idx) => `
+      <button class="cmd-item" onclick="runCmdItem(${SEARCH_ITEMS.indexOf(it)})">
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:500;">${escapeHtml(it.title)}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.sub)}</div>
+        </div>
+        <span class="kbd">↵</span>
+      </button>
+    `).join('') : `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px;">No matching topics found</div>`;
+  };
+
+  window.runCmdItem = function (idx) {
+    document.getElementById('cmd-modal').classList.remove('open');
+    if (SEARCH_ITEMS[idx]) SEARCH_ITEMS[idx].action();
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openCmd();
+    } else if (e.key === 'Escape') {
+      document.getElementById('cmd-modal').classList.remove('open');
+    }
+  });
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Boot
+  function init() {
+    loadState();
+    applyTheme();
+    renderOverviewChecklist();
+    renderModuleSidebar();
+    renderModuleContent();
+    renderCvInspector();
+    updateIouSandbox();
+    renderNlpLab();
+    renderAudioLab();
+    calcKappa();
+    calcPrf();
+    calcWer();
+    renderHandbook();
+    updateFeedbackBuilder();
+    renderExam();
+    switchLab(state.activeLab || 'cv');
+    switchTab(state.tab || 'overview');
+    updateProgressUI();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
