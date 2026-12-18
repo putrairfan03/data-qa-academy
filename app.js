@@ -20,7 +20,12 @@
     nlpAudits: {},
     nlpConstraintChecks: {},
     audioAudits: {},
-    examAnswers: {}
+    examAnswers: {},
+    robSub: 'types',
+    robRead: {},
+    robRca: {},
+    robStarDone: {},
+    robStarOpen: {}
   };
 
   // Persistence
@@ -107,8 +112,12 @@
     const modCount = Object.keys(state.completedModules).length;
     const labCount = Object.keys(state.cvAudits).length + Object.keys(state.nlpAudits).length + Object.keys(state.audioAudits).length;
     const examCount = Object.keys(state.examAnswers).length;
-    const total = 7 + 14 + 15; // 36 total milestones
-    const done = modCount + labCount + examCount;
+    const robCount =
+      Object.keys(state.robRead).filter(k => state.robRead[k]).length +
+      Object.keys(state.robRca).length +
+      Object.keys(state.robStarDone).filter(k => state.robStarDone[k]).length;
+    const total = 7 + 14 + 15 + 17; // 53 total milestones
+    const done = modCount + labCount + examCount + robCount;
     const pct = Math.min(100, Math.round((done / total) * 100));
 
     // Top ring (r=8 -> circumference ~ 50.265)
@@ -125,6 +134,8 @@
     if (navMod) navMod.textContent = `${modCount}/7`;
     const navLab = document.getElementById('nav-count-labs');
     if (navLab) navLab.textContent = `${labCount}/14`;
+    const navRob = document.getElementById('nav-count-robotics');
+    if (navRob) navRob.textContent = `${robCount}/17`;
     const navExam = document.getElementById('nav-count-exam');
     if (navExam) navExam.textContent = `${examCount}/15`;
 
@@ -909,6 +920,163 @@
   }
 
   // =====================================================
+  // 6B. ROBOTICS, SPATIAL CV, SQL/PYTHON & STAR Q&A TAB
+  // =====================================================
+  window.switchRobSub = function (sub) {
+    state.robSub = sub;
+    ['types', 'sql', 'rca', 'star'].forEach(id => {
+      const panel = document.getElementById('rob-view-' + id);
+      if (panel) panel.style.display = id === sub ? (id === 'types' ? 'grid' : 'block') : 'none';
+      const pill = document.getElementById('rob-pill-' + id);
+      if (pill) pill.className = id === sub ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+    });
+    saveState();
+  };
+
+  window.toggleRobRead = function (id) {
+    state.robRead[id] = !state.robRead[id];
+    if (state.robRead[id]) showToast('Modality card marked reviewed');
+    renderRoboticsTab();
+    saveState();
+  };
+
+  window.copySqlSnippet = function (idx) {
+    copyText(DATA.sqlPythonSnippets[idx].code, `${DATA.sqlPythonSnippets[idx].badge} copied`);
+  };
+
+  window.answerRobRca = function (id, idx) {
+    state.robRca[id] = idx;
+    const sc = DATA.rcaScenarios.find(s => s.id === id);
+    if (sc && idx === sc.correct) showToast('Root cause diagnosed accurately');
+    renderRoboticsTab();
+    saveState();
+  };
+
+  window.toggleStarOpen = function (idx) {
+    state.robStarOpen[idx] = !state.robStarOpen[idx];
+    renderRoboticsTab();
+  };
+
+  window.toggleStarDone = function (idx) {
+    state.robStarDone[idx] = !state.robStarDone[idx];
+    if (state.robStarDone[idx]) showToast('STAR answer marked practiced');
+    renderRoboticsTab();
+    saveState();
+  };
+
+  function renderRoboticsTab() {
+    const tWrap = document.getElementById('rob-view-types');
+    if (tWrap) {
+      tWrap.innerHTML = DATA.roboticsTypes.map(item => {
+        const done = !!state.robRead[item.id];
+        return `
+          <div class="card stack-sm">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+              <div>
+                <span class="badge badge-brand">${escapeHtml(item.tag)}</span>
+                <h3 style="font-size:15px;margin-top:5px;">${escapeHtml(item.title)}</h3>
+              </div>
+              <button class="btn btn-sm ${done ? 'btn-primary' : ''}" onclick="toggleRobRead('${item.id}')">
+                ${done ? '✓ Reviewed' : 'Mark Read'}
+              </button>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);">${escapeHtml(item.what)}</p>
+            <details class="minimal-details" open>
+              <summary>
+                <span style="color:var(--warning);font-weight:600;">⚠ What Goes Wrong (QA Edge Cases)</span>
+                <span class="chevron">▾</span>
+              </summary>
+              <div class="details-body stack-xs">
+                ${item.edges.map(e => `<div style="font-size:12.5px;color:var(--text-secondary);">• ${escapeHtml(e)}</div>`).join('')}
+                <div class="bridge-callout" style="margin-top:8px;">${escapeHtml(item.bridge)}</div>
+              </div>
+            </details>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const sqlWrap = document.getElementById('rob-view-sql');
+    if (sqlWrap) {
+      sqlWrap.innerHTML = DATA.sqlPythonSnippets.map((s, idx) => `
+        <div class="card stack-sm">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-brand">${escapeHtml(s.badge)}</span>
+              <h3 style="font-size:15px;margin-top:5px;">${escapeHtml(s.title)}</h3>
+            </div>
+            <button class="btn btn-sm" onclick="copySqlSnippet(${idx})">Copy Code</button>
+          </div>
+          <p style="font-size:13px;color:var(--text-secondary);">${escapeHtml(s.why)}</p>
+          <pre class="code-surface"><code>${escapeHtml(s.code)}</code></pre>
+        </div>
+      `).join('');
+    }
+
+    const rcaWrap = document.getElementById('rob-rca-list');
+    if (rcaWrap) {
+      rcaWrap.innerHTML = DATA.rcaScenarios.map(sc => {
+        const chosen = state.robRca[sc.id];
+        const done = chosen !== undefined;
+        const optsHtml = sc.options.map((opt, idx) => {
+          let cls = '';
+          if (done) {
+            if (idx === sc.correct) cls = 'correct';
+            else if (idx === chosen) cls = 'wrong';
+          }
+          return `
+            <button class="option-btn ${cls}" onclick="answerRobRca('${sc.id}', ${idx})">
+              <span class="option-key">${['A', 'B', 'C'][idx]}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join('');
+        return `
+          <div class="card stack-sm">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <h3 style="font-size:15px;">${escapeHtml(sc.title)}</h3>
+              ${done ? `<span class="badge ${chosen === sc.correct ? 'badge-success' : 'badge-danger'}">${chosen === sc.correct ? '✓ Spot On' : '✗ Review Diagnosis'}</span>` : ''}
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);">${escapeHtml(sc.prompt)}</p>
+            <div class="stack-xs">${optsHtml}</div>
+            ${done ? `<div class="card-subtle" style="font-size:12.5px;"><strong>Root-Cause Ruling:</strong> ${escapeHtml(sc.explain)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    const starWrap = document.getElementById('rob-view-star');
+    if (starWrap) {
+      starWrap.innerHTML = DATA.starBank.map((item, idx) => {
+        const done = !!state.robStarDone[idx];
+        const open = !!state.robStarOpen[idx];
+        return `
+          <div class="card stack-sm">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+              <h3 style="font-size:15px;line-height:1.4;">${escapeHtml(item.q)}</h3>
+              <button class="btn btn-sm ${done ? 'btn-primary' : ''}" onclick="toggleStarDone(${idx})">
+                ${done ? '✓ Practiced' : 'Mark Practiced'}
+              </button>
+            </div>
+            <div style="font-size:12.5px;color:var(--brand);font-weight:500;">Target Angle: ${escapeHtml(item.angle)}</div>
+            <div>
+              <button class="btn btn-sm" onclick="toggleStarOpen(${idx})">
+                ${open ? 'Hide STAR Sample Answer' : 'Reveal STAR Sample Answer'}
+              </button>
+            </div>
+            <div class="star-panel ${open ? 'open' : ''} stack-xs">
+              <div class="card-subtle" style="font-size:13px;"><strong class="mono" style="color:var(--brand);">[Situation]</strong> ${escapeHtml(item.s)}</div>
+              <div class="card-subtle" style="font-size:13px;"><strong class="mono" style="color:var(--brand);">[Task]</strong> ${escapeHtml(item.t)}</div>
+              <div class="card-subtle" style="font-size:13px;"><strong class="mono" style="color:var(--brand);">[Action]</strong> ${escapeHtml(item.a)}</div>
+              <div class="card-subtle" style="font-size:13px;"><strong class="mono" style="color:var(--success);">[Result]</strong> ${escapeHtml(item.r)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // =====================================================
   // 7. COMMAND-K QUICK SEARCH PALETTE
   // =====================================================
   const SEARCH_ITEMS = [
@@ -922,7 +1090,10 @@
     { title: 'Desk Handbook: 3-Part QA Feedback Builder & Escalation Templates', sub: 'Copy ready-to-paste QA comments & edge-case tickets', action: () => switchTab('handbook') },
     { title: 'Desk Handbook: Top 10 Hiring Assessment Traps Checklist', sub: 'Avoid Hammer Syndrome, shadow boxes, and clipped audio plosives', action: () => switchTab('handbook') },
     { title: 'Final 15-Question Data QA Certification Mock Exam', sub: 'Test job readiness across all modalities (target ≥80%)', action: () => switchTab('exam') },
-    { title: 'Playbook: CV, Robotics, 3D LiDAR & SQL/Python QA Scripts', sub: 'Spatial intelligence edge cases, pandas/SQL audits, RCA & STAR case studies', action: () => { window.location.href = 'DataAnnotationPrep.html'; } }
+    { title: 'Robotics & Spatial CV: 3D LiDAR, Video Tracking & Keypoints', sub: '6 spatial annotation types + edge cases & mathematical bridges', action: () => { switchTab('robotics'); switchRobSub('types'); } },
+    { title: 'SQL & Python (pandas/NumPy) Data QA Audit Scripts', sub: '5 copyable queries: duplicates, null gates, Z-score outliers & batch IoU', action: () => { switchTab('robotics'); switchRobSub('sql'); } },
+    { title: 'Root Cause Analysis (RCA) & Closed-Loop QA Scenarios', sub: 'Guideline ambiguity vs 60fps frame-sync bug vs rater fatigue', action: () => { switchTab('robotics'); switchRobSub('rca'); } },
+    { title: 'Case Studies & Tailored STAR Interview Q&A Bank', sub: '8 structured STAR answers connecting 3D MRI, COMSOL & data standardization', action: () => { switchTab('robotics'); switchRobSub('star'); } }
   ];
 
   window.openCmd = function () {
@@ -995,7 +1166,10 @@
     renderHandbook();
     updateFeedbackBuilder();
     renderExam();
+    renderRoboticsTab();
+    switchRobSub(state.robSub || 'types');
     switchLab(state.activeLab || 'cv');
+    if (window.location.hash === '#robotics') state.tab = 'robotics';
     switchTab(state.tab || 'overview');
     updateProgressUI();
   }

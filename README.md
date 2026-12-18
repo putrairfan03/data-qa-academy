@@ -2,8 +2,7 @@
 
 A minimalist, interactive all-in-one training studio for **Data Annotation & Data Quality Assurance (Data QA)** specialists covering Computer Vision, NLP / RLHF, Audio / ASR, and Statistical Inter-Annotator Agreement (IAA).
 
-**Live App:** [https://putrairfan03.github.io/data-qa-academy/](https://putrairfan03.github.io/data-qa-academy/)  
-**CV, Robotics & SQL/Python QA Playbook:** [https://putrairfan03.github.io/data-qa-academy/DataAnnotationPrep.html](https://putrairfan03.github.io/data-qa-academy/DataAnnotationPrep.html)
+**Live App:** [https://putrairfan03.github.io/data-qa-academy/](https://putrairfan03.github.io/data-qa-academy/)
 
 ## Features
 
@@ -18,7 +17,7 @@ A minimalist, interactive all-in-one training studio for **Data Annotation & Dat
   - **Word-Diff ASR Word Error Rate (WER)** Levenshtein calculator.
 - **Desk Handbook & Templates** — Interactive 3-Part Constructive QA Feedback Builder, one-click copy Escalation Tickets, and Top 10 Qualification Test Traps checklist.
 - **15-Question Certification Mock Exam** — Instant domain breakdown and detailed audit rationales.
-- **CV, Robotics & Spatial Intelligence QA Playbook (`DataAnnotationPrep.html`)** — Dedicated dark-navy engineering module covering 3D LiDAR Point Clouds, Video Tracking ID persistence, Multimodal VLA robotics labeling, interactive IoU & Cohen's Kappa calibration sliders, 5 production SQL & Python (`pandas`/`NumPy`) dataset audit scripts, Root-Cause Analysis scenarios, and structured STAR case studies.
+- **Robotics, Spatial CV & SQL/Python QA Tab** — Integrated module covering 3D LiDAR Point Clouds, Video Tracking ID persistence, Multimodal VLA robotics labeling, 5 production SQL & Python (`pandas`/`NumPy`) dataset audit scripts, Root-Cause Analysis scenarios, and structured STAR case studies.
 - **Minimalist Design + Micro-Interactions** — Sliding magnetic navigation indicator, SVG progress ring, `Ctrl+K` quick-jump command palette, light/dark studio themes, and zero build dependencies.
 
 ## Run Locally

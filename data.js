@@ -667,5 +667,276 @@ window.QA_DATA = {
       correct: 1,
       explain: "Sample inspection estimates batch-wide defect density; rejecting failing batches prevents uninspected errors from polluting training data."
     }
+  ],
+
+  roboticsTypes: [
+    {
+      id: "rob_bbox",
+      tag: "Object Detection",
+      title: "1. 2D & Oriented Bounding Boxes (OBB)",
+      what: "Tight rectangular coordinates (x, y, w, h) — or rotated Oriented Bounding Boxes (x, y, w, h, θ) for angled warehouse parcels and robotic pick-and-place grippers.",
+      edges: [
+        "Inconsistent Tightness / Shadow Bleed: Leaving >2px air gaps or stretching the bottom edge to wrap dark floor shadows (drops IoU below 0.85).",
+        "Occlusion vs. Truncation: Occlusion = blocked by another object inside the scene (Visible-Only vs. Amodal per spec). Truncation = cut off by camera border.",
+        "Reflections & Posters: Falsely boxing reflections of workers in polished floors, mirrors, or safety signage."
+      ],
+      bridge: "Mathematical Bridge: Pixel box bounds [x_min, y_min, x_max, y_max] map directly to 2D matrix slicing in MATLAB and NumPy."
+    },
+    {
+      id: "rob_seg",
+      tag: "Pixel-Level Masks",
+      title: "2. Polygon — Semantic vs. Instance Segmentation",
+      what: "Semantic: Every pixel gets a class ID (drivable floor, wall, conveyor). Instance: Separates individual overlapping items (Parcel_01, Parcel_02). Panoptic: Combines both.",
+      edges: [
+        "Low Vertex Density (Jagged Curves): Clicking only 5 vertices around curved cables or drums, causing background pixel bleed.",
+        "Missing Interior Cutouts (Donut Holes): Forgetting to subtract background visible through pallet gaps or handles.",
+        "Z-Order / Void Slivers: Leaving 1–2px unlabeled gaps between drivable floor and obstacle polygons."
+      ],
+      bridge: "Mathematical Bridge: Directly analogous to contouring anatomical organ boundaries across 3D MRI slices."
+    },
+    {
+      id: "rob_kp",
+      tag: "Pose & Kinematics",
+      title: "3. Keypoints / Skeletal Pose & Robotic Joints",
+      what: "Ordered landmark graphs (x, y, visibility_flag) tracking human worker ergonomics/safety or multi-joint robotic arm kinematics (base → elbow → wrist → gripper tips).",
+      edges: [
+        "Anatomical Left/Right Swap: Labeling Left Wrist from viewer's left instead of subject's own left when facing the camera.",
+        "Visibility State Error: Marking an occluded joint behind a torso (visibility=1) as clearly visible (visibility=2) or deleting it.",
+        "Motion-Blur Drift: Placing wrist keypoints at the tip of a motion-blur streak instead of true joint center."
+      ],
+      bridge: "Mathematical Bridge: Connected kinematic graphs in Euclidean coordinate space."
+    },
+    {
+      id: "rob_track",
+      tag: "Temporal Video",
+      title: "4. Video Object Tracking (ID Persistence)",
+      what: "Maintaining one persistent track_id per physical actor across hundreds of frames via keyframes and interpolation so robots forecast velocity and trajectory.",
+      edges: [
+        "Track ID Switching (Critical): Worker_04 walks behind a pillar at Frame 50 and emerges at Frame 65 as Worker_19—breaking trajectory continuity.",
+        "Linear Interpolation Drift: Keyframes at Frame 0 and 40 while a robot arm arcs nonlinearly, causing the box to drift off-target at Frame 20.",
+        "Ghosting / After-Images: Boxing blurred camera trails on fast conveyor items."
+      ],
+      bridge: "Mathematical Bridge: Mirrors inspecting frame-by-frame temporal evolution in COMSOL laminar fluid-flow (.avi) animations."
+    },
+    {
+      id: "rob_lidar",
+      tag: "3D Spatial Intelligence",
+      title: "5. 3D Cuboids & LiDAR Point Clouds",
+      what: "7-DoF / 9-DoF 3D bounding boxes (x, y, z, l, w, h, yaw) fitted around sparse laser/depth points and projected simultaneously onto 2D RGB camera views.",
+      edges: [
+        "180° Yaw / Heading Flip: Cuboid fits points snugly, but heading arrow points backward—teaching autonomous robots parked carts are reversing!",
+        "Floating / Sunken Ground Plane: Bottom face hovers 15cm above floor z-plane or cuts underground.",
+        "Sparse Distant Clipping: Shrinking a vehicle's 3D cuboid to only its visible front bumper points instead of true physical length, or wrapping LiDAR multipath noise."
+      ],
+      bridge: "Mathematical Bridge: 3D MRI volumetric (x, y, z) slicing transfers directly to 3D point-cloud-to-2D camera projection."
+    },
+    {
+      id: "rob_vla",
+      tag: "Vision-Language-Action",
+      title: "6. Multimodal Embodied Robotics Labeling",
+      what: "Pairing egocentric robot camera video + depth maps with natural-language task prompts ('Pick up the bruised apple and place in Bin B'), grasp affordances, and action timestamps.",
+      edges: [
+        "Action Timestamp Slop: Marking grasp_complete 0.8s before gripper fingers physically close and stabilize.",
+        "Spatial Referent Ambiguity: Writing 'pick up the blue box' when three blue boxes exist in frame (must specify 'top-left blue box beside tape dispenser').",
+        "Sensor Desync: RGB camera and depth/IMU stream misaligned by 150ms during turns."
+      ],
+      bridge: "Mathematical Bridge: Multi-sensor alignment combining visual geometry with structured telemetry validation."
+    }
+  ],
+
+  sqlPythonSnippets: [
+    {
+      badge: "SQL • Duplicate Audit",
+      title: "1. Find Duplicate Annotations on the Same Frame & Object",
+      why: "Catches double-submitted boxes or overlapping duplicate tracks before training ingestion.",
+      code: `SELECT
+    batch_id,
+    frame_id,
+    track_id,
+    class_label,
+    COUNT(*) AS duplicate_count
+FROM annotations
+GROUP BY batch_id, frame_id, track_id, class_label
+HAVING COUNT(*) > 1
+ORDER BY duplicate_count DESC;`
+    },
+    {
+      badge: "SQL • Completeness Gate",
+      title: "2. Flag Missing Labels, Null Attributes & Zero-Area Boxes",
+      why: "Automated pre-QA lint catching empty class labels, missing occlusion flags, or collapsed <=2px boxes.",
+      code: `SELECT
+    annotation_id,
+    annotator_id,
+    frame_id,
+    class_label,
+    width_px,
+    height_px
+FROM annotations
+WHERE class_label IS NULL
+   OR occlusion_level IS NULL
+   OR width_px <= 2
+   OR height_px <= 2;`
+    },
+    {
+      badge: "Python (pandas / NumPy)",
+      title: "3. Detect Outlier Bounding Box Sizes per Class (Log-Area Z-Score)",
+      why: "Spots accidental 3×3px micro-clicks or giant full-frame boxes relative to each class's size distribution.",
+      code: `import pandas as pd
+import numpy as np
+
+df["area"] = df["width_px"] * df["height_px"]
+df["log_area"] = np.log1p(df["area"])
+
+grp = df.groupby("class_label")["log_area"].transform
+df["z_score"] = (df["log_area"] - grp("mean")) / grp("std")
+
+outliers = df[df["z_score"].abs() > 3.0][
+    ["annotation_id", "annotator_id", "class_label", "width_px", "height_px", "z_score"]
+]`
+    },
+    {
+      badge: "SQL • Power BI / Excel KPI",
+      title: "4. Calculate Weekly Annotator Error Rate from QA Gold Audits",
+      why: "Powers QA dashboards to decide who stays on 100% ramp-up inspection vs. 10% spot-check sampling.",
+      code: `SELECT
+    annotator_id,
+    COUNT(*) AS audited_tasks,
+    SUM(CASE WHEN qa_verdict = 'FAIL' THEN 1 ELSE 0 END) AS failed_tasks,
+    ROUND(
+        100.0 * SUM(CASE WHEN qa_verdict = 'FAIL' THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS error_rate_pct
+FROM qa_audits
+WHERE audit_date >= DATE('now', '-7 days')
+GROUP BY annotator_id
+HAVING COUNT(*) >= 20
+ORDER BY error_rate_pct DESC;`
+    },
+    {
+      badge: "Python (NumPy Spatial QA)",
+      title: "5. Vectorized Batch IoU Audit & Flagging Low-IoU (<0.85) Batches",
+      why: "Computes exact IoU between L1 boxes and QA Gold boxes across 10,000+ rows in milliseconds.",
+      code: `import numpy as np
+
+inter_w = np.maximum(0, np.minimum(df["x2_p"], df["x2_g"]) - np.maximum(df["x1_p"], df["x1_g"]))
+inter_h = np.maximum(0, np.minimum(df["y2_p"], df["y2_g"]) - np.maximum(df["y1_p"], df["y1_g"]))
+inter_area = inter_w * inter_h
+
+area_p = (df["x2_p"] - df["x1_p"]) * (df["y2_p"] - df["y1_p"])
+area_g = (df["x2_g"] - df["x1_g"]) * (df["y2_g"] - df["y1_g"])
+df["iou"] = inter_area / np.maximum(area_p + area_g - inter_area, 1e-6)
+
+flagged_batches = df.groupby("batch_id")["iou"].agg(
+    mean_iou="mean",
+    low_iou_rate=lambda s: (s < 0.85).mean()
+).query("low_iou_rate > 0.05")`
+    }
+  ],
+
+  rcaScenarios: [
+    {
+      id: "rca1",
+      title: "Scenario 1: Symmetric Class Confusion Across Veteran Annotators",
+      prompt: "Your SQL confusion matrix reveals 8 veteran annotators (normally 97%+ QA score) splitting 50/50 between `Autonomous_AMR` and `Manual_Pallet_Cart` whenever a low-profile cart carries a LiDAR sensor puck. Root cause & best action?",
+      options: [
+        "Annotator carelessness — penalize all 8 annotators and issue a warning.",
+        "Guideline Ambiguity — hold a 15-min calibration sync, escalate visual examples to clarify the ontology rule, update the spec changelog, and relabel affected frames.",
+        "Server bug — ask engineering to reboot the annotation platform."
+      ],
+      correct: 1,
+      explain: "Guideline Ambiguity: When high-performing veterans split 50/50 on one visual edge case, updating the spec with side-by-side Yes/No photos fixes the root cause permanently."
+    },
+    {
+      id: "rca2",
+      title: "Scenario 2: Uniform 4-Frame Lag on 60fps Robot-Arm Videos Only",
+      prompt: "Your Python IoU script flags Batch #42: mean IoU dropped from 0.91 to 0.68 overnight across ALL annotators, exclusively on 60fps `.mp4` videos (30fps batches remain 0.92). Boxes trail moving arms by ~4 frames. Your move?",
+      options: [
+        "Tool / Pipeline Frame-Sync Bug — quarantine Batch #42 immediately, investigate variable-framerate (VFR) timestamp decoding with engineering, and halt manual rework until frame indexing is fixed.",
+        "Order the team to manually redraw all 15,000 boxes immediately.",
+        "Lower the project IoU threshold from 0.85 to 0.65."
+      ],
+      correct: 0,
+      explain: "Tool / Ingestion Bug: Uniform spatial lag isolated to 60fps clips across every rater diagnoses a frame-decoding mismatch—catching it saves hundreds of wasted rework hours."
+    },
+    {
+      id: "rca3",
+      title: "Scenario 3: High Precision (98%) + Afternoon Recall Drop (71%)",
+      prompt: "One annotator maintains crisp 0.91 IoU and 98% Precision, yet their Recall drops to 71% every day between 4:00 PM and 6:00 PM—missing small distant floor obstacles in dense warehouse aisles. Best QA intervention?",
+      options: [
+        "Remove them from the team immediately.",
+        "Ignore it because 98% Precision means drawn boxes are accurate.",
+        "Fatigue & Scanning Habit — coach with visual False Negative examples, teach a quadrant + gamma-boost scan routine, and schedule dense 3D scenes earlier in the shift."
+      ],
+      correct: 2,
+      explain: "Annotator Fatigue / Scanning Strategy: High Precision + late-shift Low Recall pinpoints missed False Negatives from visual fatigue. Quadrant scanning + smart queue rotation restores recall."
+    }
+  ],
+
+  starBank: [
+    {
+      q: "1. How does your Industrial Mathematics, 3D MRI, and COMSOL background relate to Computer Vision, Robotics, and Spatial Intelligence?",
+      angle: "Connect 3D volumetric slices + temporal .avi simulations + quantitative rigor to Spatial AI.",
+      s: "During my B.Sc. in Industrial Mathematics at UTM, I worked with 3D MRI volumetric visualizations and COMSOL laminar fluid-flow (.avi) video animations alongside Python, MATLAB, and SQL.",
+      t: "Both required interpreting 3D spatial geometry projected onto 2D planes and verifying how physical boundaries evolve frame-by-frame without losing spatial consistency.",
+      a: "In Spatial Intelligence QA, fitting a 3D LiDAR cuboid and verifying its 2D RGB camera projection uses the exact same 3D-to-2D coordinate intuition as volumetric MRI slices, while spotting video tracking interpolation drift mirrors inspecting frame-by-frame COMSOL `.avi` fluid simulations.",
+      r: "That lets me catch subtle spatial defects visually while also writing NumPy, pandas, and SQL checks to quantify IoU drift and geometric outliers at scale."
+    },
+    {
+      q: "2. How do you balance repetitive annotation/QA auditing work with deeper data analysis?",
+      angle: "Show ground-level discipline first + analytical multiplication.",
+      s: "AI data operations requires both high-focus frame-by-frame inspection and macro-level quality diagnostics.",
+      t: "You cannot write meaningful SQL or Python QA checks unless you first understand raw edge cases hands-on.",
+      a: "I treat manual auditing as structured pattern discovery: I maintain steady focus using checklists, and log recurring defects. Once I spot a pattern—like cast-shadow bleed or missing occlusion tags—I use SQL/pandas or BI filters to scan the full batch automatically, similar to standardizing 1,000+ SEGAK/BMI records at PPD Kota Tinggi.",
+      r: "This keeps my daily audit accuracy high while multiplying quality improvements across the entire dataset."
+    },
+    {
+      q: "3. Walk me through a time you cleaned messy real-world data, reduced errors, and standardized a workflow.",
+      angle: "Highlight your PPD Kota Tinggi Data Analyst Internship impact.",
+      s: "As a Data Analyst Intern at PPD Kota Tinggi, I handled over 1,000 student SEGAK fitness and BMI records compiled from multiple submissions containing inconsistent formats, nulls, and lookup mismatches.",
+      t: "I needed to establish trustworthy data quality so district dashboards reflected accurate metrics.",
+      a: "I audited raw records to separate typo/unit outliers from broken lookup references, built standardized validation rules and clean reference tables in Excel/SQL workflows, and surfaced anomalies on interactive dashboards.",
+      r: "We standardized 1,000+ records, significantly cut manual lookup errors, and created a clean, repeatable QA pipeline."
+    },
+    {
+      q: "4. If a 3D robotics batch suddenly drops from 95% pass rate to 78%, how do you investigate the root cause?",
+      angle: "Triage systematically into Guideline Ambiguity vs. Tool Bug vs. Rater Error.",
+      s: "A sudden 17-point drop across a batch signals a systemic shift rather than random noise.",
+      t: "Isolate the true root cause before burning team hours on blind rework.",
+      a: "I stratify failures in SQL/pandas by annotator, class, and video metadata. If 1 new hire drives 80% of errors, it's a ramp-up coaching issue. If all veterans split on a new robot gripper or reflective floor, it's a Guideline Gap needing calibration. If boxes lag uniformly on 60fps clips, it's a frame-sync tool bug.",
+      r: "Quarantining the batch and fixing the root cause protects model training data and prevents wasted rework."
+    },
+    {
+      q: "5. In robotics perception, which is more dangerous: a False Positive or a False Negative? How do you coach both?",
+      angle: "Safety-first robotics mindset + Precision vs. Recall diagnostic.",
+      s: "Both degrade autonomous robotics, but their operational risks differ sharply.",
+      t: "Prioritize physical human-robot safety while preserving smooth navigation.",
+      a: "A False Negative (missed human foot, cable, or forklift fork) is safety-critical because the robot assumes clear space and risks collision. A False Positive (boxing a floor shadow) lowers Precision and causes phantom stops. For high-Precision / low-Recall raters, I coach systematic quadrant scanning and gamma/brightness boosts on dark zones.",
+      r: "Tracking Precision and Recall separately makes annotator coaching objective and targeted."
+    },
+    {
+      q: "6. How do you handle pushback when a senior annotator disagrees with your QA rejection?",
+      angle: "Zero ego; anchor strictly on written guideline sections + escalate true spec gaps.",
+      s: "Disagreements naturally arise on heavily occluded or motion-blurred frames.",
+      t: "Keep the team calibrated without creating defensiveness.",
+      a: "I use the objective 3-part feedback formula: `[Spec Section] + [Frame Observation] + [Concrete Pixel/Attribute Fix]`—anchoring on the written spec, never personal opinion. If the annotator surfaces a genuine edge case where the spec is silent, I pause unfair penalties and escalate screenshots so we update the guideline for everyone.",
+      r: "This builds mutual trust and continuously sharpens the project specification."
+    },
+    {
+      q: "7. Two raters have 91% raw percentage agreement, yet the ML team says labels are noisy. What metric do you check?",
+      angle: "Demonstrate Industrial Math fluency with Cohen's Kappa & class imbalance.",
+      s: "Raw percentage agreement fails whenever class distributions are skewed.",
+      t: "Measure reliability beyond lucky majority-class guessing.",
+      a: "If 93% of warehouse frames are normal and 7% show a hazard, two raters clicking 'Normal' achieve ~91% raw agreement by chance while missing most real hazards. I compute Cohen's Kappa (κ) alongside minority-class Recall and a Confusion Matrix to isolate where raters diverge.",
+      r: "Calibrating edge cases until κ ≥ 0.80 ensures reliable ground truth on rare, high-value events."
+    },
+    {
+      q: "8. Why this Data Quality Analyst role in Johor Bahru supporting CV, Robotics & Spatial Intelligence?",
+      angle: "Local Johor commitment (UTM / Kota Tinggi / JB) + passion for spatial AI ground truth.",
+      s: "Having graduated in Industrial Mathematics from UTM in Johor and interned in Kota Tinggi, I'm excited to grow my career with an innovative team right here in Johor Bahru.",
+      t: "I want a role combining visual spatial precision with hands-on SQL, Python, and BI quality analytics.",
+      a: "Spatial intelligence and robotics are fundamentally data-centric—perception models only perform as well as their ground-truth QA loop. I enjoy both the discipline of frame-level verification and building clean metrics to keep teams calibrated.",
+      r: "I'm ready to deliver high audit precision, fast adaptation to your labeling tools, and clear QA reporting from Day 1."
+    }
   ]
 };
+

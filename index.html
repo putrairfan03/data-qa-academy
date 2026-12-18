@@ -56,8 +56,8 @@
       <button class="nav-btn" data-tab="labs" onclick="switchTab('labs')">QA Simulators <span id="nav-count-labs" class="nav-count">0/14</span></button>
       <button class="nav-btn" data-tab="metrics" onclick="switchTab('metrics')">Metrics &amp; IAA</button>
       <button class="nav-btn" data-tab="handbook" onclick="switchTab('handbook')">Desk Handbook</button>
+      <button class="nav-btn" data-tab="robotics" onclick="switchTab('robotics')">Robotics &amp; SQL QA <span id="nav-count-robotics" class="nav-count">0/17</span></button>
       <button class="nav-btn" data-tab="exam" onclick="switchTab('exam')">Certification <span id="nav-count-exam" class="nav-count">0/15</span></button>
-      <a class="nav-btn" href="DataAnnotationPrep.html" style="text-decoration:none;color:var(--brand);font-weight:600;">Robotics &amp; SQL QA ↗</a>
     </nav>
   </div>
 
@@ -82,7 +82,7 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px;">
           <button class="btn btn-primary" onclick="switchTab('curriculum')">Start Module 01 →</button>
           <button class="btn" onclick="switchTab('labs')">Open QA Simulator Workbench</button>
-          <a class="btn" href="DataAnnotationPrep.html" style="text-decoration:none;border-color:var(--brand-border);background:var(--brand-soft);color:var(--brand);font-weight:600;">CV, Robotics &amp; SQL/Python Playbook ↗</a>
+          <button class="btn" onclick="switchTab('robotics')" style="border-color:var(--brand-border);background:var(--brand-soft);color:var(--brand);font-weight:600;">Robotics, 3D LiDAR &amp; SQL/Python QA →</button>
         </div>
       </div>
 
@@ -540,6 +540,60 @@
 
       <div id="exam-result-card" class="card" style="display:none;"></div>
       <div id="exam-list" class="stack-sm"></div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 7: CV, ROBOTICS, SPATIAL AI & SQL/PYTHON QA       -->
+    <!-- ====================================================== -->
+    <section id="view-robotics" class="view-panel stack-md">
+      <div class="card" style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="rob-pill-types" class="btn btn-primary btn-sm" onclick="switchRobSub('types')">1. Spatial &amp; Robotics CV (6)</button>
+          <button id="rob-pill-sql" class="btn btn-sm" onclick="switchRobSub('sql')">2. SQL &amp; Python QA (5)</button>
+          <button id="rob-pill-rca" class="btn btn-sm" onclick="switchRobSub('rca')">3. Root Cause &amp; Process (3)</button>
+          <button id="rob-pill-star" class="btn btn-sm" onclick="switchRobSub('star')">4. Case Studies &amp; STAR Q&amp;A (8)</button>
+        </div>
+        <span style="font-size:12px;color:var(--text-muted);">Computer Vision • 3D LiDAR • Embodied Robotics • Automated QA</span>
+      </div>
+
+      <!-- Sub-view 1: 6 Spatial & Robotics CV Annotation Cards -->
+      <div id="rob-view-types" class="grid-2"></div>
+
+      <!-- Sub-view 2: 5 SQL & Python QA Audit Snippets -->
+      <div id="rob-view-sql" style="display:none;" class="stack-md"></div>
+
+      <!-- Sub-view 3: Closed-Loop QA Workflow + 3 RCA Scenarios -->
+      <div id="rob-view-rca" style="display:none;" class="stack-md">
+        <div class="card stack-sm">
+          <h2 style="font-size:16px;">Closed-Loop Data QA Workflow</h2>
+          <div class="grid-4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+            <div class="card-subtle stack-xs">
+              <div class="mono" style="font-size:11px;color:var(--brand);font-weight:700;">01 • AUDIT</div>
+              <div style="font-weight:600;font-size:13px;">Stratified Sampling</div>
+              <p style="font-size:12px;color:var(--text-secondary);">100% ramp-up gate on new hires; 10–15% random + blind Gold on veterans.</p>
+            </div>
+            <div class="card-subtle stack-xs">
+              <div class="mono" style="font-size:11px;color:var(--brand);font-weight:700;">02 • FLAG</div>
+              <div style="font-weight:600;font-size:13px;">Quantify Defects</div>
+              <p style="font-size:12px;color:var(--text-secondary);">Stratify errors in SQL/pandas by class, rater, timestamp, and severity.</p>
+            </div>
+            <div class="card-subtle stack-xs">
+              <div class="mono" style="font-size:11px;color:var(--brand);font-weight:700;">03 • ROOT CAUSE</div>
+              <div style="font-weight:600;font-size:13px;">3 Diagnostic Buckets</div>
+              <p style="font-size:12px;color:var(--text-secondary);">1. Guideline gap • 2. Tool/FPS sync bug • 3. Rater skill or fatigue.</p>
+            </div>
+            <div class="card-subtle stack-xs">
+              <div class="mono" style="font-size:11px;color:var(--brand);font-weight:700;">04 • CALIBRATE</div>
+              <div style="font-weight:600;font-size:13px;">Sync &amp; Spec Update</div>
+              <p style="font-size:12px;color:var(--text-secondary);">15-min team calibration + visual Yes/No spec changelog &amp; Gold task.</p>
+            </div>
+          </div>
+        </div>
+        <div id="rob-rca-list" class="stack-md"></div>
+      </div>
+
+      <!-- Sub-view 4: 8 Tailored STAR Case Studies & Interview Q&A -->
+      <div id="rob-view-star" style="display:none;" class="stack-sm"></div>
     </section>
 
   </main>
