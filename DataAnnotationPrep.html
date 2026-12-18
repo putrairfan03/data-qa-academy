@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data QA Academy — CV, Robotics, Spatial AI &amp; SQL/Python Playbook</title>
+  <style>
+    :root {
+      --bg-deep: #070d19;
+      --bg-navy: #0c1629;
+      --bg-card: #111f38;
+      --bg-card-hover: #162847;
+      --bg-code: #08101f;
+      --border: #1e3359;
+      --border-bright: #2e4f87;
+      --text-main: #eaf1ff;
+      --text-sec: #a6badb;
+      --text-muted: #6e86ad;
+      --accent: #38bdf8;
+      --accent-blue: #2563eb;
+      --accent-glow: rgba(56, 189, 248, 0.14);
+      --pass: #34d399;
+      --pass-bg: rgba(52, 211, 153, 0.12);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.12);
+      --fail: #fb7185;
+      --fail-bg: rgba(251, 113, 133, 0.12);
+      --radius: 12px;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: Consolas, 'Cascadia Code', 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 15% 0%, #102142 0%, var(--bg-deep) 55%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .app-header {
+      background: rgba(12, 22, 41, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 20px 0;
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+    }
+
+    .role-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-glow);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      margin: 4px 0 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+    }
+
+    .progress-track {
+      width: 96px;
+      height: 7px;
+      background: var(--bg-deep);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent));
+      transition: width 0.3s ease;
+    }
+
+    /* 5 Clean Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      color: var(--text-sec);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-intro {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(17, 31, 56, 0.85));
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-intro h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: #fff;
+    }
+
+    .section-intro p {
+      margin: 0;
+      color: var(--text-sec);
+      font-size: 13.5px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-bright);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-blue { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .pill-pass { background: var(--pass-bg); color: var(--pass); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .pill-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid rgba(251, 113, 133, 0.35); }
+
+    /* Expandable Edge-Case Box */
+    .edge-box {
+      margin-top: 12px;
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .edge-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--warn);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 13px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .edge-toggle:hover {
+      background: rgba(251, 191, 36, 0.07);
+    }
+
+    .edge-content {
+      display: none;
+      padding: 10px 14px 13px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-sec);
+    }
+
+    .edge-box.open .edge-content {
+      display: block;
+    }
+
+    .edge-list {
+      margin: 0;
+      padding-left: 17px;
+    }
+
+    .edge-list li + li {
+      margin-top: 6px;
+    }
+
+    .edge-list strong {
+      color: var(--text-main);
+    }
+
+    .utm-bridge {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-left: 3px solid var(--accent);
+      background: rgba(56, 189, 248, 0.07);
+      border-radius: 0 6px 6px 0;
+      font-size: 12.5px;
+      color: var(--text-main);
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--bg-navy);
+      border: 1px solid var(--border-bright);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn.done {
+      background: var(--pass-bg);
+      border-color: var(--pass);
+      color: var(--pass);
+    }
+
+    /* Formulas & Metrics */
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      padding: 10px 13px;
+      border-radius: 8px;
+      color: var(--accent);
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    .slider-group {
+      margin-bottom: 11px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-sec);
+      margin-bottom: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Confusion Matrix Table */
+    .cm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+
+    .cm-table th, .cm-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .cm-table th {
+      background: var(--bg-navy);
+      color: var(--text-sec);
+    }
+
+    /* Code Blocks */
+    .code-card {
+      margin-bottom: 16px;
+    }
+
+    pre.code-block {
+      margin: 10px 0;
+      padding: 14px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #dbeafe;
+      overflow-x: auto;
+    }
+
+    /* Workflow Chain */
+    .workflow-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .wf-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 10px;
+      padding: 12px 14px;
+      position: relative;
+    }
+
+    .wf-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .wf-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin: 3px 0 4px;
+      color: #fff;
+    }
+
+    .wf-desc {
+      font-size: 12px;
+      color: var(--text-sec);
+      margin: 0;
+    }
+
+    /* Scenario MCQ Options */
+    .mcq-option {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-top: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: block;
+    }
+
+    .mcq-option:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .mcq-option.correct {
+      background: var(--pass-bg);
+      border-color: var(--pass);
+    }
+
+    .mcq-option.wrong {
+      background: var(--fail-bg);
+      border-color: var(--fail);
+    }
+
+    .mcq-explain {
+      margin-top: 10px;
+      padding: 11px 14px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-sec);
+      display: none;
+    }
+
+    /* STAR Interview Cards */
+    .qa-card {
+      margin-bottom: 14px;
+    }
+
+    .star-grid {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .qa-card.open .star-grid {
+      display: grid;
+    }
+
+    .star-row {
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 13.5px;
+    }
+
+    .star-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 6px;
+      text-transform: uppercase;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent-blue);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="top-row">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <a href="index.html" class="btn" style="text-decoration:none;padding:3px 10px;font-size:12px;">&larr; Main Studio</a>
+            <span class="role-tag">CV, ROBOTICS &amp; SPATIAL INTELLIGENCE &bull; QA PLAYBOOK</span>
+          </div>
+          <h1>Data Quality Analyst — Spatial CV, SQL/Python Audits &amp; RCA</h1>
+        </div>
+        <div class="progress-box">
+          <span>Prep Readiness:</span>
+          <div class="progress-track"><div id="prep-bar" class="progress-fill"></div></div>
+          <strong id="prep-pct" style="font-family:var(--font-mono);color:var(--accent);">0%</strong>
+        </div>
+      </div>
+
+      <nav class="tabs-bar" aria-label="Crash Course Tabs">
+        <button class="tab-btn active" onclick="switchTab(0)">1. Core Annotation Types</button>
+        <button class="tab-btn" onclick="switchTab(1)">2. Quality Metrics &amp; Calibration</button>
+        <button class="tab-btn" onclick="switchTab(2)">3. Practical SQL &amp; Python</button>
+        <button class="tab-btn" onclick="switchTab(3)">4. Root Cause &amp; Process QA</button>
+        <button class="tab-btn" onclick="switchTab(4)">5. Case Studies &amp; STAR Q&amp;A</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: CORE ANNOTATION TYPES (CV, ROBOTICS & SPATIAL AI)         -->
+    <!-- ================================================================ -->
+    <section id="tab-0" class="tab-panel active">
+      <div class="section-intro">
+        <div>
+          <h2>Computer Vision, Robotics &amp; Spatial Intelligence Modalities</h2>
+          <p>Click <strong>"What Goes Wrong (Edge Cases)"</strong> on each card to inspect real defects, then mark reviewed.</p>
+        </div>
+        <span id="tab1-counter" class="pill pill-blue">0 / 6 Reviewed</span>
+      </div>
+      <div id="annotation-cards" class="grid-2"></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: QUALITY METRICS & INTERACTIVE CALIBRATION                 -->
+    <!-- ================================================================ -->
+    <section id="tab-1" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>Core QA Metrics &amp; Threshold Calibration</h2>
+          <p>Your UTM Industrial Math edge: speak fluently about spatial overlap (IoU), False Negative safety risks in robotics, and chance-corrected IAA.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Simulators Row -->
+      <div class="grid-2" style="margin-bottom: 18px;">
+        <!-- Live IoU Calculator -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Interactive IoU Sandbox</h3>
+            <span id="iou-status" class="pill pill-pass">IoU: 0.87 &bull; PASS (&ge;0.85)</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-sec);margin:0 0 10px;">
+            <strong>Intersection over Union</strong> measures how tightly an annotator's box matches QA Ground Truth. Robotics grasping &amp; autonomous navigation typically enforce <strong>IoU &ge; 0.85</strong>.
+          </p>
+          <div class="formula-box">IoU = Area of Overlap / (Area_Truth + Area_Pred &minus; Area of Overlap)</div>
+
+          <div style="display:grid;grid-template-columns:165px 1fr;gap:14px;align-items:center;margin-top:12px;">
+            <svg viewBox="0 0 180 140" style="width:100%;background:var(--bg-deep);border:1px solid var(--border);border-radius:8px;">
+              <rect x="42" y="28" width="84" height="74" fill="rgba(52,211,153,0.15)" stroke="#34d399" stroke-width="2" />
+              <rect id="svg-iou-over" x="47" y="31" width="79" height="71" fill="rgba(56,189,248,0.35)" />
+              <rect id="svg-iou-pred" x="47" y="31" width="84" height="74" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3" />
+              <text x="8" y="16" fill="#34d399" style="font-size:10px;font-weight:700;">Green: QA Truth</text>
+              <text x="8" y="133" fill="#fbbf24" style="font-size:10px;font-weight:700;">Dashed: Annotator</text>
+            </svg>
+
+            <div>
+              <div class="slider-group">
+                <div class="slider-label"><span>Horizontal Shift (X)</span><strong id="lbl-dx">+5 px</strong></div>
+                <input id="inp-dx" type="range" min="-45" max="45" value="5" oninput="updateIou()" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-label"><span>Vertical Shift (Y)</span><strong id="lbl-dy">+3 px</strong></div>
+                <input id="inp-dy" type="range" min="-38" max="38" value="3" oninput="updateIou()" />
+              </div>
+              <div class="slider-group" style="margin-bottom:0;">
+                <div class="slider-label"><span>Loose Padding / Bleed</span><strong id="lbl-pad">0 px</strong></div>
+                <input id="inp-pad" type="range" min="-22" max="30" value="0" oninput="updateIou()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live IAA / Cohen's Kappa Calculator -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">IAA &amp; Cohen's Kappa (&kappa;) Simulator</h3>
+            <span id="kappa-status" class="pill pill-fail">&kappa; = 0.39 &bull; Needs Calibration</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-sec);margin:0 0 10px;">
+            <strong>Why raw % agreement misleads:</strong> If 90% of warehouse frames have <em>No Hazard</em>, two careless raters agree 90% by chance while missing real obstacles! <strong>Cohen's &kappa;</strong> strips out chance agreement (Target: <strong>&kappa; &ge; 0.80</strong>).
+          </p>
+          <div class="formula-box">&kappa; = (p_observed &minus; p_chance) / (1 &minus; p_chance)</div>
+
+          <div class="slider-group">
+            <div class="slider-label"><span>Both Raters Agree: Hazard Present (TP)</span><strong id="lbl-ka">4</strong></div>
+            <input id="inp-ka" type="range" min="0" max="60" value="4" oninput="updateKappa()" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Both Raters Agree: Normal / Clear (TN)</span><strong id="lbl-kd">86</strong></div>
+            <input id="inp-kd" type="range" min="10" max="120" value="86" oninput="updateKappa()" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Raters Disagree (Split Decisions)</span><strong id="lbl-kdis">10</strong></div>
+            <input id="inp-kdis" type="range" min="0" max="50" value="10" oninput="updateKappa()" />
+          </div>
+          <div id="kappa-summary" style="font-size:12.5px;background:var(--bg-deep);padding:9px 12px;border-radius:8px;border:1px solid var(--border);"></div>
+        </div>
+      </div>
+
+      <!-- Precision / Recall & Confusion Matrix Row -->
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">Precision vs. Recall in Robotics QA</h3>
+          <div class="formula-box">Precision = TP / (TP + FP) &nbsp;|&nbsp; Recall = TP / (TP + FN)</div>
+          <ul class="edge-list" style="color:var(--text-sec);font-size:13.5px;">
+            <li><strong>False Positive (FP — Ghost Label):</strong> Labeling a floor reflection or shadow as an obstacle. Hurts <em>Precision</em> &rarr; causes a warehouse robot to freeze/brake unnecessarily.</li>
+            <li><strong>False Negative (FN — Missed Object):</strong> Failing to label a human worker's foot or forklift fork. Hurts <em>Recall</em> &rarr; <strong>safety-critical collision risk!</strong></li>
+            <li><strong>QA Coaching Rule:</strong> High Precision + Low Recall = annotator is skimming/rushing. Low Precision + High Recall = annotator is over-labeling noise.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">Confusion Matrix (Spotting Ontology Ambiguity)</h3>
+          <p style="font-size:13px;color:var(--text-sec);margin-bottom:8px;">
+            Cross-tabulates <strong>Annotator Labels</strong> vs. <strong>QA Gold Truth</strong> to isolate which two classes get mixed up most often:
+          </p>
+          <table class="cm-table">
+            <thead>
+              <tr>
+                <th>QA Truth \ L1 Pred</th>
+                <th>Forklift</th>
+                <th>Pallet Jack</th>
+                <th>Missed (FN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Forklift</th>
+                <td style="color:var(--pass);font-weight:700;">142 (TP)</td>
+                <td style="color:var(--warn);font-weight:700;">24 (Confused!)</td>
+                <td style="color:var(--fail);">3</td>
+              </tr>
+              <tr>
+                <th>Pallet Jack</th>
+                <td style="color:var(--warn);font-weight:700;">19 (Confused!)</td>
+                <td style="color:var(--pass);font-weight:700;">198 (TP)</td>
+                <td style="color:var(--fail);">5</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-size:12px;color:var(--text-muted);margin:8px 0 0;">
+            <em>Interview Insight:</em> "When off-diagonal errors spike symmetrically between two classes (24 &amp; 19 above), it signals a <strong>Guideline Visual Boundary Gap</strong>, not random laziness."
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: PRACTICAL SQL & PYTHON FOR DATA QA                        -->
+    <!-- ================================================================ -->
+    <section id="tab-2" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>5 Interview-Ready SQL &amp; Python (pandas/NumPy) QA Snippets</h2>
+          <p>Directly connects your SQLite, pandas, NumPy, and PPD Kota Tinggi data-cleaning background to automated annotation QA.</p>
+        </div>
+      </div>
+      <div id="code-snippets-list"></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: ROOT CAUSE ANALYSIS & PROCESS IMPROVEMENT                 -->
+    <!-- ================================================================ -->
+    <section id="tab-3" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>Closed-Loop QA Workflow &amp; Root Cause Diagnosis</h2>
+          <p>Infinity8 isn't hiring a passive box-fixer—they want an analyst who stops defects at the source.</p>
+        </div>
+        <span id="rca-score-pill" class="pill pill-blue">Scenarios Solved: 0 / 3</span>
+      </div>
+
+      <div class="workflow-strip">
+        <div class="wf-step">
+          <div class="wf-num">Stage 01</div>
+          <div class="wf-title">Stratified Audit</div>
+          <p class="wf-desc">100% audit on new hires &amp; hard scenes; 10–15% random + blind Gold tasks on veterans.</p>
+        </div>
+        <div class="wf-step">
+          <div class="wf-num">Stage 02</div>
+          <div class="wf-title">Flag &amp; Quantify</div>
+          <p class="wf-desc">Group defects by class, rater, timestamp, and severity (Critical / Major / Minor).</p>
+        </div>
+        <div class="wf-step">
+          <div class="wf-num">Stage 03</div>
+          <div class="wf-title">Root Cause (3 Buckets)</div>
+          <p class="wf-desc"><strong>1.</strong> Guideline ambiguity<br/><strong>2.</strong> Tool / export bug<br/><strong>3.</strong> Rater skill or fatigue</p>
+        </div>
+        <div class="wf-step">
+          <div class="wf-num">Stage 04</div>
+          <div class="wf-title">Calibration Sync</div>
+          <p class="wf-desc">15-min alignment call reviewing side-by-side Gold vs. Fail edge-case examples.</p>
+        </div>
+        <div class="wf-step">
+          <div class="wf-num">Stage 05</div>
+          <div class="wf-title">Spec Changelog</div>
+          <p class="wf-desc">Publish visual Yes/No rule in spec v1.x + add new Gold Honeypot test to lock it in.</p>
+        </div>
+      </div>
+
+      <div id="rca-scenarios-list"></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 5: INFINITY8 INTERVIEW Q&A BANK (STAR METHOD)                -->
+    <!-- ================================================================ -->
+    <section id="tab-4" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>8 Tailored Interview Questions — Infinity8 Johor Bahru</h2>
+          <p>Practice answering out loud FIRST, then click <strong>"Reveal Tailored STAR Answer"</strong> to compare.</p>
+        </div>
+        <span id="qa-practiced-pill" class="pill pill-blue">0 / 8 Practiced</span>
+      </div>
+      <div id="interview-qa-list"></div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast">Copied to clipboard!</div>
+
+  <script>
+    // =========================================================================
+    // DATA: 1. CORE ANNOTATION TYPES (CV, ROBOTICS & SPATIAL INTELLIGENCE)
+    // =========================================================================
+    const ANNOTATION_TYPES = [
+      {
+        id: "bbox",
+        title: "1. 2D Bounding Boxes (Axis-Aligned & Oriented OBB)",
+        tag: "Object Detection",
+        what: "Tight rectangular coordinates (x, y, w, h) — or rotated Oriented Bounding Boxes (x, y, w, h, θ) for angled warehouse items and robotic pick-and-place grippers.",
+        edges: [
+          "<strong>Inconsistent Tightness / Shadow Bleed:</strong> Leaving >2px air gaps or stretching the bottom edge to wrap dark floor shadows (ruins IoU).",
+          "<strong>Occlusion vs. Truncation Confusion:</strong> <em>Occlusion</em> = blocked by another object inside the scene (decide Visible-Only vs. Amodal full-box estimation per spec). <em>Truncation</em> = cut off by physical camera frame edge.",
+          "<strong>Reflections &amp; Depictions:</strong> Falsely boxing reflections of workers in polished warehouse floors, mirrors, or safety posters."
+        ],
+        bridge: "UTM Bridge: Relate pixel coordinates (x_min, y_min, x_max, y_max) directly to matrix slicing in MATLAB / NumPy."
+      },
+      {
+        id: "seg",
+        title: "2. Polygon — Semantic vs. Instance Segmentation",
+        tag: "Pixel-Level Boundaries",
+        what: "<strong>Semantic:</strong> Every pixel gets a class ID (floor, wall, conveyor — all boxes share one mask). <strong>Instance:</strong> Separates individual overlapping objects (Box_01, Box_02). <strong>Panoptic:</strong> Combines both.",
+        edges: [
+          "<strong>Low Vertex Density (Jagged Curves):</strong> Clicking only 5 vertices around a curved robotic cable or cylindrical drum, causing background pixel bleed.",
+          "<strong>Missing Interior Cutouts (Donut Holes):</strong> Forgetting to subtract background visible through pallet gaps or mug handles.",
+          "<strong>Z-Order / Shared Border Gaps:</strong> Leaving 1–2px 'void' slivers between drivable floor and obstacle polygons."
+        ],
+        bridge: "UTM Bridge: Directly analogous to contouring anatomical organ boundaries across 3D MRI slices!"
+      },
+      {
+        id: "keypoints",
+        title: "3. Keypoints / Skeletal Pose & Articulated Joints",
+        tag: "Pose & Kinematics",
+        what: "Ordered landmark graphs (x, y, visibility_flag) tracking human worker posture (ergonomics/safety) or multi-joint robotic arm kinematics (base → elbow → wrist → gripper tips).",
+        edges: [
+          "<strong>Left / Right Perspective Swap:</strong> Labeling anatomical Left Wrist from the viewer's left instead of the subject's own left when facing the camera.",
+          "<strong>Wrong Visibility Flag:</strong> Marking an occluded joint (`visibility=1` hidden behind torso) as `visibility=2` (clearly visible) or dropping it completely.",
+          "<strong>Joint Drift Under Motion Blur:</strong> Placing wrist keypoints at the tip of a motion-blur streak instead of the joint's true center."
+        ],
+        bridge: "UTM Bridge: Connected kinematic graphs in Euclidean coordinate space—pure applied geometry."
+      },
+      {
+        id: "tracking",
+        title: "4. Video Object Tracking (Temporal Persistence)",
+        tag: "Temporal Sequences",
+        what: "Maintaining one unique `track_id` per physical actor across hundreds of frames using keyframes and interpolation so robots predict velocity and trajectory.",
+        edges: [
+          "<strong>Track ID Switching (Critical):</strong> `Worker_04` walks behind a pillar at Frame 50 and emerges at Frame 65 as a brand-new `Worker_19`—destroying trajectory continuity.",
+          "<strong>Linear Interpolation Drift:</strong> Annotator sets keyframes at Frame 0 and Frame 40 while a robot arm arcs nonlinearly, causing the box to float off the object at Frame 20.",
+          "<strong>Motion Blur &amp; Ghosting:</strong> Boxing blurred camera after-images on fast-moving conveyor items."
+        ],
+        bridge: "UTM Bridge: Connect this directly to inspecting frame-by-frame fluid evolution in your COMSOL laminar flow (.avi) animations!"
+      },
+      {
+        id: "lidar",
+        title: "5. 3D Cuboids / LiDAR Point Clouds (Spatial AI)",
+        tag: "3D Spatial Intelligence",
+        what: "9-DoF / 7-DoF 3D bounding boxes (x, y, z, length, width, height, yaw) fitted around sparse laser/depth points, projected simultaneously onto 2D RGB camera views.",
+        edges: [
+          "<strong>180° Yaw / Heading Flip:</strong> Cuboid fits the points snugly, but the heading arrow points backward—teaching autonomous robots that parked vehicles are reversing into them!",
+          "<strong>Floating / Sunken Ground Plane:</strong> Bottom face floats 15cm above the warehouse floor or sinks beneath the z-plane.",
+          "<strong>Sparse Distant Point Clipping:</strong> Shrinking a vehicle's 3D cuboid to only its visible front bumper points instead of full physical dimensions, or capturing stray LiDAR multipath noise."
+        ],
+        bridge: "UTM Bridge: Your 3D MRI volumetric (x, y, z) slicing experience proves you already think natively in 3D coordinate projections!"
+      },
+      {
+        id: "multimodal",
+        title: "6. Multimodal & Embodied Robotics Labeling (VLA)",
+        tag: "Vision + Language + Action",
+        what: "Pairing egocentric robot camera video + depth maps with natural-language task instructions ('Pick up the bruised apple and place it in Bin B'), affordance grasp zones, and success/failure timestamps.",
+        edges: [
+          "<strong>Temporal Action Boundary Slop:</strong> Marking 'grasp_complete' 0.8s before gripper fingers actually close and stabilize.",
+          "<strong>Spatial Referent Ambiguity:</strong> Writing 'pick up the blue box' when three blue boxes exist in frame (must disambiguate spatially: 'top-left blue box next to tape dispenser').",
+          "<strong>Sensor Desync:</strong> RGB frame and depth/imu stream misaligned by 150ms, causing projected labels to lag during camera turns."
+        ],
+        bridge: "UTM Bridge: Combining structured telemetry + visual verification—just like cross-checking numerical data against physical measurements."
+      }
+    ];
+
+    // =========================================================================
+    // DATA: 3. PRACTICAL SQL & PYTHON FOR DATA QA
+    // =========================================================================
+    const CODE_SNIPPETS = [
+      {
+        title: "1. SQL — Detect Duplicate Annotations on the Same Frame & Object",
+        badge: "SQL (SQLite / Postgres)",
+        why: "Catches double-submitted boxes or overlapping duplicate tracks before training ingestion.",
+        code: `SELECT
+    batch_id,
+    frame_id,
+    track_id,
+    class_label,
+    COUNT(*) AS duplicate_count
+FROM annotations
+GROUP BY batch_id, frame_id, track_id, class_label
+HAVING COUNT(*) > 1
+ORDER BY duplicate_count DESC;`
+      },
+      {
+        title: "2. SQL — Flag Missing Labels, Null Attributes & Corrupt Zero-Area Boxes",
+        badge: "SQL (Completeness Check)",
+        why: "Automated pre-QA gate catching empty frames, missing occlusion flags, or inverted/zero-pixel coordinates.",
+        code: `SELECT
+    annotation_id,
+    annotator_id,
+    frame_id,
+    class_label,
+    width_px,
+    height_px
+FROM annotations
+WHERE class_label IS NULL
+   OR occlusion_level IS NULL
+   OR width_px <= 2
+   OR height_px <= 2;`
+      },
+      {
+        title: "3. Python (pandas / NumPy) — Flag Outlier Bounding Box Sizes per Class (Z-Score)",
+        badge: "Python (Statistical QA)",
+        why: "Spots accidental 3x3px micro-clicks or giant full-screen boxes by comparing against class-specific geometry distributions.",
+        code: `import pandas as pd
+import numpy as np
+
+df["area"] = df["width_px"] * df["height_px"]
+
+# Compute class-wise z-score on log(area) so skewed sizes normalize cleanly
+df["log_area"] = np.log1p(df["area"])
+stats = df.groupby("class_label")["log_area"].transform
+df["z_score"] = (df["log_area"] - stats("mean")) / stats("std")
+
+outliers = df[df["z_score"].abs() > 3.0][
+    ["annotation_id", "annotator_id", "class_label", "width_px", "height_px", "z_score"]
+]`
+      },
+      {
+        title: "4. SQL — Calculate Annotator Error Rate & Pass % from QA Gold Audits",
+        badge: "SQL (Dashboard KPI)",
+        why: "Feeds your Power BI / Excel QA tracker to decide who stays on 100% ramp-up audit vs. 10% spot-check.",
+        code: `SELECT
+    annotator_id,
+    COUNT(*) AS audited_tasks,
+    SUM(CASE WHEN qa_verdict = 'FAIL' THEN 1 ELSE 0 END) AS failed_tasks,
+    ROUND(
+        100.0 * SUM(CASE WHEN qa_verdict = 'FAIL' THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS error_rate_pct
+FROM qa_audits
+WHERE audit_date >= DATE('now', '-7 days')
+GROUP BY annotator_id
+HAVING COUNT(*) >= 20
+ORDER BY error_rate_pct DESC;`
+      },
+      {
+        title: "5. Python (pandas / NumPy) — Vectorized IoU Audit & Flagging Low-IoU (<0.85) Batches",
+        badge: "Python (Spatial QA)",
+        why: "Computes exact IoU between L1 boxes and QA Gold boxes across thousands of rows in milliseconds.",
+        code: `import numpy as np
+
+# Boxes stored as [x1, y1, x2, y2] for L1 (_p) and QA Gold (_g)
+inter_w = np.maximum(0, np.minimum(df["x2_p"], df["x2_g"]) - np.maximum(df["x1_p"], df["x1_g"]))
+inter_h = np.maximum(0, np.minimum(df["y2_p"], df["y2_g"]) - np.maximum(df["y1_p"], df["y1_g"]))
+inter_area = inter_w * inter_h
+
+area_p = (df["x2_p"] - df["x1_p"]) * (df["y2_p"] - df["y1_p"])
+area_g = (df["x2_g"] - df["x1_g"]) * (df["y2_g"] - df["y1_g"])
+df["iou"] = inter_area / np.maximum(area_p + area_g - inter_area, 1e-6)
+
+# Flag batches where >5% of audited boxes fall below strict 0.85 IoU
+batch_report = df.groupby("batch_id")["iou"].agg(
+    mean_iou="mean",
+    low_iou_rate=lambda s: (s < 0.85).mean()
+).query("low_iou_rate > 0.05")`
+      }
+    ];
+
+    // =========================================================================
+    // DATA: 4. ROOT CAUSE ANALYSIS SCENARIOS
+    // =========================================================================
+    const RCA_SCENARIOS = [
+      {
+        id: "rca1",
+        title: "Scenario 1: Symmetric Class Confusion Across Veteran Annotators",
+        prompt: "During a robotics warehouse audit, your SQL confusion matrix reveals that 8 different veteran annotators (who normally score 97%+) are splitting 50/50 between `Autonomous_AMR` and `Manual_Pallet_Cart` whenever a low-profile cart carries a LiDAR puck. What is the root cause and best action?",
+        options: [
+          "Annotator carelessness — deduct bonus points from all 8 annotators and send a warning.",
+          "Guideline Ambiguity — hold a 15-min calibration sync, escalate with visual examples to clarify the ontology rule, update the spec changelog, and batch-relabel affected frames.",
+          "Tool bug — file an engineering ticket to restart the labeling server."
+        ],
+        correct: 1,
+        explain: "<strong>Correct (Guideline Ambiguity):</strong> When high-performing veterans split 50/50 on a specific visual edge case, punishing raters won't fix it. Updating the written specification with side-by-side visual inclusion/exclusion photos eliminates the ambiguity permanently."
+      },
+      {
+        id: "rca2",
+        title: "Scenario 2: Sudden 12-Pixel Rightward Shift on Every Frame of Batch #42",
+        prompt: "Your Python IoU script flags Batch #42: average IoU dropped from 0.91 to 0.68 overnight across ALL annotators, but ONLY on 60fps `.mp4` robot-arm videos (30fps batches remain at 0.92). Every box appears shifted ~4 frames late along the motion path. Your move?",
+        options: [
+          "Pipeline / Tool Frame-Sync Bug — quarantine Batch #42 immediately, check variable-framerate (VFR) / timestamp decoding mismatch with engineering, and avoid wasting human rework hours until frame indexing is verified.",
+          "Make all annotators manually redraw 15,000 boxes over the weekend.",
+          "Lower the project's IoU threshold from 0.85 to 0.65 so Batch #42 passes."
+        ],
+        correct: 0,
+        explain: "<strong>Correct (Tool / Ingestion Pipeline Bug):</strong> Uniform spatial lag isolated to a specific video framerate (60fps) across every annotator is a classic variable-framerate / keyframe-timestamp extraction bug—catching this saves hundreds of wasted rework hours!"
+      },
+      {
+        id: "rca3",
+        title: "Scenario 3: High Precision (98%) + Sharp Recall Drop (71%) After 4:00 PM",
+        prompt: "One specific annotator's boxes have crisp 0.91 IoU and 98% Precision, but their Recall drops to 71% every afternoon between 4:00 PM and 6:00 PM—missing small distant obstacles in cluttered LiDAR/RGB warehouse aisles. Best QA intervention?",
+        options: [
+          "Remove them from the project immediately without feedback.",
+          "Ignore it since 98% Precision means the boxes they do draw are very clean.",
+          "Annotator Fatigue / Scanning Habit — share constructive data-backed coaching showing their missed background False Negatives, teach a systematic quadrant/brightness scan routine, and rotate dense 3D scenes earlier in the shift."
+        ],
+        correct: 2,
+        explain: "<strong>Correct (Fatigue &amp; Scanning Strategy):</strong> High Precision + late-day Low Recall diagnoses visual fatigue and rushing (missing False Negatives). Targeted coaching (quadrant scanning + contrast boost) plus smart queue scheduling fixes recall while retaining a careful annotator."
+      }
+    ];
+
+    // =========================================================================
+    // DATA: 5. INFINITY8 INTERVIEW Q&A BANK (8 TAILORED STAR ANSWERS)
+    // =========================================================================
+    const INTERVIEW_QA = [
+      {
+        q: "1. How does your Industrial Mathematics, 3D MRI, and COMSOL background relate to Computer Vision, Robotics, and Spatial Intelligence?",
+        focus: "Connect 3D voxels + temporal .avi animations + quantitative rigor directly to spatial AI.",
+        s: "During my B.Sc. in Industrial Mathematics at UTM, I worked extensively with 3D MRI volumetric visualizations and COMSOL laminar fluid-flow (.avi) video simulations alongside Python, MATLAB, and SQL.",
+        t: "Both required interpreting 3D spatial geometry projected onto 2D slices and tracking how physical boundaries evolve frame-by-frame over time without losing spatial consistency.",
+        a: "That translates directly to Spatial Intelligence and Robotics QA: a 3D LiDAR cuboid projected onto an RGB camera frame uses the same 3D-to-2D coordinate thinking as volumetric MRI slices, and spotting keyframe interpolation drift or motion artifacts in video tracking mirrors inspecting frame-by-frame COMSOL `.avi` simulations.",
+        r: "Because of that foundation, I'm comfortable inspecting spatial edge cases visually while also using NumPy, pandas, and SQL to quantify geometric defects like IoU drift or outlier box dimensions."
+      },
+      {
+        q: "2. How do you balance repetitive hands-on annotation/auditing work with deeper QA data analysis?",
+        focus: "Show humility for ground-level labeling + analytical leverage (hands-on informs automation).",
+        s: "In data operations, manual frame-by-frame auditing can be repetitive, while stakeholders also need macro-level quality insights.",
+        t: "My philosophy is that you cannot write meaningful SQL or Python QA checks unless you first get your hands dirty auditing raw frames yourself.",
+        a: "I treat repetitive auditing as pattern discovery: while reviewing frames with discipline and checklists, I log recurring failure modes. Once I spot a pattern—like shadow bleed or missing attributes—I use Python/SQL or dashboard filters to scan the rest of the batch automatically, just like I standardized 1,000+ SEGAK/BMI records during my PPD Kota Tinggi internship.",
+        r: "That balance keeps my daily manual audit throughput consistent and accurate while multiplying my impact across the whole dataset."
+      },
+      {
+        q: "3. Tell me about a time you audited messy real-world data, reduced errors, and improved a data process.",
+        focus: "Your PPD Kota Tinggi Data Analyst Internship centerpiece story!",
+        s: "As a Data Analyst Intern at PPD Kota Tinggi, I inherited over 1,000 student SEGAK fitness and BMI records compiled across multiple submissions with inconsistent formats, missing fields, and lookup errors.",
+        t: "I needed to establish reliable data quality so district reporting dashboards wouldn't reflect skewed metrics.",
+        a: "First, I audited the raw records to categorize the root causes—separating unit/typo outliers from broken lookup keys. Then I built standardized validation rules and clean reference structures in Excel/SQL workflows, and surfaced anomalies visually on interactive dashboards.",
+        r: "We standardized 1,000+ records, significantly reduced manual lookup errors, and gave stakeholders a clean, repeatable pipeline—the exact audit-to-standardization loop I want to bring to Infinity8."
+      },
+      {
+        q: "4. Suppose a batch of 3D robotics annotations suddenly drops from 95% pass rate to 78%. Walk me through your investigation.",
+        focus: "Structured triage: stratify -> isolate 3 root-cause buckets -> act.",
+        s: "A sudden 17-point quality drop across a batch is rarely random noise—it usually points to a systemic shift.",
+        t: "My goal is to isolate whether the root cause is Guideline Ambiguity, a Tool/Ingestion Bug, or Annotator Error before wasting rework hours.",
+        a: "First, I stratify the failures in SQL/pandas by annotator, object class, and video source. If *one* new annotator accounts for 80% of errors, it's a training/ramp-up issue. If *all* veterans suddenly fail on a new warehouse environment (e.g., reflective floors or new robot grippers), it's a Guideline Gap needing calibration. If every box is offset uniformly on high-FPS clips, it's a timestamp/tool bug.",
+        r: "Quarantining the batch and fixing the true root cause prevents bad spatial labels from poisoning the robotics model and avoids blind rework."
+      },
+      {
+        q: "5. In robotics & autonomous navigation, which is worse: a False Positive or a False Negative? How do you coach annotators on both?",
+        focus: "Safety-first domain awareness + Precision vs. Recall diagnostic.",
+        s: "In embodied robotics, both hurt performance, but they fail differently.",
+        t: "We have to protect physical safety first while maintaining smooth robot operation.",
+        a: "A False Negative (missed human limb, cable, or forklift fork) is usually Critical because the robot assumes free space and risks collision. A False Positive (boxing a floor shadow or reflection) lowers Precision and causes phantom braking. When coaching, if an annotator has high Precision but low Recall, I coach them to slow down, boost image gamma/contrast on dark zones, and scan quadrants systematically.",
+        r: "Separating Precision vs. Recall per annotator makes coaching objective, specific, and immediately actionable."
+      },
+      {
+        q: "6. How do you give feedback when an experienced annotator disagrees with your QA rejection?",
+        focus: "Zero ego; anchor strictly on written guideline sections + escalate true ambiguities.",
+        s: "Disagreements happen naturally in CV when scenes have heavy occlusion or motion blur.",
+        t: "My job is to keep quality aligned without making annotators defensive.",
+        a: "I follow a strict 3-part objective formula: `[1. Exact Guideline Section] + [2. Objective Observation on the Frame] + [3. Concrete Pixel/Attribute Fix]`. I never argue from personal opinion—the written spec is our shared source of truth. And if the annotator points out a genuine edge case that the spec *doesn't* clearly cover, I thank them, pause penalties on that edge case, and escalate it with screenshots so we update the guideline for everyone.",
+        r: "That builds trust with the labeling team and turns disagreements into sharper documentation."
+      },
+      {
+        q: "7. Two annotators have 91% percentage agreement on a defect classification task, yet the ML engineer says quality is poor. Why?",
+        focus: "Showcase your Industrial Math mastery of Cohen's Kappa & class imbalance!",
+        s: "Raw percentage agreement is misleading whenever classes are imbalanced.",
+        t: "We need a metric that accounts for agreement happening purely by chance.",
+        a: "For example, if 93% of frames contain normal operations and only 7% contain a safety anomaly, two raters clicking 'Normal' most of the time can hit 91% raw agreement while disagreeing on almost every actual anomaly! I would compute Cohen's Kappa (κ) alongside per-class Recall and a Confusion Matrix to isolate the minority-class agreement.",
+        r: "Bringing κ above 0.80 through targeted edge-case calibration ensures the ML team gets reliable labels on the rare cases that matter most."
+      },
+      {
+        q: "8. Why Infinity8 in Johor Bahru, and what excites you about this AI Data Operations program?",
+        focus: "Local commitment (UTM / Kota Tinggi / JB) + genuine passion for applied spatial AI quality.",
+        s: "Having completed my Industrial Mathematics degree at UTM right here in Johor and interned in Kota Tinggi, I want to build my career contributing to high-impact technical teams in Johor Bahru.",
+        t: "I'm looking for a role where mathematical precision, visual inspection, and practical data tooling (SQL, Python, BI) intersect.",
+        a: "Computer vision, robotics, and spatial intelligence are data-centric at their core—a robot's perception is only as trustworthy as its ground-truth QA pipeline. I genuinely enjoy both the detail-oriented discipline of frame-level verification and building clean analytics to track team calibration.",
+        r: "I'm ready to contribute from Day 1 with high accuracy, fast learning on your annotation tooling, and clear quality reporting."
+      }
+    ];
+
+    // =========================================================================
+    // STATE & PROGRESS
+    // =========================================================================
+    const state = {
+      reviewedCards: {},
+      rcaAnswers: {},
+      practicedQa: {}
+    };
+
+    try {
+      const saved = localStorage.getItem("inf8_qa_prep_v1");
+      if (saved) Object.assign(state, JSON.parse(saved));
+    } catch (e) {}
+
+    function persist() {
+      try { localStorage.setItem("inf8_qa_prep_v1", JSON.stringify(state)); } catch (e) {}
+      updateHeaderProgress();
+    }
+
+    function updateHeaderProgress() {
+      const c1 = Object.keys(state.reviewedCards).filter(k => state.reviewedCards[k]).length;
+      const c2 = Object.keys(state.rcaAnswers).length;
+      const c3 = Object.keys(state.practicedQa).filter(k => state.practicedQa[k]).length;
+      const total = 6 + 3 + 8; // 17 interactive checkpoints
+      const pct = Math.round(((c1 + c2 + c3) / total) * 100);
+
+      document.getElementById("prep-bar").style.width = pct + "%";
+      document.getElementById("prep-pct").textContent = pct + "%";
+      document.getElementById("tab1-counter").textContent = `${c1} / 6 Reviewed`;
+      document.getElementById("rca-score-pill").textContent = `Scenarios Solved: ${c2} / 3`;
+      document.getElementById("qa-practiced-pill").textContent = `${c3} / 8 Practiced`;
+    }
+
+    function switchTab(idx) {
+      document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      document.querySelectorAll(".tab-panel").forEach((p, i) => p.classList.toggle("active", i === idx));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+    }
+
+    // =========================================================================
+    // RENDER TAB 1: ANNOTATION CARDS
+    // =========================================================================
+    function toggleEdge(id) {
+      document.getElementById("edge-" + id).classList.toggle("open");
+    }
+
+    function toggleReviewed(id) {
+      state.reviewedCards[id] = !state.reviewedCards[id];
+      renderAnnotationCards();
+      persist();
+    }
+
+    function renderAnnotationCards() {
+      const wrap = document.getElementById("annotation-cards");
+      wrap.innerHTML = ANNOTATION_TYPES.map(item => {
+        const done = !!state.reviewedCards[item.id];
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="pill pill-blue" style="margin-bottom:6px;">${item.tag}</span>
+                <h3 class="card-title">${item.title}</h3>
+              </div>
+              <button class="btn ${done ? 'done' : ''}" onclick="toggleReviewed('${item.id}')">
+                ${done ? '✓ Reviewed' : 'Mark Read'}
+              </button>
+            </div>
+            <p style="font-size:13.5px;color:var(--text-sec);margin:0;">${item.what}</p>
+
+            <div id="edge-${item.id}" class="edge-box open">
+              <button class="edge-toggle" onclick="toggleEdge('${item.id}')">
+                <span>&#9888; What Goes Wrong (QA Edge Cases)</span>
+                <span>&#9662;</span>
+              </button>
+              <div class="edge-content">
+                <ul class="edge-list">
+                  ${item.edges.map(e => `<li>${e}</li>`).join("")}
+                </ul>
+                <div class="utm-bridge">${item.bridge}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // RENDER TAB 2: LIVE IOU & COHEN'S KAPPA CALCULATORS
+    // =========================================================================
+    function updateIou() {
+      const dx = parseInt(document.getElementById("inp-dx").value, 10);
+      const dy = parseInt(document.getElementById("inp-dy").value, 10);
+      const pad = parseInt(document.getElementById("inp-pad").value, 10);
+
+      document.getElementById("lbl-dx").textContent = (dx >= 0 ? "+" : "") + dx + " px";
+      document.getElementById("lbl-dy").textContent = (dy >= 0 ? "+" : "") + dy + " px";
+      document.getElementById("lbl-pad").textContent = (pad >= 0 ? "+" : "") + pad + " px";
+
+      const gx1 = 42, gy1 = 28, gw = 84, gh = 74;
+      const gx2 = gx1 + gw, gy2 = gy1 + gh;
+
+      const pw = Math.max(18, gw + pad * 2);
+      const ph = Math.max(18, gh + pad * 2);
+      const px1 = gx1 + dx - pad;
+      const py1 = gy1 + dy - pad;
+      const px2 = px1 + pw, py2 = py1 + ph;
+
+      const pred = document.getElementById("svg-iou-pred");
+      pred.setAttribute("x", px1);
+      pred.setAttribute("y", py1);
+      pred.setAttribute("width", pw);
+      pred.setAttribute("height", ph);
+
+      const ix1 = Math.max(gx1, px1), iy1 = Math.max(gy1, py1);
+      const ix2 = Math.min(gx2, px2), iy2 = Math.min(gy2, py2);
+      const iw = Math.max(0, ix2 - ix1), ih = Math.max(0, iy2 - iy1);
+
+      const over = document.getElementById("svg-iou-over");
+      over.setAttribute("x", ix1);
+      over.setAttribute("y", iy1);
+      over.setAttribute("width", iw);
+      over.setAttribute("height", ih);
+
+      const inter = iw * ih;
+      const union = (gw * gh) + (pw * ph) - inter;
+      const iou = union > 0 ? inter / union : 0;
+
+      const pill = document.getElementById("iou-status");
+      if (iou >= 0.85) {
+        pill.className = "pill pill-pass";
+        pill.textContent = `IoU: ${iou.toFixed(2)} • STRICT PASS (≥0.85)`;
+      } else if (iou >= 0.70) {
+        pill.className = "pill pill-warn";
+        pill.textContent = `IoU: ${iou.toFixed(2)} • BORDERLINE (<0.85)`;
+      } else {
+        pill.className = "pill pill-fail";
+        pill.textContent = `IoU: ${iou.toFixed(2)} • QA FAIL (<0.70)`;
+      }
+    }
+
+    function updateKappa() {
+      const a = parseInt(document.getElementById("inp-ka").value, 10);
+      const d = parseInt(document.getElementById("inp-kd").value, 10);
+      const dis = parseInt(document.getElementById("inp-kdis").value, 10);
+      const b = Math.floor(dis / 2);
+      const c = dis - b;
+      const n = a + b + c + d;
+
+      document.getElementById("lbl-ka").textContent = a;
+      document.getElementById("lbl-kd").textContent = d;
+      document.getElementById("lbl-kdis").textContent = dis;
+
+      if (n === 0) return;
+      const po = (a + d) / n;
+      const p1Pos = (a + b) / n, p1Neg = (c + d) / n;
+      const p2Pos = (a + c) / n, p2Neg = (b + d) / n;
+      const pe = (p1Pos * p2Pos) + (p1Neg * p2Neg);
+      const kappa = (1 - pe) === 0 ? 1 : (po - pe) / (1 - pe);
+
+      const pill = document.getElementById("kappa-status");
+      if (kappa >= 0.80) {
+        pill.className = "pill pill-pass";
+        pill.textContent = `κ = ${kappa.toFixed(2)} • CALIBRATED (≥0.80)`;
+      } else if (kappa >= 0.60) {
+        pill.className = "pill pill-warn";
+        pill.textContent = `κ = ${kappa.toFixed(2)} • MODERATE`;
+      } else {
+        pill.className = "pill pill-fail";
+        pill.textContent = `κ = ${kappa.toFixed(2)} • NEEDS CALIBRATION`;
+      }
+
+      document.getElementById("kappa-summary").innerHTML =
+        `Total Frames: <strong>${n}</strong> &nbsp;|&nbsp; Raw % Agreement: <strong style="color:var(--accent);">${(po * 100).toFixed(1)}%</strong> &nbsp;|&nbsp; Chance Expected: <strong>${(pe * 100).toFixed(1)}%</strong> &nbsp;|&nbsp; <strong>Cohen's &kappa; = ${kappa.toFixed(3)}</strong>`;
+    }
+
+    // =========================================================================
+    // RENDER TAB 3: SQL & PYTHON SNIPPETS
+    // =========================================================================
+    function copySnippet(idx) {
+      const text = CODE_SNIPPETS[idx].code;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Code snippet copied!"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("Code snippet copied!");
+      }
+    }
+
+    function renderCodeSnippets() {
+      const wrap = document.getElementById("code-snippets-list");
+      wrap.innerHTML = CODE_SNIPPETS.map((s, idx) => `
+        <div class="card code-card">
+          <div class="card-header" style="margin-bottom:4px;">
+            <div>
+              <span class="pill pill-blue" style="margin-bottom:5px;">${s.badge}</span>
+              <h3 class="card-title">${s.title}</h3>
+            </div>
+            <button class="btn" onclick="copySnippet(${idx})">Copy Code</button>
+          </div>
+          <p style="font-size:13px;color:var(--text-sec);margin:0;"><strong>Interview Context:</strong> ${s.why}</p>
+          <pre class="code-block"><code>${escapeHtml(s.code)}</code></pre>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // RENDER TAB 4: ROOT CAUSE SCENARIOS
+    // =========================================================================
+    function answerRca(id, optIdx) {
+      state.rcaAnswers[id] = optIdx;
+      renderRcaScenarios();
+      persist();
+    }
+
+    function renderRcaScenarios() {
+      const wrap = document.getElementById("rca-scenarios-list");
+      wrap.innerHTML = RCA_SCENARIOS.map(sc => {
+        const chosen = state.rcaAnswers[sc.id];
+        const answered = chosen !== undefined;
+        return `
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-header">
+              <h3 class="card-title">${sc.title}</h3>
+              ${answered ? `<span class="pill ${chosen === sc.correct ? 'pill-pass' : 'pill-fail'}">${chosen === sc.correct ? '✓ Spot On' : 'Review Root Cause'}</span>` : ''}
+            </div>
+            <p style="font-size:13.5px;color:var(--text-sec);margin:0 0 8px;">${sc.prompt}</p>
+            ${sc.options.map((opt, idx) => {
+              let cls = "";
+              if (answered) {
+                if (idx === sc.correct) cls = "correct";
+                else if (idx === chosen) cls = "wrong";
+              }
+              return `<button class="mcq-option ${cls}" onclick="answerRca('${sc.id}', ${idx})"><strong>${['A', 'B', 'C'][idx]}.</strong> ${opt}</button>`;
+            }).join("")}
+            <div class="mcq-explain" style="display:${answered ? 'block' : 'none'};">${sc.explain}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // RENDER TAB 5: INFINITY8 INTERVIEW Q&A (STAR)
+    // =========================================================================
+    function toggleStar(idx) {
+      document.getElementById("qa-card-" + idx).classList.toggle("open");
+    }
+
+    function markPracticed(idx) {
+      state.practicedQa[idx] = !state.practicedQa[idx];
+      renderInterviewQa();
+      persist();
+    }
+
+    function renderInterviewQa() {
+      const wrap = document.getElementById("interview-qa-list");
+      wrap.innerHTML = INTERVIEW_QA.map((item, idx) => {
+        const done = !!state.practicedQa[idx];
+        return `
+          <div id="qa-card-${idx}" class="card qa-card">
+            <div class="card-header" style="margin-bottom:6px;">
+              <h3 class="card-title" style="line-height:1.4;">${item.q}</h3>
+              <button class="btn ${done ? 'done' : ''}" onclick="markPracticed(${idx})">
+                ${done ? '✓ Practiced' : 'Mark Practiced'}
+              </button>
+            </div>
+            <p style="font-size:12.5px;color:var(--accent);margin:0 0 10px;"><strong>Target Angle:</strong> ${item.focus}</p>
+            <button class="btn" onclick="toggleStar(${idx})">Reveal / Hide Tailored STAR Sample Answer</button>
+
+            <div class="star-grid">
+              <div class="star-row"><span class="star-badge">[Situation]</span> ${item.s}</div>
+              <div class="star-row"><span class="star-badge">[Task]</span> ${item.t}</div>
+              <div class="star-row"><span class="star-badge">[Action]</span> ${item.a}</div>
+              <div class="star-row"><span class="star-badge">[Result]</span> ${item.r}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // Boot
+    renderAnnotationCards();
+    updateIou();
+    updateKappa();
+    renderCodeSnippets();
+    renderRcaScenarios();
+    renderInterviewQa();
+    updateHeaderProgress();
+  </script>
+</body>
+</html>

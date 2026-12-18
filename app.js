@@ -921,7 +921,8 @@
     { title: 'Calculator: Live Word-Diff ASR Word Error Rate (WER)', sub: 'Levenshtein edit distance word accuracy', action: () => switchTab('metrics') },
     { title: 'Desk Handbook: 3-Part QA Feedback Builder & Escalation Templates', sub: 'Copy ready-to-paste QA comments & edge-case tickets', action: () => switchTab('handbook') },
     { title: 'Desk Handbook: Top 10 Hiring Assessment Traps Checklist', sub: 'Avoid Hammer Syndrome, shadow boxes, and clipped audio plosives', action: () => switchTab('handbook') },
-    { title: 'Final 15-Question Data QA Certification Mock Exam', sub: 'Test job readiness across all modalities (target ≥80%)', action: () => switchTab('exam') }
+    { title: 'Final 15-Question Data QA Certification Mock Exam', sub: 'Test job readiness across all modalities (target ≥80%)', action: () => switchTab('exam') },
+    { title: 'Playbook: CV, Robotics, 3D LiDAR & SQL/Python QA Scripts', sub: 'Spatial intelligence edge cases, pandas/SQL audits, RCA & STAR case studies', action: () => { window.location.href = 'DataAnnotationPrep.html'; } }
   ];
 
   window.openCmd = function () {
