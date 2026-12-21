@@ -7,7 +7,7 @@
 
   const state = {
     tab: 'overview',
-    theme: 'light',
+    theme: 'dark',
     activeModule: 0,
     completedModules: {},
     moduleQuizAnswers: {},
@@ -41,28 +41,77 @@
   // Persistence
   function loadState() {
     try {
-      const savedTheme = localStorage.getItem('dqa_theme');
+      const savedTheme = localStorage.getItem('dqa_theme_brown_v1');
       if (savedTheme) {
         state.theme = savedTheme;
-      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      } else {
         state.theme = 'dark';
       }
       const raw = localStorage.getItem('dqa_state_v2');
       if (raw) {
         const parsed = JSON.parse(raw);
         Object.assign(state, parsed);
-        if (savedTheme) state.theme = savedTheme;
+        state.theme = savedTheme || 'dark';
       }
     } catch (e) {}
   }
 
   function saveState() {
     try {
-      localStorage.setItem('dqa_theme', state.theme);
+      localStorage.setItem('dqa_theme_brown_v1', state.theme);
       localStorage.setItem('dqa_state_v2', JSON.stringify(state));
     } catch (e) {}
     updateProgressUI();
   }
+
+  // Playful Cartoon Confetti / Star Burst Micro-Animation
+  let lastClickXY = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  document.addEventListener('pointerdown', (e) => {
+    lastClickXY = { x: e.clientX, y: e.clientY };
+  });
+
+  window.spawnCartoonBurst = function (cx, cy) {
+    const x = cx !== undefined ? cx : lastClickXY.x;
+    const y = cy !== undefined ? cy : lastClickXY.y;
+    const glyphs = ['★', '✦', '●', '★', '✓', '✦'];
+    const colors = ['#fbbf24', '#34d399', '#fb923c', '#fb7185', '#fde047'];
+    for (let i = 0; i < 11; i++) {
+      const el = document.createElement('span');
+      el.className = 'cartoon-particle';
+      el.textContent = glyphs[i % glyphs.length];
+      el.style.color = colors[i % colors.length];
+      el.style.left = (x - 8) + 'px';
+      el.style.top = (y - 8) + 'px';
+      const angle = (Math.PI * 2 * i) / 11 + (Math.random() * 0.35);
+      const dist = 42 + Math.random() * 58;
+      el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+      el.style.setProperty('--ty', (Math.sin(angle) * dist - 18) + 'px');
+      el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 260) + 'deg');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 700);
+    }
+  };
+
+  const MASCOT_QUIPS = [
+    'Tap me! Watch full 0:12 clips!',
+    'Say: "First... Second... Third!"',
+    'Never box floor shadows! (§1.2)',
+    '90% raw agreement? Check Kappa!',
+    'Cite [Rule § + Timestamp + Fix]!',
+    'Reflections in glass = False Positive!'
+  ];
+  let quipIdx = 0;
+  window.pokeMascot = function () {
+    quipIdx = (quipIdx + 1) % MASCOT_QUIPS.length;
+    const b = document.getElementById('mascot-bubble');
+    if (b) {
+      b.textContent = MASCOT_QUIPS[quipIdx];
+      b.classList.remove('pop');
+      void b.offsetWidth;
+      b.classList.add('pop');
+    }
+    spawnCartoonBurst(lastClickXY.x, lastClickXY.y);
+  };
 
   // Micro-Toast
   let toastTimer = null;
@@ -203,8 +252,9 @@
   window.answerModuleQuiz = function (modId, optIdx) {
     state.moduleQuizAnswers[modId] = optIdx;
     if (optIdx === DATA.modules[modId].quiz.correct) {
+      spawnCartoonBurst();
       if (!state.completedModules[modId]) {
-        showToast(`Module 0${modId + 1} mastered`);
+        showToast(`★ Module 0${modId + 1} mastered!`);
       }
       state.completedModules[modId] = true;
     }
@@ -363,7 +413,8 @@
   window.submitCvAudit = function (id, optIdx) {
     state.cvAudits[id] = optIdx;
     if (optIdx === DATA.cvTargets[id].correct) {
-      showToast(`Target #${id} audited accurately`);
+      spawnCartoonBurst();
+      showToast(`★ Target #${id} audited accurately!`);
     }
     renderCvInspector();
     saveState();
@@ -493,7 +544,10 @@
   window.submitNlpAudit = function (id, idx) {
     state.nlpAudits[id] = idx;
     const item = DATA.nlpCases.find(c => c.id === id);
-    if (item && idx === item.correct) showToast('Accurate RLHF/NLP audit');
+    if (item && idx === item.correct) {
+      spawnCartoonBurst();
+      showToast('★ Accurate RLHF/NLP audit!');
+    }
     renderNlpLab();
     saveState();
   };
@@ -620,7 +674,10 @@
   window.submitAudioAudit = function (id, idx) {
     state.audioAudits[id] = idx;
     const seg = DATA.audioSegments.find(s => s.id === id);
-    if (seg && idx === seg.correct) showToast('Audio segment audited accurately');
+    if (seg && idx === seg.correct) {
+      spawnCartoonBurst();
+      showToast('★ Audio segment audited accurately!');
+    }
     renderAudioLab();
     saveState();
   };
@@ -841,10 +898,11 @@
   // =====================================================
   window.answerExam = function (qIdx, optIdx) {
     state.examAnswers[qIdx] = optIdx;
+    if (optIdx === DATA.exam[qIdx].correct) spawnCartoonBurst();
     const answered = Object.keys(state.examAnswers).length;
     if (answered === DATA.exam.length) {
       const ok = Object.entries(state.examAnswers).filter(([k, v]) => v === DATA.exam[k].correct).length;
-      showToast(`Exam complete: ${ok}/15 (${Math.round((ok / 15) * 100)}%)`);
+      showToast(`★ Exam complete: ${ok}/15 (${Math.round((ok / 15) * 100)}%)`);
     }
     renderExam();
     saveState();
@@ -963,7 +1021,10 @@
   window.answerRobRca = function (id, idx) {
     state.robRca[id] = idx;
     const sc = DATA.rcaScenarios.find(s => s.id === id);
-    if (sc && idx === sc.correct) showToast('Root cause diagnosed accurately');
+    if (sc && idx === sc.correct) {
+      spawnCartoonBurst();
+      showToast('★ Root cause diagnosed accurately!');
+    }
     renderRoboticsTab();
     saveState();
   };
@@ -1217,45 +1278,92 @@
     ctx.restore();
   }
 
-  function r2DrawRobot(ctx, x, y) {
+  function r2DrawRobot(ctx, x, y, t) {
+    const bob = Math.sin((t || 0) * 10) * 1.5;
+    // Cartoon AMR body with thick dark-brown outline & friendly eyes
+    ctx.save();
+    ctx.fillStyle = '#f59e0b';
+    ctx.strokeStyle = '#0c0603';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x, y + 10 + bob, 88, 32, 9) : ctx.rect(x, y + 10 + bob, 88, 32);
+    ctx.fill(); ctx.stroke();
+    // Cute turret head
     ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(x, y + 10, 88, 32);
-    ctx.fillStyle = '#0284c7';
-    ctx.fillRect(x + 14, y, 60, 12);
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.arc(x + 20, y + 44, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(x + 68, y + 44, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x + 20, y + 44, 8, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + 68, y + 44, 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x + 18, y - 2 + bob, 52, 15, 6) : ctx.rect(x + 18, y - 2 + bob, 52, 15);
+    ctx.fill(); ctx.stroke();
+    // Antenna bulb
+    ctx.beginPath(); ctx.moveTo(x + 44, y - 2 + bob); ctx.lineTo(x + 44, y - 10 + bob); ctx.stroke();
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.arc(x + 44, y - 11 + bob, 3.5, 0, Math.PI * 2); ctx.fill();
+    // Cartoon eyes on chassis
+    ctx.fillStyle = '#0c0603';
+    ctx.beginPath(); ctx.arc(x + 68, y + 23 + bob, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(x + 69, y + 22 + bob, 1.3, 0, Math.PI * 2); ctx.fill();
+    // Spinning wheels
+    ctx.fillStyle = '#1c1008';
+    ctx.beginPath(); ctx.arc(x + 20, y + 44, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 68, y + 44, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(x + 20, y + 44, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 68, y + 44, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
 
-  function r2DrawPerson(ctx, x, y, alpha) {
+  function r2DrawPerson(ctx, x, y, alpha, t) {
+    const swing = Math.sin((t || 0) * 9) * 7;
     ctx.save();
     ctx.globalAlpha = alpha !== undefined ? alpha : 1;
+    ctx.strokeStyle = '#0c0603';
+    ctx.lineWidth = 2;
+    // Cartoon face & safety hard-hat
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath(); ctx.arc(x + 18, y + 13, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fbbf24';
-    ctx.beginPath(); ctx.arc(x + 18, y + 12, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(x + 7, y + 24, 22, 32);
-    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(x + 18, y + 10, 10.5, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillRect(x + 6, y + 9, 25, 3);
+    // High-vis vest torso
+    ctx.fillStyle = '#fb923c';
+    ctx.fillRect(x + 7, y + 24, 22, 31);
+    ctx.strokeRect(x + 7, y + 24, 22, 31);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(x + 7, y + 36, 22, 5);
+    // Animated walking cartoon legs
+    ctx.strokeStyle = '#fdf4ea';
+    ctx.lineWidth = 5.5;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(x + 13, y + 56); ctx.lineTo(x + 9, y + 83);
-    ctx.moveTo(x + 23, y + 56); ctx.lineTo(x + 27, y + 83);
+    ctx.moveTo(x + 14, y + 56); ctx.lineTo(x + 14 - swing, y + 82);
+    ctx.moveTo(x + 22, y + 56); ctx.lineTo(x + 22 + swing, y + 82);
     ctx.stroke();
     ctx.restore();
   }
 
-  function r2DrawForklift(ctx, x, y) {
+  function r2DrawForklift(ctx, x, y, t) {
+    const puff = ((t || 0) * 28) % 18;
+    ctx.save();
+    // Cute cartoon exhaust puff
+    ctx.fillStyle = 'rgba(253, 244, 234, 0.35)';
+    ctx.beginPath(); ctx.arc(x - 6 - puff * 0.6, y + 18 - puff * 0.5, 5 + puff * 0.25, 0, Math.PI * 2); ctx.fill();
+    // Body
     ctx.fillStyle = '#f97316';
+    ctx.strokeStyle = '#0c0603';
+    ctx.lineWidth = 2.5;
     ctx.fillRect(x, y + 24, 82, 40);
-    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+    ctx.strokeRect(x, y + 24, 82, 40);
+    ctx.strokeStyle = '#dec3aa';
+    ctx.lineWidth = 3;
     ctx.strokeRect(x + 12, y + 2, 52, 24);
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(x + 82, y - 4, 6, 68);
-    ctx.fillRect(x + 88, y + 58, 24, 5);
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.arc(x + 20, y + 66, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(x + 66, y + 66, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d6d3d1';
+    ctx.fillRect(x + 82, y - 4, 7, 68);
+    ctx.fillRect(x + 89, y + 58, 23, 5);
+    ctx.fillStyle = '#1c1008';
+    ctx.strokeStyle = '#0c0603';
+    ctx.beginPath(); ctx.arc(x + 20, y + 66, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 66, y + 66, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
   }
 
   function r2DrawFrame(t) {
@@ -1265,43 +1373,44 @@
     const c = state.r2Case;
     const p = t / 12;
 
-    ctx.fillStyle = '#111c30';
+    // Warm Dark-Cocoa Cartoon Warehouse Backdrop
+    ctx.fillStyle = '#21130b';
     ctx.fillRect(0, 0, 720, 215);
-    ctx.fillStyle = '#1b283d';
+    ctx.fillStyle = '#2e1b10';
     ctx.fillRect(0, 215, 720, 190);
 
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.42)';
     ctx.setLineDash([16, 12]);
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(0, 265); ctx.lineTo(720, 265); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, 365); ctx.lineTo(720, 365); ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#09101d';
+    ctx.fillStyle = '#120a05';
     ctx.fillRect(650, 105, 58, 110);
-    ctx.strokeStyle = '#334155';
+    ctx.strokeStyle = '#6b442e';
     ctx.strokeRect(650, 105, 58, 110);
 
-    ctx.fillStyle = 'rgba(6, 12, 24, 0.78)';
-    ctx.fillRect(12, 12, 245, 28);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = 'rgba(18, 10, 5, 0.85)';
+    ctx.fillRect(12, 12, 250, 28);
+    ctx.fillStyle = '#fbbf24';
     ctx.font = 'bold 12px monospace';
     ctx.fillText(`CAM_0${c + 1} • T = 0:${t.toFixed(1).padStart(4, '0')}s`, 20, 30);
 
     if (c === 0) {
       const rx = 60 + p * 520, ry = 278;
-      ctx.fillStyle = 'rgba(3, 7, 18, 0.72)';
+      ctx.fillStyle = 'rgba(8, 4, 2, 0.72)';
       ctx.beginPath(); ctx.ellipse(rx + 68, ry + 54, 62, 12, 0, 0, Math.PI * 2); ctx.fill();
-      r2DrawRobot(ctx, rx, ry);
-      r2DrawBox(ctx, rx - 1, ry - 1, 90, 54, '#34d399', 'Track #1 · Robot_AMR');
+      r2DrawRobot(ctx, rx, ry, t);
+      r2DrawBox(ctx, rx - 1, ry - 14, 90, 68, '#34d399', 'Track #1 · Robot_AMR');
     } else if (c === 1) {
       const wx = 70 + p * 540, wy = 232;
-      r2DrawPerson(ctx, wx, wy);
-      ctx.fillStyle = '#334155';
+      r2DrawPerson(ctx, wx, wy, 1, t);
+      ctx.fillStyle = '#4a2f20';
       ctx.fillRect(325, 40, 70, 315);
-      ctx.strokeStyle = '#64748b';
+      ctx.strokeStyle = '#8c5a3c';
       ctx.strokeRect(325, 40, 70, 315);
-      ctx.fillStyle = '#cbd5e1';
+      ctx.fillStyle = '#fdf4ea';
       ctx.font = 'bold 11px sans-serif';
       ctx.fillText('PILLAR', 341, 195);
       const visL = wx < 325 ? wx : Math.max(wx, 395);
@@ -1311,37 +1420,37 @@
         r2DrawBox(ctx, visL - 1, wy - 1, (visR - visL) + 2, 86, t < 5.8 ? '#34d399' : '#fbbf24', lbl);
       }
     } else if (c === 2) {
-      ctx.fillStyle = 'rgba(254, 249, 195, 0.05)';
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.06)';
       ctx.beginPath(); ctx.moveTo(320, 0); ctx.lineTo(680, 0); ctx.lineTo(720, 405); ctx.lineTo(280, 405); ctx.fill();
       const fx = 55 + p * 450, fy = 250;
       const loose = t >= 5.2;
       if (loose) {
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+        ctx.fillStyle = 'rgba(8, 4, 2, 0.82)';
         ctx.fillRect(fx + 20, fy + 64, 148, 20);
       }
-      r2DrawForklift(ctx, fx, fy);
-      r2DrawBox(ctx, fx - 1, fy - 5, loose ? 170 : 114, loose ? 90 : 78, '#38bdf8', 'Track #1 · Forklift');
+      r2DrawForklift(ctx, fx, fy, t);
+      r2DrawBox(ctx, fx - 1, fy - 5, loose ? 170 : 114, loose ? 90 : 78, '#fbbf24', 'Track #1 · Forklift');
     } else if (c === 3) {
       const rx = 50 + p * 470, ry = 286;
-      r2DrawRobot(ctx, rx, ry);
-      r2DrawBox(ctx, rx - 1, ry - 1, 90, 54, '#34d399', 'Track #1 · Robot_AMR');
+      r2DrawRobot(ctx, rx, ry, t);
+      r2DrawBox(ctx, rx - 1, ry - 14, 90, 68, '#34d399', 'Track #1 · Robot_AMR');
       if (t >= 7.5) {
         const sp = (t - 7.5) / 4.5;
-        r2DrawPerson(ctx, 655 - sp * 175, 186 + sp * 32);
+        r2DrawPerson(ctx, 655 - sp * 175, 186 + sp * 32, 1, t);
       }
     } else if (c === 4) {
-      ctx.fillStyle = '#081426';
+      ctx.fillStyle = '#150c07';
       ctx.fillRect(190, 62, 340, 128);
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      ctx.strokeStyle = '#784d33'; ctx.lineWidth = 2.5;
       ctx.strokeRect(190, 62, 340, 128);
-      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = '#dfc4aa'; ctx.font = 'bold 11px sans-serif';
       ctx.fillText('OBSERVATION GLASS PARTITION', 204, 80);
       const px = 80 + p * 520, py = 236;
       if (px > 195 && px < 495) {
-        r2DrawPerson(ctx, px, 98, 0.32);
+        r2DrawPerson(ctx, px, 98, 0.34, t);
         r2DrawBox(ctx, px - 1, 97, 38, 86, '#fb7185', 'Track #2 · Person');
       }
-      r2DrawPerson(ctx, px, py, 1);
+      r2DrawPerson(ctx, px, py, 1, t);
       r2DrawBox(ctx, px - 1, py - 1, 38, 86, '#34d399', 'Track #1 · Person');
     }
   }
@@ -1430,7 +1539,10 @@
       return;
     }
     state.r2Submitted[c] = true;
-    if (v === DATA.round2Videos[c].expected) showToast(`Case ${c + 1} graded accurately`);
+    if (v === DATA.round2Videos[c].expected) {
+      spawnCartoonBurst();
+      showToast(`★ Case ${c + 1} graded accurately!`);
+    }
     renderR2CasePills();
     r2RenderFeedback();
     saveState();

@@ -6,26 +6,26 @@
   <title>Round 2 Simulator — Client Interview &amp; Live Video QA Assessment</title>
   <style>
     :root {
-      --bg-deep: #060c18;
-      --bg-navy: #0b1528;
-      --bg-card: #101e36;
-      --bg-card-alt: #152745;
-      --bg-input: #081020;
-      --border: #1e345c;
-      --border-hi: #31548f;
-      --text: #eaf1ff;
-      --text-sec: #a6badb;
-      --text-muted: #6c84ab;
-      --accent: #38bdf8;
-      --accent-blue: #2563eb;
-      --accent-soft: rgba(56, 189, 248, 0.13);
+      --bg-deep: #150c07;
+      --bg-navy: #1f120b;
+      --bg-card: #28180f;
+      --bg-card-alt: #362014;
+      --bg-input: #140b06;
+      --border: #543522;
+      --border-hi: #805236;
+      --text: #fdf4ea;
+      --text-sec: #dfc4aa;
+      --text-muted: #ab896b;
+      --accent: #fbbf24;
+      --accent-blue: #d97706;
+      --accent-soft: rgba(251, 191, 36, 0.14);
       --pass: #34d399;
-      --pass-soft: rgba(52, 211, 153, 0.13);
-      --warn: #fbbf24;
-      --warn-soft: rgba(251, 191, 36, 0.13);
+      --pass-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fb923c;
+      --warn-soft: rgba(251, 146, 60, 0.14);
       --fail: #fb7185;
-      --fail-soft: rgba(251, 113, 133, 0.13);
-      --radius: 12px;
+      --fail-soft: rgba(251, 113, 133, 0.14);
+      --radius: 16px;
       --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       --font-mono: Consolas, 'Cascadia Code', 'JetBrains Mono', ui-monospace, monospace;
     }
@@ -34,7 +34,7 @@
 
     body {
       margin: 0;
-      background: radial-gradient(circle at 20% 0%, #102347 0%, var(--bg-deep) 58%);
+      background: radial-gradient(circle at 20% 0%, #301c11 0%, var(--bg-deep) 58%);
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 14.5px;
@@ -230,20 +230,22 @@
 
     .btn {
       background: var(--bg-card-alt);
-      border: 1px solid var(--border-hi);
+      border: 2px solid var(--border-hi);
+      box-shadow: 0 4px 0 #0c0603;
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 13px;
-      font-weight: 600;
-      padding: 7px 13px;
-      border-radius: 7px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 10px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: transform 0.16s cubic-bezier(0.28, 1.85, 0.55, 1), box-shadow 0.15s ease, background 0.15s ease;
     }
-    .btn:hover:not(:disabled) { border-color: var(--accent); background: #1c335c; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: #462a1a; transform: translateY(-2px); box-shadow: 0 6px 0 #0c0603; }
+    .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #0c0603; }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn-primary { background: var(--accent-blue); border-color: var(--accent); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-primary { background: #f59e0b; border-color: #0c0603; color: #1c0f06; }
+    .btn-primary:hover:not(:disabled) { background: #fbbf24; color: #1c0f06; }
 
     .timeline-track {
       flex: 1;
