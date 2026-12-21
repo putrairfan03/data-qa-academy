@@ -193,82 +193,146 @@ code.inline-code {
   user-select: none;
 }
 
-/* Cartoon Mascot Stage in Overview Hero */
-.hero-flex {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+/* Global Free-Roaming Interactive Q-Bot Mascot */
+@keyframes qbotHoverBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
 }
 
-@media (min-width: 820px) {
-  .hero-flex {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
+@keyframes qbotJetPulse {
+  0%, 100% { transform: scaleY(0.85) scaleX(0.9); opacity: 0.75; }
+  50% { transform: scaleY(1.3) scaleX(1.1); opacity: 1; }
 }
 
-.mascot-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  cursor: pointer;
+@keyframes qbotHappyJump {
+  0% { transform: translateY(0) scale(1) rotate(0deg); }
+  30% { transform: translateY(-24px) scale(1.12) rotate(-12deg); }
+  65% { transform: translateY(-10px) scale(1.06) rotate(10deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+#qbot-roamer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 85;
+  width: 106px;
+  pointer-events: none;
+  will-change: transform;
   user-select: none;
 }
 
+.qbot-actor {
+  position: relative;
+  width: 106px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  animation: qbotHoverBob 2.6s ease-in-out infinite;
+}
+
+.qbot-actor:active {
+  cursor: grabbing;
+}
+
+.qbot-actor.celebrate {
+  animation: qbotHappyJump 0.62s var(--ease-boing);
+}
+
+.qbot-body-wrap {
+  transition: transform 0.18s var(--ease-out);
+}
+
 .mascot-svg {
-  width: 138px;
-  height: 138px;
-  animation: mascotFloat 3.1s ease-in-out infinite;
-  filter: drop-shadow(0 8px 0 var(--cartoon-lip));
+  width: 98px;
+  height: 98px;
+  filter: drop-shadow(0 6px 0 var(--cartoon-lip));
   transition: transform 0.2s var(--ease-boing);
+  display: block;
 }
 
-.mascot-stage:hover .mascot-svg {
-  animation-play-state: paused;
-  transform: scale(1.1) rotate(-4deg);
-}
-
-.mascot-stage:active .mascot-svg {
-  transform: scale(0.92, 1.08);
+.qbot-actor:hover .mascot-svg {
+  transform: scale(1.09);
 }
 
 .mascot-eyes {
-  transform-origin: 70px 66px;
-  animation: cartoonBlink 4.2s infinite;
+  transform-origin: 70px 63px;
+  animation: cartoonBlink 4s infinite;
 }
 
 .mascot-antenna {
   transform-origin: 70px 30px;
-  animation: antennaBoing 1.8s ease-in-out infinite;
+  animation: antennaBoing 1.6s ease-in-out infinite;
 }
 
-.mascot-sparkle {
-  transform-origin: center;
-  animation: sparkleSpin 2.4s ease-in-out infinite;
+.qbot-thruster {
+  transform-origin: 70px 128px;
+  animation: qbotJetPulse 0.35s ease-in-out infinite;
 }
 
-.speech-bubble {
-  position: relative;
-  margin-top: 8px;
+.qbot-bubble {
+  position: absolute;
+  bottom: 104px;
+  right: 0;
+  width: max-content;
+  max-width: 230px;
   background: var(--accent);
   color: var(--accent-fg);
   border: 2px solid var(--cartoon-lip);
-  box-shadow: 0 3px 0 var(--cartoon-lip);
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  max-width: 245px;
-  text-align: center;
-  transition: transform 0.22s var(--ease-boing);
+  box-shadow: 0 4px 0 var(--cartoon-lip);
+  padding: 7px 12px;
+  border-radius: 14px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: left;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px) scale(0.85);
+  transition: opacity 0.22s ease, transform 0.28s var(--ease-boing);
 }
 
-.speech-bubble.pop {
-  animation: jellyPop 0.36s var(--ease-boing);
+.qbot-bubble.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.qbot-bubble.flip-left {
+  right: auto;
+  left: 0;
+}
+
+.qbot-controls {
+  margin-top: 2px;
+  display: flex;
+  gap: 4px;
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
+}
+
+.qbot-actor:hover .qbot-controls {
+  opacity: 1;
+}
+
+.qbot-mini-btn {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--cartoon-lip);
+}
+
+.qbot-mini-btn:hover {
+  color: var(--brand);
+  border-color: var(--brand);
 }
 
 /* Sticky Topbar */

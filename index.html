@@ -69,8 +69,8 @@
     <!-- VIEW 1: OVERVIEW                                       -->
     <!-- ====================================================== -->
     <section id="view-overview" class="view-panel active stack-lg">
-      <div class="card hero-flex" style="padding:28px;">
-        <div class="stack-md" style="max-width:700px;">
+      <div class="card stack-md" style="padding:28px;">
+        <div class="stack-md" style="max-width:760px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="badge badge-brand">★ Interactive QA Studio</span>
             <span class="badge">Computer Vision • NLP &amp; RLHF • Audio • Spatial Robotics</span>
@@ -78,55 +78,14 @@
           <div class="stack-xs">
             <h1 style="font-size:28px;letter-spacing:-0.03em;">Master Data Annotation &amp; Quality Assurance.</h1>
             <p style="font-size:15px;color:var(--text-secondary);line-height:1.65;">
-              Everything you need before Day 1 as a Data QA Specialist—from pixel-tight bounding boxes and live video tracking audits to Cohen's Kappa calibration and SQL/Python QA scripts.
+              Everything you need before Day 1 as a Data QA Specialist—from pixel-tight bounding boxes and live video tracking audits to Cohen's Kappa calibration and SQL/Python QA scripts. <strong>Q-Bot</strong> roams freely with you on every page—click or drag him anytime!
             </p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px;">
             <button class="btn btn-primary" onclick="switchTab('round2')">Open Round 2 Video Assessment Sim →</button>
             <button class="btn" onclick="switchTab('robotics')" style="border-color:var(--brand-border);background:var(--brand-soft);color:var(--brand);">Robotics, 3D LiDAR &amp; SQL/Python QA</button>
-            <button class="btn" onclick="switchTab('curriculum')">7-Module Curriculum</button>
+            <button class="btn" onclick="summonQBotHere(event)">Summon Q-Bot Here ★</button>
           </div>
-        </div>
-
-        <!-- Animated Cartoon QA Robot Inspector Mascot ("Q-Bot") -->
-        <div class="mascot-stage" onclick="pokeMascot()" title="Click Q-Bot for a QA Pro Tip!">
-          <svg class="mascot-svg" viewBox="0 0 140 140">
-            <!-- Sparkles -->
-            <g class="mascot-sparkle" fill="#fbbf24">
-              <polygon points="18,32 21,39 28,42 21,45 18,52 15,45 8,42 15,39" />
-              <circle cx="122" cy="28" r="3.5" fill="#34d399" />
-            </g>
-            <!-- Bouncy Antenna -->
-            <g class="mascot-antenna">
-              <line x1="70" y1="32" x2="70" y2="14" stroke="#0c0603" stroke-width="6" stroke-linecap="round" />
-              <line x1="70" y1="32" x2="70" y2="14" stroke="#dec3aa" stroke-width="3" stroke-linecap="round" />
-              <circle cx="70" cy="12" r="8" fill="#f59e0b" stroke="#0c0603" stroke-width="3" />
-              <circle cx="68" cy="10" r="2.5" fill="#fffbeb" />
-            </g>
-            <!-- Side Ears -->
-            <rect x="19" y="54" width="11" height="24" rx="5" fill="#d97706" stroke="#0c0603" stroke-width="3" />
-            <rect x="110" y="54" width="11" height="24" rx="5" fill="#d97706" stroke="#0c0603" stroke-width="3" />
-            <!-- Robot Head (Warm Espresso / Caramel) -->
-            <rect x="28" y="32" width="84" height="68" rx="22" fill="#f59e0b" stroke="#0c0603" stroke-width="3.5" />
-            <rect x="36" y="42" width="68" height="46" rx="14" fill="#24160e" stroke="#0c0603" stroke-width="2.5" />
-            <!-- Blinking Cartoon Eyes & Happy Smile -->
-            <g class="mascot-eyes">
-              <circle cx="54" cy="63" r="7" fill="#34d399" />
-              <circle cx="52" cy="61" r="2.3" fill="#ffffff" />
-              <circle cx="86" cy="63" r="7" fill="#34d399" />
-              <circle cx="84" cy="61" r="2.3" fill="#ffffff" />
-            </g>
-            <!-- Rosy Cheeks & Smile -->
-            <ellipse cx="44" cy="73" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.75" />
-            <ellipse cx="96" cy="73" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.75" />
-            <path d="M 62 73 Q 70 81 78 73" fill="none" stroke="#fdf4ea" stroke-width="3" stroke-linecap="round" />
-            <!-- Body & Magnifying Glass Badge -->
-            <rect x="44" y="102" width="52" height="26" rx="11" fill="#784d33" stroke="#0c0603" stroke-width="3" />
-            <circle cx="106" cy="105" r="14" fill="rgba(56,189,248,0.28)" stroke="#fdf4ea" stroke-width="3.5" />
-            <line x1="116" y1="115" x2="126" y2="125" stroke="#0c0603" stroke-width="6" stroke-linecap="round" />
-            <line x1="116" y1="115" x2="126" y2="125" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
-          </svg>
-          <div id="mascot-bubble" class="speech-bubble">Tap me! Watch full 0:12 clips!</div>
         </div>
       </div>
 
@@ -768,6 +727,56 @@
     <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Jump to topic">
       <input id="cmd-input" class="cmd-input" type="text" placeholder="Search modules, labs, formulas, templates..." oninput="renderCmdList(this.value)" />
       <div id="cmd-results" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- Global Free-Roaming Interactive Q-Bot Mascot (Active Across Every Page & Sub-Page) -->
+  <div id="qbot-roamer" aria-label="Interactive Q-Bot Companion">
+    <div id="qbot-actor" class="qbot-actor">
+      <div id="qbot-bubble" class="qbot-bubble visible" onclick="pokeMascot()">Hi! Click or drag me anywhere!</div>
+      <div id="qbot-tilt" class="qbot-body-wrap">
+        <svg class="mascot-svg" viewBox="0 0 140 145">
+          <!-- Hover Jet Thruster Flame -->
+          <g class="qbot-thruster">
+            <ellipse cx="70" cy="133" rx="12" ry="8" fill="#fb923c" />
+            <ellipse cx="70" cy="131" rx="7" ry="5" fill="#fde047" />
+          </g>
+          <!-- Bouncy Antenna -->
+          <g class="mascot-antenna">
+            <line x1="70" y1="32" x2="70" y2="13" stroke="#0c0603" stroke-width="6" stroke-linecap="round" />
+            <line x1="70" y1="32" x2="70" y2="13" stroke="#dec3aa" stroke-width="3" stroke-linecap="round" />
+            <circle cx="70" cy="11" r="8" fill="#f59e0b" stroke="#0c0603" stroke-width="3" />
+            <circle cx="68" cy="9" r="2.5" fill="#fffbeb" />
+          </g>
+          <!-- Side Ears -->
+          <rect x="19" y="54" width="11" height="24" rx="5" fill="#d97706" stroke="#0c0603" stroke-width="3" />
+          <rect x="110" y="54" width="11" height="24" rx="5" fill="#d97706" stroke="#0c0603" stroke-width="3" />
+          <!-- Robot Head -->
+          <rect x="28" y="32" width="84" height="68" rx="22" fill="#f59e0b" stroke="#0c0603" stroke-width="3.5" />
+          <rect x="36" y="42" width="68" height="46" rx="14" fill="#24160e" stroke="#0c0603" stroke-width="2.5" />
+          <!-- Cursor-Tracking Blinking Cartoon Eyes -->
+          <g class="mascot-eyes">
+            <g id="qbot-pupils">
+              <circle cx="54" cy="63" r="7.2" fill="#34d399" />
+              <circle cx="52" cy="61" r="2.4" fill="#ffffff" />
+              <circle cx="86" cy="63" r="7.2" fill="#34d399" />
+              <circle cx="84" cy="61" r="2.4" fill="#ffffff" />
+            </g>
+          </g>
+          <!-- Rosy Cheeks & Expressive Mouth -->
+          <ellipse cx="44" cy="74" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.8" />
+          <ellipse cx="96" cy="74" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.8" />
+          <path id="qbot-mouth" d="M 61 73 Q 70 82 79 73" fill="none" stroke="#fdf4ea" stroke-width="3" stroke-linecap="round" />
+          <!-- Body & Magnifying Glass -->
+          <rect x="45" y="101" width="50" height="24" rx="10" fill="#784d33" stroke="#0c0603" stroke-width="3" />
+          <circle cx="106" cy="105" r="13.5" fill="rgba(56,189,248,0.32)" stroke="#fdf4ea" stroke-width="3.5" />
+          <line x1="115" y1="114" x2="125" y2="124" stroke="#0c0603" stroke-width="6" stroke-linecap="round" />
+          <line x1="115" y1="114" x2="125" y2="124" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="qbot-controls">
+        <button id="qbot-roam-btn" class="qbot-mini-btn" onclick="toggleQBotRoam(event)" title="Pause or resume free roaming">🐾 Roaming</button>
+      </div>
     </div>
   </div>
 

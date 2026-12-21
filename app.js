@@ -92,26 +92,301 @@
     }
   };
 
-  const MASCOT_QUIPS = [
-    'Tap me! Watch full 0:12 clips!',
-    'Say: "First... Second... Third!"',
-    'Never box floor shadows! (§1.2)',
-    '90% raw agreement? Check Kappa!',
-    'Cite [Rule § + Timestamp + Fix]!',
-    'Reflections in glass = False Positive!'
-  ];
-  let quipIdx = 0;
-  window.pokeMascot = function () {
-    quipIdx = (quipIdx + 1) % MASCOT_QUIPS.length;
-    const b = document.getElementById('mascot-bubble');
-    if (b) {
-      b.textContent = MASCOT_QUIPS[quipIdx];
-      b.classList.remove('pop');
-      void b.offsetWidth;
-      b.classList.add('pop');
-    }
-    spawnCartoonBurst(lastClickXY.x, lastClickXY.y);
+  const SUBPAGE_TIPS = {
+    'overview': [
+      'Hi! I roam freely—drag me anywhere!',
+      'Click Round 2 Sim to practice live video QA!',
+      'Tick off your Day-1 Study Checklist below!'
+    ],
+    'curriculum': [
+      'Read the Defect Table—tests love those edge cases!',
+      'Scroll down to unlock the Active Recall Flashcard!',
+      'Golden Rule: Audit strictly to the written spec!'
+    ],
+    'labs:cv': [
+      'Toggle ☀ Gamma Boost to spot shadowed #6!',
+      'Never include dark tire shadows in car boxes!',
+      'Slide the IoU Sandbox above 0.85 for Strict Pass!'
+    ],
+    'labs:nlp': [
+      'Watch out for Verbosity Bias in Response A!',
+      'Tick each prompt constraint badge before grading!',
+      'Linux "kill child process" = benign! No false refusal!'
+    ],
+    'labs:audio': [
+      'Click ▶ Preview Boundary to hear clipped speech!',
+      'True Verbatim keeps "um", stutters & [cough] tags!',
+      'Check Seg 4—did Speaker_01 swap with Speaker_02?'
+    ],
+    'metrics': [
+      'Click "Imbalance Paradox": 90% raw = κ 0.39!',
+      'High Precision + Low Recall = rushing & missing FNs!',
+      'Edit the WER transcript live to see word diffs!'
+    ],
+    'handbook': [
+      'Formula: [Spec §] + [Observation] + [Concrete Fix]!',
+      'One-click copy Escalation Tickets for ambiguous specs!',
+      'Avoid Hammer Syndrome on 100% clean test tasks!'
+    ],
+    'robotics:types': [
+      'Connect your UTM 3D MRI slices to 3D LiDAR cuboids!',
+      '180° yaw heading flips are critical 3D LiDAR bugs!',
+      'COMSOL .avi frames = Video Tracking drift intuition!'
+    ],
+    'robotics:sql': [
+      'Copy these 5 SQL & pandas scripts for batch QA!',
+      'Log-area Z-scores catch accidental 2x2px micro-boxes!',
+      'Mention vectorized NumPy IoU checks in interviews!'
+    ],
+    'robotics:rca': [
+      'Veterans splitting 50/50 = Guideline Ambiguity!',
+      '60fps uniform box lag = Tool frame-decoding bug!',
+      '4 PM Recall drop = Rater visual fatigue!'
+    ],
+    'robotics:star': [
+      'Practice speaking aloud BEFORE revealing STAR!',
+      'Highlight your 1,000+ PPD Kota Tinggi BMI records!',
+      'Anchor disagreements on written spec sections, zero ego!'
+    ],
+    'round2:video': [
+      'Watch 0:00 → 0:12 completely to unlock Submit!',
+      'Look closely at pillars, skylights, doors & glass!',
+      'If No: cite [Guideline §] + [Timestamp] + [Fix]!'
+    ],
+    'round2:drills': [
+      'Start with: "There are three key points..."',
+      'Say "First..., Second..., and Third..." out loud!',
+      'Pause 2 seconds before answering client questions!'
+    ],
+    'round2:prep': [
+      'Turn on Do Not Disturb before screen-sharing!',
+      'Read Project Guidelines for 45s before Video #1!',
+      'Copy those 3 polite clarifying phrases!'
+    ],
+    'exam': [
+      '15 scenarios—aim for 12/15 (80%+) Certified!',
+      'Watch for truncation vs. occlusion on Question 3!',
+      'You got this! Let\'s crush this exam!'
+    ]
   };
+
+  // =====================================================
+  // AUTONOMOUS FREE-ROAMING Q-BOT ENGINE
+  // =====================================================
+  const qbot = {
+    x: Math.max(24, window.innerWidth - 140),
+    y: Math.max(90, window.innerHeight - 175),
+    tx: Math.max(24, window.innerWidth - 140),
+    ty: Math.max(90, window.innerHeight - 175),
+    vx: 0,
+    vy: 0,
+    roaming: true,
+    dragging: false,
+    movedDuringDrag: false,
+    dragOffX: 0,
+    dragOffY: 0,
+    tipCursor: 0,
+    bubbleTimer: null,
+    nextWaypointAt: performance.now() + 3200
+  };
+
+  function getContextKey() {
+    if (state.tab === 'labs') return 'labs:' + (state.activeLab || 'cv');
+    if (state.tab === 'robotics') return 'robotics:' + (state.robSub || 'types');
+    if (state.tab === 'round2') return 'round2:' + (state.r2Sub || 'video');
+    return state.tab || 'overview';
+  }
+
+  window.qbotSay = function (msg, durationMs) {
+    const b = document.getElementById('qbot-bubble');
+    if (!b) return;
+    b.textContent = msg;
+    b.classList.add('visible');
+    clearTimeout(qbot.bubbleTimer);
+    qbot.bubbleTimer = setTimeout(() => {
+      b.classList.remove('visible');
+    }, durationMs || 4600);
+  };
+
+  window.qbotCelebrate = function (msg) {
+    const actor = document.getElementById('qbot-actor');
+    if (actor) {
+      actor.classList.remove('celebrate');
+      void actor.offsetWidth;
+      actor.classList.add('celebrate');
+    }
+    qbotSay(msg || '★ Spot on! Great QA eye!', 3800);
+  };
+
+  window.qbotEncourage = function (msg) {
+    qbotSay(msg || 'Ooh, check the spec rationale below!', 4000);
+  };
+
+  function pickNewQBotWaypoint() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const padX = 20;
+    const maxX = Math.max(padX + 10, w - 126);
+    const minY = 82;
+    const maxY = Math.max(minY + 20, h - 155);
+
+    // Prefer perimeter & margin patrol lanes so Q-Bot explores the whole page freely without blocking center reading
+    const lanes = [
+      { x: maxX, y: minY + 30 },
+      { x: maxX - 30, y: Math.round((minY + maxY) * 0.5) },
+      { x: maxX, y: maxY },
+      { x: padX, y: maxY },
+      { x: padX + 18, y: Math.round((minY + maxY) * 0.48) },
+      { x: padX, y: minY + 36 },
+      { x: Math.round(w * 0.72), y: maxY - 12 },
+      { x: Math.round(w * 0.24), y: minY + 22 }
+    ];
+    const pick = lanes[Math.floor(Math.random() * lanes.length)];
+    qbot.tx = Math.max(padX, Math.min(maxX, pick.x));
+    qbot.ty = Math.max(minY, Math.min(maxY, pick.y));
+  }
+
+  window.announceQBotSubpage = function () {
+    const key = getContextKey();
+    const list = SUBPAGE_TIPS[key] || SUBPAGE_TIPS['overview'];
+    qbot.tipCursor = (qbot.tipCursor + 1) % list.length;
+    if (qbot.roaming && !qbot.dragging) pickNewQBotWaypoint();
+    qbotSay(list[qbot.tipCursor], 4800);
+  };
+
+  window.pokeMascot = function () {
+    const key = getContextKey();
+    const list = SUBPAGE_TIPS[key] || SUBPAGE_TIPS['overview'];
+    qbot.tipCursor = (qbot.tipCursor + 1) % list.length;
+    qbotCelebrate(list[qbot.tipCursor]);
+    spawnCartoonBurst(qbot.x + 52, qbot.y + 48);
+  };
+
+  window.summonQBotHere = function (e) {
+    const bx = e ? e.clientX : window.innerWidth * 0.5;
+    const by = e ? e.clientY : window.innerHeight * 0.4;
+    qbot.tx = Math.max(20, Math.min(window.innerWidth - 126, bx + 40));
+    qbot.ty = Math.max(82, Math.min(window.innerHeight - 155, by - 60));
+    qbotCelebrate('Reporting for QA duty! ★');
+    spawnCartoonBurst(bx, by);
+  };
+
+  window.toggleQBotRoam = function (e) {
+    if (e) e.stopPropagation();
+    qbot.roaming = !qbot.roaming;
+    const btn = document.getElementById('qbot-roam-btn');
+    if (btn) btn.textContent = qbot.roaming ? '🐾 Roaming' : '📌 Parked';
+    if (qbot.roaming) {
+      pickNewQBotWaypoint();
+      qbotSay('Free roaming ON! Wheee!', 2600);
+    } else {
+      qbot.tx = qbot.x;
+      qbot.ty = qbot.y;
+      qbotSay('Parked right here! Click to chat!', 2600);
+    }
+  };
+
+  function initQBotEngine() {
+    const roamer = document.getElementById('qbot-roamer');
+    const actor = document.getElementById('qbot-actor');
+    const tilt = document.getElementById('qbot-tilt');
+    const bubble = document.getElementById('qbot-bubble');
+    const pupils = document.getElementById('qbot-pupils');
+    const mouth = document.getElementById('qbot-mouth');
+    if (!roamer || !actor) return;
+
+    // Drag & Click handler
+    actor.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.id === 'qbot-roam-btn') return;
+      qbot.dragging = true;
+      qbot.movedDuringDrag = false;
+      qbot.dragOffX = e.clientX - qbot.x;
+      qbot.dragOffY = e.clientY - qbot.y;
+      actor.setPointerCapture(e.pointerId);
+    });
+
+    actor.addEventListener('pointermove', (e) => {
+      if (!qbot.dragging) return;
+      const nx = Math.max(10, Math.min(window.innerWidth - 116, e.clientX - qbot.dragOffX));
+      const ny = Math.max(60, Math.min(window.innerHeight - 140, e.clientY - qbot.dragOffY));
+      if (Math.hypot(nx - qbot.x, ny - qbot.y) > 6) {
+        if (!qbot.movedDuringDrag) {
+          qbot.movedDuringDrag = true;
+          if (mouth) mouth.setAttribute('d', 'M 66 74 A 4 4 0 1 1 74 74 A 4 4 0 1 1 66 74');
+          qbotSay('Wheee!! Flying across the studio!', 2400);
+        }
+      }
+      qbot.vx = (nx - qbot.x) * 0.4;
+      qbot.x = nx;
+      qbot.y = ny;
+      qbot.tx = nx;
+      qbot.ty = ny;
+    });
+
+    actor.addEventListener('pointerup', (e) => {
+      if (!qbot.dragging) return;
+      qbot.dragging = false;
+      try { actor.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (mouth) mouth.setAttribute('d', 'M 61 73 Q 70 82 79 73');
+      if (!qbot.movedDuringDrag && (!e.target || e.target.id !== 'qbot-bubble')) {
+        pokeMascot();
+      } else {
+        qbot.nextWaypointAt = performance.now() + 4500;
+      }
+    });
+
+    // Global eye-tracking toward cursor
+    window.addEventListener('pointermove', (e) => {
+      if (!pupils) return;
+      const cx = qbot.x + 52;
+      const cy = qbot.y + 46;
+      const ang = Math.atan2(e.clientY - cy, e.clientX - cx);
+      const dist = Math.min(4.2, Math.hypot(e.clientX - cx, e.clientY - cy) / 55);
+      const px = (Math.cos(ang) * dist).toFixed(2);
+      const py = (Math.sin(ang) * dist).toFixed(2);
+      pupils.setAttribute('transform', `translate(${px}, ${py})`);
+    });
+
+    window.addEventListener('resize', () => {
+      qbot.x = Math.min(qbot.x, Math.max(20, window.innerWidth - 126));
+      qbot.y = Math.min(qbot.y, Math.max(82, window.innerHeight - 155));
+      qbot.tx = Math.min(qbot.tx, Math.max(20, window.innerWidth - 126));
+      qbot.ty = Math.min(qbot.ty, Math.max(82, window.innerHeight - 155));
+    });
+
+    function stepRoamer(now) {
+      if (!qbot.dragging) {
+        if (qbot.roaming && now >= qbot.nextWaypointAt) {
+          pickNewQBotWaypoint();
+          qbot.nextWaypointAt = now + 5200 + Math.random() * 3400;
+        }
+        const dx = qbot.tx - qbot.x;
+        const dy = qbot.ty - qbot.y;
+        qbot.vx = qbot.vx * 0.86 + dx * 0.0042;
+        qbot.vy = qbot.vy * 0.86 + dy * 0.0042;
+        // Cap max cruising speed so Q-Bot glides gently like a friendly cartoon drone
+        const speed = Math.hypot(qbot.vx, qbot.vy);
+        if (speed > 2.6) {
+          qbot.vx = (qbot.vx / speed) * 2.6;
+          qbot.vy = (qbot.vy / speed) * 2.6;
+        }
+        qbot.x += qbot.vx;
+        qbot.y += qbot.vy;
+      }
+
+      roamer.style.transform = `translate3d(${qbot.x.toFixed(1)}px, ${qbot.y.toFixed(1)}px, 0)`;
+      if (tilt) {
+        const bank = Math.max(-14, Math.min(14, qbot.vx * 4.2));
+        tilt.style.transform = `rotate(${bank.toFixed(1)}deg)`;
+      }
+      if (bubble) {
+        bubble.classList.toggle('flip-left', qbot.x < 240);
+      }
+      requestAnimationFrame(stepRoamer);
+    }
+
+    requestAnimationFrame(stepRoamer);
+  }
 
   // Micro-Toast
   let toastTimer = null;
@@ -153,6 +428,7 @@
       btn.classList.toggle('active', btn.dataset.tab === tabId);
     });
     requestAnimationFrame(updateNavIndicator);
+    if (typeof announceQBotSubpage === 'function') announceQBotSubpage();
     saveState();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -246,6 +522,7 @@
     state.activeModule = idx;
     renderModuleSidebar();
     renderModuleContent();
+    if (typeof qbotSay === 'function') qbotSay(`Module 0${idx + 1}: ${DATA.modules[idx].title}!`, 3500);
     saveState();
   };
 
@@ -253,10 +530,13 @@
     state.moduleQuizAnswers[modId] = optIdx;
     if (optIdx === DATA.modules[modId].quiz.correct) {
       spawnCartoonBurst();
+      qbotCelebrate(`★ Module 0${modId + 1} nailed!`);
       if (!state.completedModules[modId]) {
         showToast(`★ Module 0${modId + 1} mastered!`);
       }
       state.completedModules[modId] = true;
+    } else {
+      qbotEncourage('Almost! Read the Audit Explanation below!');
     }
     renderModuleSidebar();
     renderModuleContent();
@@ -391,6 +671,7 @@
       const btn = document.getElementById('lab-pill-' + id);
       if (btn) btn.className = id === lab ? 'btn btn-primary btn-sm' : 'btn btn-sm';
     });
+    if (typeof announceQBotSubpage === 'function') announceQBotSubpage();
     saveState();
   };
 
@@ -414,7 +695,10 @@
     state.cvAudits[id] = optIdx;
     if (optIdx === DATA.cvTargets[id].correct) {
       spawnCartoonBurst();
+      qbotCelebrate(`★ Box #${id} defect spotted!`);
       showToast(`★ Target #${id} audited accurately!`);
+    } else {
+      qbotEncourage(`Check QA Ruling on Target #${id}!`);
     }
     renderCvInspector();
     saveState();
@@ -546,7 +830,10 @@
     const item = DATA.nlpCases.find(c => c.id === id);
     if (item && idx === item.correct) {
       spawnCartoonBurst();
+      qbotCelebrate('★ Sharp RLHF eye! Zero bias!');
       showToast('★ Accurate RLHF/NLP audit!');
+    } else {
+      qbotEncourage('Watch out for Verbosity Bias or span edges!');
     }
     renderNlpLab();
     saveState();
@@ -676,7 +963,10 @@
     const seg = DATA.audioSegments.find(s => s.id === id);
     if (seg && idx === seg.correct) {
       spawnCartoonBurst();
+      qbotCelebrate('★ Crisp acoustic QA!');
       showToast('★ Audio segment audited accurately!');
+    } else {
+      qbotEncourage('Check timestamp padding & speaker IDs!');
     }
     renderAudioLab();
     saveState();
@@ -1004,6 +1294,7 @@
       const pill = document.getElementById('rob-pill-' + id);
       if (pill) pill.className = id === sub ? 'btn btn-primary btn-sm' : 'btn btn-sm';
     });
+    if (typeof announceQBotSubpage === 'function') announceQBotSubpage();
     saveState();
   };
 
@@ -1170,6 +1461,7 @@
       const btn = document.getElementById('r2-pill-' + id);
       if (btn) btn.className = id === sub ? 'btn btn-primary btn-sm' : 'btn btn-sm';
     });
+    if (typeof announceQBotSubpage === 'function') announceQBotSubpage();
     saveState();
   };
 
@@ -1541,7 +1833,10 @@
     state.r2Submitted[c] = true;
     if (v === DATA.round2Videos[c].expected) {
       spawnCartoonBurst();
+      qbotCelebrate(`★ Video Case ${c + 1} nailed!`);
       showToast(`★ Case ${c + 1} graded accurately!`);
+    } else {
+      qbotEncourage(`Compare yours with the Client Model Answer!`);
     }
     renderR2CasePills();
     r2RenderFeedback();
@@ -1749,6 +2044,7 @@
     switchLab(state.activeLab || 'cv');
     if (window.location.hash === '#robotics') state.tab = 'robotics';
     if (window.location.hash === '#round2') state.tab = 'round2';
+    initQBotEngine();
     switchTab(state.tab || 'overview');
     updateProgressUI();
   }
