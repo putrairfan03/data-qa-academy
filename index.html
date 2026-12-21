@@ -57,6 +57,7 @@
       <button class="nav-btn" data-tab="metrics" onclick="switchTab('metrics')">Metrics &amp; IAA</button>
       <button class="nav-btn" data-tab="handbook" onclick="switchTab('handbook')">Desk Handbook</button>
       <button class="nav-btn" data-tab="robotics" onclick="switchTab('robotics')">Robotics &amp; SQL QA <span id="nav-count-robotics" class="nav-count">0/17</span></button>
+      <button class="nav-btn" data-tab="round2" onclick="switchTab('round2')">Round 2 Sim <span id="nav-count-round2" class="nav-count">0/11</span></button>
       <button class="nav-btn" data-tab="exam" onclick="switchTab('exam')">Certification <span id="nav-count-exam" class="nav-count">0/15</span></button>
     </nav>
   </div>
@@ -80,9 +81,9 @@
           </p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px;">
-          <button class="btn btn-primary" onclick="switchTab('curriculum')">Start Module 01 →</button>
-          <button class="btn" onclick="switchTab('labs')">Open QA Simulator Workbench</button>
-          <button class="btn" onclick="switchTab('robotics')" style="border-color:var(--brand-border);background:var(--brand-soft);color:var(--brand);font-weight:600;">Robotics, 3D LiDAR &amp; SQL/Python QA →</button>
+          <button class="btn btn-primary" onclick="switchTab('round2')">Open Round 2 Video Assessment Sim →</button>
+          <button class="btn" onclick="switchTab('robotics')" style="border-color:var(--brand-border);background:var(--brand-soft);color:var(--brand);font-weight:600;">Robotics, 3D LiDAR &amp; SQL/Python QA</button>
+          <button class="btn" onclick="switchTab('curriculum')">7-Module Curriculum</button>
         </div>
       </div>
 
@@ -594,6 +595,127 @@
 
       <!-- Sub-view 4: 8 Tailored STAR Case Studies & Interview Q&A -->
       <div id="rob-view-star" style="display:none;" class="stack-sm"></div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 8: ROUND 2 CLIENT INTERVIEW & LIVE VIDEO QA SIM   -->
+    <!-- ====================================================== -->
+    <section id="view-round2" class="view-panel stack-md">
+      <div class="card" style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="r2-pill-video" class="btn btn-primary btn-sm" onclick="switchR2Sub('video')">1. Video QA Assessment Sim (5)</button>
+          <button id="r2-pill-drills" class="btn btn-sm" onclick="switchR2Sub('drills')">2. "3-Key-Points" English Drill (6)</button>
+          <button id="r2-pill-prep" class="btn btn-sm" onclick="switchR2Sub('prep')">3. Screen-Share Checklist &amp; Phrases</button>
+        </div>
+        <span class="badge badge-brand">Round 2 Client Interview &amp; Live Screen-Share Sim</span>
+      </div>
+
+      <!-- SUB-VIEW 1: LIVE VIDEO ANNOTATION ASSESSMENT SIMULATOR -->
+      <div id="r2-view-video" class="stack-md">
+        <div class="card stack-sm">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <h2 style="font-size:15px;">Project Guidelines — Warehouse Robotics &amp; Spatial CV (Spec v2.1)</h2>
+            <span class="badge badge-warning">Rule: Watch 0:00 → 0:12 completely before answering</span>
+          </div>
+          <div class="grid-3">
+            <div class="card-subtle" style="font-size:12.5px;">
+              <strong class="mono" style="color:var(--brand);">§1.1 Targets &amp; Exclusions:</strong> Box real <code>Robot_AMR</code>, <code>Person</code>, and <code>Forklift</code> objects &ge; 25&times;25 px. Exclude glass reflections, posters, and shadows.
+            </div>
+            <div class="card-subtle" style="font-size:12.5px;">
+              <strong class="mono" style="color:var(--brand);">§1.2 Box Tightness:</strong> Edges must hug visible physical pixels within <code>1–2 px</code> across all frames. Never enclose dark cast floor shadows.
+            </div>
+            <div class="card-subtle" style="font-size:12.5px;">
+              <strong class="mono" style="color:var(--brand);">§1.3 Track ID Persistence:</strong> Keep the exact same <code>Track #ID</code> before, during, and after brief occlusion behind pillars or racks.
+            </div>
+          </div>
+        </div>
+
+        <div id="r2-case-pills" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+
+        <div class="layout-cv">
+          <!-- Animated HTML5 Canvas Video Player -->
+          <div class="card stack-sm" style="padding:14px;">
+            <div class="r2-video-box">
+              <canvas id="r2-canvas" width="720" height="405" style="width:100%;height:auto;display:block;"></canvas>
+              <div class="r2-controls">
+                <button id="r2-play-btn" class="btn btn-primary btn-sm" onclick="r2TogglePlay()">▶ Play</button>
+                <button class="btn btn-sm" onclick="r2Replay()">↺ Replay</button>
+                <button class="btn btn-sm" onclick="r2Step(-1)">−1s</button>
+                <button class="btn btn-sm" onclick="r2Step(1)">+1s</button>
+                <div class="r2-bar" onclick="r2Scrub(event)">
+                  <div id="r2-bar-fill" class="r2-bar-fill"></div>
+                </div>
+                <span id="r2-time-lbl" class="mono" style="font-size:12px;min-width:92px;text-align:right;">0:00.0 / 0:12.0</span>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);">Watch the entire 12-second clip to unlock submission—just like a live screen-shared QA test.</div>
+          </div>
+
+          <!-- Yes/No Verdict & Justification Grader -->
+          <div class="card stack-sm">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <h3 id="r2-case-title" style="font-size:16px;">Video Case 1 of 5</h3>
+              <span id="r2-lock-badge" class="badge badge-warning">🔒 Watch full 0:12 to unlock</span>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);">Does this clip's annotation comply 100% with Spec §1.1–§1.3?</p>
+
+            <div class="r2-radio-grid">
+              <div id="r2-yes-card" class="r2-radio-card" onclick="r2PickVerdict('Yes')">
+                <input type="radio" name="r2v" id="r2-inp-yes" />
+                <span>Yes (Compliant)</span>
+              </div>
+              <div id="r2-no-card" class="r2-radio-card" onclick="r2PickVerdict('No')">
+                <input type="radio" name="r2v" id="r2-inp-no" />
+                <span>No (Has Defect)</span>
+              </div>
+            </div>
+
+            <div class="stack-xs">
+              <label style="font-size:12px;font-weight:600;color:var(--text-secondary);">
+                Justification (Required if "No"): <span style="color:var(--brand);">[Guideline §] + [Timestamp] + [Fix]</span>
+              </label>
+              <textarea id="r2-just-input" class="r2-textarea" placeholder="e.g. Violates §1.3 (Track ID Persistence): At 0:06.8 after passing behind the center pillar, Person Track #1 switches to Track #2. Reassign back to Track #1." oninput="r2UpdateRubric()"></textarea>
+            </div>
+
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span id="r2-chip-rule" class="badge">○ Guideline §</span>
+              <span id="r2-chip-time" class="badge">○ Timestamp</span>
+              <span id="r2-chip-fix" class="badge">○ Actionable Fix</span>
+            </div>
+
+            <button id="r2-submit-btn" class="btn btn-primary" style="width:100%;" onclick="r2SubmitCase()" disabled>
+              Watch Full Video (0:12) to Unlock Submit
+            </button>
+
+            <div id="r2-feedback-box" class="card-subtle stack-xs" style="display:none;font-size:13px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2: "3-KEY-POINTS" ENGLISH DRILL -->
+      <div id="r2-view-drills" style="display:none;" class="stack-md">
+        <div class="card stack-xs" style="border-color:var(--success-border);background:var(--success-soft);">
+          <div style="font-weight:700;font-size:14px;color:var(--success);">Mandatory Round 2 English Speaking Template ("Rule of Three")</div>
+          <p style="font-size:13px;">
+            Begin every answer with: <code class="inline-code">"Thank you for the question. There are three key points I'd like to share: First..., Second..., and Third..."</code>
+          </p>
+        </div>
+        <div id="r2-drills-list" class="stack-sm"></div>
+      </div>
+
+      <!-- SUB-VIEW 3: SCREEN-SHARE CHECKLIST & PHRASES -->
+      <div id="r2-view-prep" style="display:none;">
+        <div class="grid-2">
+          <div class="card stack-sm">
+            <h2 style="font-size:16px;">Live Screen-Share Pre-Call Checklist</h2>
+            <div id="r2-checklist-wrap" class="stack-xs"></div>
+          </div>
+          <div class="card stack-sm">
+            <h2 style="font-size:16px;">3 Proactive English Phrases for Ambiguous Rules</h2>
+            <div id="r2-phrases-wrap" class="stack-sm"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>

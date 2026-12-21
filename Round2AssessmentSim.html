@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Round 2 Simulator — Client Interview &amp; Live Video QA Assessment</title>
+  <style>
+    :root {
+      --bg-deep: #060c18;
+      --bg-navy: #0b1528;
+      --bg-card: #101e36;
+      --bg-card-alt: #152745;
+      --bg-input: #081020;
+      --border: #1e345c;
+      --border-hi: #31548f;
+      --text: #eaf1ff;
+      --text-sec: #a6badb;
+      --text-muted: #6c84ab;
+      --accent: #38bdf8;
+      --accent-blue: #2563eb;
+      --accent-soft: rgba(56, 189, 248, 0.13);
+      --pass: #34d399;
+      --pass-soft: rgba(52, 211, 153, 0.13);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.13);
+      --fail: #fb7185;
+      --fail-soft: rgba(251, 113, 133, 0.13);
+      --radius: 12px;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: Consolas, 'Cascadia Code', 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, #102347 0%, var(--bg-deep) 58%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 21, 40, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 20px 0;
+    }
+
+    .head-flex {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      margin: 5px 0 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .score-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      color: var(--text-sec);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 15px;
+      cursor: pointer;
+      white-space: nowrap;
+      border-radius: 8px 8px 0 0;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(56, 189, 248, 0.06); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 22px 20px 64px;
+    }
+
+    .panel { display: none; animation: fadeIn 0.2s ease; }
+    .panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .spec-banner {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(16, 30, 54, 0.92));
+      border: 1px solid var(--border-hi);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--text-sec);
+    }
+
+    .spec-item {
+      background: rgba(6, 12, 24, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+    }
+
+    .spec-item strong { color: var(--accent); font-family: var(--font-mono); }
+
+    /* Case Selector Bar */
+    .case-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .case-pill {
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .case-pill:hover { border-color: var(--accent); color: var(--text); }
+    .case-pill.active { background: var(--accent-blue); border-color: var(--accent); color: #fff; }
+    .case-pill.graded-ok { border-color: var(--pass); color: var(--pass); }
+    .case-pill.graded-err { border-color: var(--fail); color: var(--fail); }
+
+    /* Simulator Layout */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 940px) {
+      .sim-grid { grid-template-columns: 1.32fr 1fr; align-items: start; }
+    }
+
+    .video-shell {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-hi);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    canvas#sim-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #091222;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-navy);
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: #1c335c; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: var(--accent-blue); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+
+    .timeline-track {
+      flex: 1;
+      min-width: 140px;
+      height: 8px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .timeline-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent));
+    }
+
+    .time-readout {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--accent);
+      min-width: 96px;
+      text-align: right;
+    }
+
+    /* Radio & Justification Form */
+    .radio-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+
+    .radio-card {
+      background: var(--bg-navy);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 13.5px;
+      transition: all 0.15s ease;
+    }
+    .radio-card:hover { border-color: var(--border-hi); }
+    .radio-card.selected-yes { border-color: var(--pass); background: var(--pass-soft); color: var(--pass); }
+    .radio-card.selected-no { border-color: var(--fail); background: var(--fail-soft); color: var(--fail); }
+
+    textarea.just-input {
+      width: 100%;
+      min-height: 104px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea.just-input:focus { border-color: var(--accent); }
+
+    .rubric-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 14px;
+    }
+
+    .chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-navy);
+      color: var(--text-muted);
+    }
+    .chip.ok { border-color: rgba(52, 211, 153, 0.45); background: var(--pass-soft); color: var(--pass); }
+    .chip.warn { border-color: rgba(251, 191, 36, 0.45); background: var(--warn-soft); color: var(--warn); }
+
+    .model-feedback {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 9px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-hi);
+      font-size: 13.5px;
+    }
+
+    /* 3-Key-Points Interview Drill */
+    .template-banner {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.14), rgba(16, 30, 54, 0.92));
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+
+    .point-box {
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      font-size: 13.5px;
+    }
+
+    .sample-wrap { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .sample-wrap.open { display: block; }
+
+    /* Checklist */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 11px 13px;
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-item.done { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.06); }
+    .check-item.done .check-lbl { text-decoration: line-through; color: var(--text-muted); }
+
+    .phrase-box {
+      background: var(--bg-navy);
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent-blue);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="head-flex">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <a href="index.html" class="btn" style="text-decoration:none;padding:3px 10px;font-size:12px;">&larr; Main Studio</a>
+            <span class="kicker">INFINITY8 ROUND 2 &bull; CLIENT INTERVIEW &amp; LIVE QA ASSESSMENT</span>
+          </div>
+          <h1>Live Video Annotation Simulator &amp; 3-Key-Points Speaking Coach</h1>
+        </div>
+        <div id="global-sim-score" class="score-pill">Videos Graded: 0/5 &bull; Drills: 0/6</div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" onclick="switchMainTab(0)">1. Video Annotation Simulator (5 Cases)</button>
+        <button class="tab-btn" onclick="switchMainTab(1)">2. "3-Key-Points" Client Interview Drill (6)</button>
+        <button class="tab-btn" onclick="switchMainTab(2)">3. Screen-Share Checklist &amp; Clarifying Phrases</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: VIDEO ANNOTATION ASSESSMENT SIMULATOR (5 REALISTIC CASES)    -->
+    <!-- =================================================================== -->
+    <section id="panel-0" class="panel active">
+      <div class="spec-banner">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="font-size:14.5px;color:#fff;">Project Guidelines — Warehouse Robotics &amp; Spatial CV (Spec v2.1)</strong>
+          <span class="chip warn">Rule: Watch 0:00 &rarr; 0:12 completely before submitting!</span>
+        </div>
+        <div class="spec-grid">
+          <div class="spec-item"><strong>§1.1 Targets &amp; Exclusions:</strong> Box all real <code>Robot_AMR</code>, <code>Person</code>, and <code>Forklift</code> objects &ge; 25&times;25 px. Exclude glass reflections, wall monitors/posters, and floor shadows.</div>
+          <div class="spec-item"><strong>§1.2 Box Tightness:</strong> Edges must hug visible physical pixels within <code>1–2 px</code> across all frames. Never enclose dark cast shadows or motion-blur trails.</div>
+          <div class="spec-item"><strong>§1.3 Track ID Persistence:</strong> Keep the exact same <code>Track #ID</code> before, during, and after temporary occlusion behind pillars or shelving.</div>
+        </div>
+      </div>
+
+      <div id="case-buttons" class="case-nav"></div>
+
+      <div class="sim-grid">
+        <!-- Left: Animated HTML5 Canvas Video Player -->
+        <div class="video-shell">
+          <canvas id="sim-canvas" width="720" height="405"></canvas>
+          <div class="player-controls">
+            <button id="btn-play" class="btn btn-primary" onclick="togglePlay()">&#9654; Play</button>
+            <button class="btn" onclick="restartClip()" title="Replay from 0:00">&#8634; Replay</button>
+            <button class="btn" onclick="stepTime(-1)" title="Back 1s">&minus;1s</button>
+            <button class="btn" onclick="stepTime(1)" title="Forward 1s (only up to watched point)">+1s</button>
+            <div class="timeline-track" onclick="scrubTimeline(event)" title="Scrub within watched portion">
+              <div id="timeline-fill" class="timeline-fill"></div>
+            </div>
+            <div id="time-readout" class="time-readout">0:00.0 / 0:12.0</div>
+          </div>
+        </div>
+
+        <!-- Right: Live Assessment Verdict & Justification Form -->
+        <div class="card" style="margin-bottom:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 id="case-heading" style="margin:0;font-size:16.5px;">Case 1 of 5</h2>
+            <span id="watch-gate-badge" class="chip warn">&#128274; Watch full 0:12 clip to unlock</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-sec);margin:6px 0 12px;">
+            Does this video's annotation comply 100% with <strong>Project Guidelines (§1.1–§1.3)</strong> from start to finish?
+          </p>
+
+          <div class="radio-row">
+            <div id="radio-yes" class="radio-card" onclick="selectVerdict('Yes')">
+              <input type="radio" name="verdict" id="inp-yes" style="accent-color:var(--pass);" />
+              <span>Yes (100% Compliant)</span>
+            </div>
+            <div id="radio-no" class="radio-card" onclick="selectVerdict('No')">
+              <input type="radio" name="verdict" id="inp-no" style="accent-color:var(--fail);" />
+              <span>No (Has Defect)</span>
+            </div>
+          </div>
+
+          <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-sec);margin-bottom:6px;">
+            Justification (Required if "No"): <span style="color:var(--accent);">[Guideline §] + [Timestamp] + [Required Fix]</span>
+          </label>
+          <textarea
+            id="just-text"
+            class="just-input"
+            placeholder="Example: Violates §1.3 (Track ID Persistence): At 0:06.9 after passing behind the center pillar, Person Track #1 switches to Track #2. Reassign Track #2 back to Track #1 through 0:12.0."
+            oninput="checkRubricLive()"
+          ></textarea>
+
+          <div class="rubric-chips">
+            <span id="chip-rule" class="chip">&circ; Cites Guideline (§ / Rule)</span>
+            <span id="chip-time" class="chip">&circ; Cites Timestamp (0:0X)</span>
+            <span id="chip-fix" class="chip">&circ; States Required Fix</span>
+          </div>
+
+          <button id="btn-submit-case" class="btn btn-primary" style="width:100%;padding:10px;" onclick="submitCase()" disabled>
+            Watch Full Video (0:12) to Unlock Submit
+          </button>
+
+          <div id="case-feedback" class="model-feedback" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: "3-KEY-POINTS" CLIENT INTERVIEW DRILL (6 QUESTIONS)          -->
+    <!-- =================================================================== -->
+    <section id="panel-1" class="panel">
+      <div class="template-banner">
+        <div style="font-weight:700;font-size:15px;color:var(--pass);margin-bottom:4px;">
+          Mandatory Round 2 English Speaking Structure ("Rule of Three")
+        </div>
+        <p style="margin:0;font-size:13.5px;color:var(--text);">
+          Start EVERY answer cleanly with: <code style="color:var(--accent);font-family:var(--font-mono);">"Thank you for the question. There are three key points I'd like to share: First..., Second..., and Third..."</code> — This signals executive clarity to external AI clients and prevents rambling under nervousness!
+        </p>
+      </div>
+
+      <div id="drills-container"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: LIVE SCREEN-SHARE CHECKLIST & CLARIFYING PHRASES             -->
+    <!-- =================================================================== -->
+    <section id="panel-2" class="panel">
+      <div class="sim-grid">
+        <div class="card">
+          <h2 style="margin:0 0 6px;font-size:17px;">Pre-Call &amp; Live Screen-Share Checklist</h2>
+          <p style="margin:0 0 14px;font-size:13px;color:var(--text-sec);">Tick these off 15 minutes before joining Monday/Round 2's client video call:</p>
+          <div id="checklist-container"></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 6px;font-size:17px;">3 Proactive English Phrases for Ambiguous Rules</h2>
+          <p style="margin:0 0 14px;font-size:13px;color:var(--text-sec);">
+            External AI clients LOVE candidates who think out loud and flag ambiguity calmly instead of guessing silently:
+          </p>
+          <div id="phrases-container"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast">Copied!</div>
+
+  <script>
+    // =========================================================================
+    // 5 ANIMATED VIDEO CASES (0:00.0 to 0:12.0)
+    // =========================================================================
+    const VIDEO_CASES = [
+      {
+        id: 0,
+        shortTitle: "Case 1",
+        duration: 12,
+        expected: "Yes",
+        modelRule: "Complies 100% with §1.1, §1.2, and §1.3",
+        modelAnswer: "YES (Compliant). Robot_AMR Track #1 is labeled continuously from 0:00.0 to 0:12.0 with a persistent ID and 1–2 px tight boundaries. Although a dark floor shadow extends beneath/behind the robot throughout the clip, the bounding box properly excludes the shadow per §1.2, and no other valid targets enter the scene.",
+        coachTip: "Decoy trap! Many nervous candidates fail clean videos ('Hammer Syndrome'). Notice how the green box tightly hugs the robot body while ignoring the dark shadow oval underneath."
+      },
+      {
+        id: 1,
+        shortTitle: "Case 2",
+        duration: 12,
+        expected: "No",
+        modelRule: "Violates §1.3 (Track ID Persistence Across Occlusion)",
+        modelAnswer: "NO — Violates Guideline §1.3 (Track ID Persistence): Person Track #1 walks behind the central structural pillar at 0:04.8 and re-emerges at 0:06.8 erroneously relabeled as 'Track #2 · Person'. Required Fix: Reassign Track #2 back to persistent 'Track #1' from 0:06.8 through 0:12.0.",
+        coachTip: "Watch the ID number right after the worker exits the gray center pillar around 0:06.8!"
+      },
+      {
+        id: 2,
+        shortTitle: "Case 3",
+        duration: 12,
+        expected: "No",
+        modelRule: "Violates §1.2 (Box Tightness & Cast Shadow Exclusion)",
+        modelAnswer: "NO — Violates Guideline §1.2 (Box Tightness & Shadow Exclusion): From 0:00.0 to 0:05.0 Forklift Track #1 is tight, but at 0:05.2 (under the overhead skylight) its right bounding-box edge expands ~55 px rightward to enclose the dark cast floor shadow through 0:12.0. Required Fix: Crop the right box boundary tightly (1–2 px) to the physical forklift chassis across 0:05.2–0:12.0.",
+        coachTip: "Notice how the box starts crisp for the first 5 seconds, then stretches wide to wrap the shadow!"
+      },
+      {
+        id: 3,
+        shortTitle: "Case 4",
+        duration: 12,
+        expected: "No",
+        modelRule: "Violates §1.1 (Missed Target / False Negative Entering Mid-Clip)",
+        modelAnswer: "NO — Violates Guideline §1.1 (Target Completeness / False Negative): While Robot_AMR Track #1 is accurately tracked, a second valid target (Person, ~74 px tall, exceeding the ≥25×25 px minimum) enters from the right aisle doorway at 0:07.5 and walks completely unboxed until 0:12.0. Required Fix: Add a tight 'Person' bounding box (Track #2) from 0:07.5 to 0:12.0.",
+        coachTip: "This is why watching 100% of the video to 0:12.0 is mandatory—anyone stopping at 0:06 completely misses the worker entering on the right at 0:07.5!"
+      },
+      {
+        id: 4,
+        shortTitle: "Case 5",
+        duration: 12,
+        expected: "No",
+        modelRule: "Violates §1.1 (Exclusions — Glass Reflection False Positive)",
+        modelAnswer: "NO — Violates Guideline §1.1 (Exclusions — Reflections): From 0:03.6 to 0:10.2, as Person Track #1 walks past the upper observation glass wall, the annotator placed a second box ('Track #2 · Person') around the worker's faint mirrored reflection inside the glass. Required Fix: Delete false-positive reflection Track #2 across 0:03.6–0:10.2 and retain only physical Person Track #1.",
+        coachTip: "Reflections in warehouse safety mirrors, glass offices, and shiny floors are classic computer-vision QA traps."
+      }
+    ];
+
+    // =========================================================================
+    // 6 "3-KEY-POINTS" CLIENT INTERVIEW DRILLS
+    // =========================================================================
+    const DRILLS = [
+      {
+        q: "1. Walk me through your background and why you're a strong fit for our Data Quality Analyst team.",
+        p1: "First, my quantitative foundation: I hold a B.Sc. in Industrial Mathematics from UTM, where I worked extensively with 3D spatial geometry, MATLAB, Python (pandas, NumPy), and SQL.",
+        p2: "Second, my real-world data QA experience: as a Data Analyst Intern at PPD Kota Tinggi, I audited and standardized over 1,000 messy SEGAK and BMI records, eliminating lookup errors and building clean validation dashboards.",
+        p3: "And third, my proactive preparation for spatial AI: I built an interactive open-source Data QA simulator covering bounding-box IoU, video tracking persistence, and Cohen's Kappa calibration so I can contribute accurately from Day 1."
+      },
+      {
+        q: "2. How do you balance repetitive daily video/image auditing with deeper quality analysis?",
+        p1: "First, I treat hands-on frame-by-frame review with strict discipline—watching every clip end-to-end against a written checklist so subtle mid-video defects never slip past.",
+        p2: "Second, I use repetitive auditing as pattern recognition: instead of just fixing isolated boxes, I log recurring defect categories like shadow bleed, occlusion ID switches, or late-shift recall drops.",
+        p3: "And third, I multiply that insight analytically using SQL, pandas, or BI trackers to flag affected batches and drive team-wide calibration—so manual precision directly fuels process improvement."
+      },
+      {
+        q: "3. What do you do when you encounter an edge case where the annotation guidelines feel ambiguous?",
+        p1: "First, I never guess or invent a private rule, because inconsistent QA rulings lower Inter-Annotator Agreement across the team.",
+        p2: "Second, I document the exact edge case objectively—capturing the task ID, timestamp, screenshot, and which specific guideline section is silent or conflicting.",
+        p3: "And third, I escalate a concise Option A versus Option B recommendation to the QA Lead or client team, then align all annotators and log the decision in the guideline changelog."
+      },
+      {
+        q: "4. How does your Industrial Mathematics, 3D MRI, and COMSOL background help in Computer Vision & Robotics QA?",
+        p1: "First, working with 3D MRI volumetric slices trained me to visualize how 3D spatial coordinates project onto 2D planes—which transfers directly to auditing 3D LiDAR cuboids and RGB camera alignment.",
+        p2: "Second, analyzing frame-by-frame COMSOL laminar fluid-flow (.avi) animations trained my eye to spot temporal drift, motion artifacts, and nonlinear trajectory shifts between keyframes.",
+        p3: "And third, my statistical training allows me to look beyond raw percentage accuracy and use metrics like IoU distributions, Precision versus Recall, and Cohen's Kappa to verify true dataset reliability."
+      },
+      {
+        q: "5. Tell me about a time you caught a data quality issue and prevented downstream errors.",
+        p1: "First, the situation: during my PPD Kota Tinggi internship, over 1,000 student health and BMI records from multiple sources showed inconsistent metrics that risked skewing district-level dashboards.",
+        p2: "Second, the action I took: I audited the raw rows systematically, separated unit typos from broken lookup keys, and implemented standardized validation checks before data entered our reporting tables.",
+        p3: "And third, the result: we standardized 100% of the 1,000+ records, cut recurring lookup errors, and gave stakeholders a trustworthy dashboard—the exact preventative QA mindset I bring to AI training data."
+      },
+      {
+        q: "6. Why should we choose you for this external client's AI & Robotics program?",
+        p1: "First, I combine patient, detail-oriented visual accuracy for frame-level video QA with the technical SQL and Python skills needed to audit large batches efficiently.",
+        p2: "Second, I communicate clearly and objectively in English—anchoring every QA rejection on exact guideline clauses, timestamps, and constructive fixes rather than personal opinion.",
+        p3: "And third, I have high ownership and fast adaptability, demonstrated by building my own live video QA assessment simulator to master your exact workflow before even starting."
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      "Close unnecessary browser tabs, WhatsApp/Telegram popups, and turn ON Windows 'Do Not Disturb' before sharing screen.",
+      "Set browser zoom to 100% (or 110%) so guideline text and video bounding boxes look crisp to the client interviewer.",
+      "Read every bullet of the written Project Guidelines for 45–60 seconds BEFORE pressing Play on Video #1 (even summarize key rules out loud!).",
+      "Watch EVERY video from 0:00 all the way to the final second—never click Yes/No mid-video, as missed objects often enter in the last 3 seconds.",
+      "When selecting 'No', always structure your written & spoken justification in 3 parts: [Exact Guideline Rule] + [Exact Timestamp] + [Concrete Fix].",
+      "During the Q&A portion, pause 2 seconds before speaking and anchor every answer with: 'There are three key points: First..., Second..., and Third...'"
+    ];
+
+    const CLARIFYING_PHRASES = [
+      {
+        when: "When an object is right on the borderline of an inclusion/occlusion rule:",
+        phrase: "\"Just to make sure I align 100% with your specification—at 0:06 this object is about 75% occluded behind the pillar. Under your rule here, do you prefer maintaining a visible-only bounding box during partial occlusion, or pausing the box only when 100% hidden?\""
+      },
+      {
+        when: "When thinking out loud calmly while watching a video on screen-share:",
+        phrase: "\"I'm going to play the full clip through to the end first to check Track ID persistence and any late-entering targets, and then I'll scrub back to verify pixel tightness against the shadow rule.\""
+      },
+      {
+        when: "When two rules could potentially conflict on a tricky edge case:",
+        phrase: "\"I notice an interesting edge case at 0:04: the guideline excludes reflections, while this figure appears through semi-transparent glass. In production, I would flag this timestamp for calibration—for today's check, should we treat the glass partition as a reflection exclusion?\""
+      }
+    ];
+
+    // =========================================================================
+    // STATE & PLAYER ENGINE
+    // =========================================================================
+    const state = {
+      activeTab: 0,
+      activeCase: 0,
+      playing: false,
+      currentTime: 0,
+      maxWatched: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 },
+      unlocked: { 0: false, 1: false, 2: false, 3: false, 4: false },
+      verdicts: {},
+      justifications: {},
+      submitted: {},
+      drillsDone: {},
+      drillsOpen: {},
+      checks: {}
+    };
+
+    try {
+      const saved = localStorage.getItem("inf8_round2_sim_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        Object.assign(state, parsed);
+        state.playing = false;
+        state.currentTime = 0;
+      }
+    } catch (e) {}
+
+    function save() {
+      try {
+        localStorage.setItem("inf8_round2_sim_v1", JSON.stringify(state));
+      } catch (e) {}
+      updateHeaderScore();
+    }
+
+    function updateHeaderScore() {
+      const graded = Object.keys(state.submitted).filter(k => state.submitted[k]).length;
+      const drills = Object.keys(state.drillsDone).filter(k => state.drillsDone[k]).length;
+      document.getElementById("global-sim-score").textContent = `Videos Graded: ${graded}/5 • Drills: ${drills}/6`;
+    }
+
+    function switchMainTab(idx) {
+      state.activeTab = idx;
+      if (idx !== 0 && state.playing) pauseClip();
+      document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      document.querySelectorAll(".panel").forEach((p, i) => p.classList.toggle("active", i === idx));
+    }
+
+    // =========================================================================
+    // CANVAS VIDEO RENDERER (WAREHOUSE ROBOTICS / CV SCENES)
+    // =========================================================================
+    const canvas = document.getElementById("sim-canvas");
+    const ctx = canvas.getContext("2d");
+    let lastFrameTs = null;
+    let rafId = null;
+
+    function selectCase(idx) {
+      pauseClip();
+      state.activeCase = idx;
+      state.currentTime = 0;
+      renderCaseButtons();
+      syncFormFromState();
+      drawScene(0);
+      updatePlayerUI();
+    }
+
+    function togglePlay() {
+      if (state.playing) {
+        pauseClip();
+      } else {
+        if (state.currentTime >= 12) state.currentTime = 0;
+        state.playing = true;
+        lastFrameTs = performance.now();
+        document.getElementById("btn-play").innerHTML = "&#10074;&#10074; Pause";
+        rafId = requestAnimationFrame(tickVideo);
+      }
+    }
+
+    function pauseClip() {
+      state.playing = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      document.getElementById("btn-play").innerHTML = "&#9654; Play";
+    }
+
+    function restartClip() {
+      pauseClip();
+      state.currentTime = 0;
+      drawScene(0);
+      updatePlayerUI();
+      togglePlay();
+    }
+
+    function stepTime(delta) {
+      pauseClip();
+      const c = state.activeCase;
+      // Allow stepping forward freely up to maxWatched + 1.5s so clicking through works smoothly without skipping whole video at once
+      const ceiling = state.unlocked[c] ? 12 : Math.min(12, (state.maxWatched[c] || 0) + 1.5);
+      state.currentTime = Math.max(0, Math.min(ceiling, state.currentTime + delta));
+      recordWatchProgress(state.currentTime);
+      drawScene(state.currentTime);
+      updatePlayerUI();
+    }
+
+    function scrubTimeline(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const targetT = ratio * 12;
+      const c = state.activeCase;
+      if (!state.unlocked[c] && targetT > (state.maxWatched[c] || 0) + 0.5) {
+        showToast("Watch through before jumping ahead!");
+        return;
+      }
+      state.currentTime = targetT;
+      drawScene(state.currentTime);
+      updatePlayerUI();
+    }
+
+    function recordWatchProgress(t) {
+      const c = state.activeCase;
+      if (t > (state.maxWatched[c] || 0)) state.maxWatched[c] = t;
+      if (t >= 11.4 && !state.unlocked[c]) {
+        state.unlocked[c] = true;
+        syncUnlockBadge();
+        save();
+      }
+    }
+
+    function tickVideo(now) {
+      if (!state.playing) return;
+      const dt = Math.min(0.1, (now - lastFrameTs) / 1000);
+      lastFrameTs = now;
+      state.currentTime = Math.min(12, state.currentTime + dt);
+      recordWatchProgress(state.currentTime);
+      drawScene(state.currentTime);
+      updatePlayerUI();
+
+      if (state.currentTime >= 12) {
+        pauseClip();
+      } else {
+        rafId = requestAnimationFrame(tickVideo);
+      }
+    }
+
+    function updatePlayerUI() {
+      const t = state.currentTime;
+      document.getElementById("timeline-fill").style.width = ((t / 12) * 100).toFixed(1) + "%";
+      const secs = t.toFixed(1).padStart(4, "0");
+      document.getElementById("time-readout").textContent = `0:${secs} / 0:12.0`;
+    }
+
+    function drawBox(x, y, w, h, color, label) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = color;
+      ctx.font = "bold 12px Consolas, monospace";
+      const tw = ctx.measureText(label).width + 12;
+      ctx.fillRect(x - 1, y - 20, tw, 20);
+      ctx.fillStyle = "#04101f";
+      ctx.fillText(label, x + 5, y - 6);
+      ctx.restore();
+    }
+
+    function drawRobot(x, y) {
+      // AMR chassis (w=88, h=52)
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(x, y + 10, 88, 32);
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(x + 14, y, 60, 12);
+      // Wheels
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(x + 20, y + 44, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 68, y + 44, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x + 20, y + 44, 8, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + 68, y + 44, 8, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    function drawPerson(x, y, alpha) {
+      // Person w=36, h=84
+      ctx.save();
+      ctx.globalAlpha = alpha !== undefined ? alpha : 1;
+      ctx.fillStyle = "#fbbf24"; // High-vis safety vest
+      ctx.beginPath(); ctx.arc(x + 18, y + 12, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(x + 7, y + 24, 22, 32);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x + 13, y + 56); ctx.lineTo(x + 9, y + 83);
+      ctx.moveTo(x + 23, y + 56); ctx.lineTo(x + 27, y + 83);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawForklift(x, y) {
+      // Forklift w=110, h=76
+      ctx.fillStyle = "#f97316";
+      ctx.fillRect(x, y + 24, 82, 40);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x + 12, y + 2, 52, 24);
+      // Mast & forks
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(x + 82, y - 4, 6, 68);
+      ctx.fillRect(x + 88, y + 58, 24, 5);
+      // Wheels
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(x + 20, y + 66, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 66, y + 66, 10, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawWarehouseBase(cIdx, t) {
+      // Wall & Floor
+      ctx.fillStyle = "#111c30";
+      ctx.fillRect(0, 0, 720, 215);
+      ctx.fillStyle = "#1b283d";
+      ctx.fillRect(0, 215, 720, 190);
+
+      // Aisle lane lines
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
+      ctx.setLineDash([16, 12]);
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 265); ctx.lineTo(720, 265); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 365); ctx.lineTo(720, 365); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Right doorway frame (for Case 4)
+      ctx.fillStyle = "#09101d";
+      ctx.fillRect(650, 105, 58, 110);
+      ctx.strokeStyle = "#334155";
+      ctx.strokeRect(650, 105, 58, 110);
+
+      // HUD Cam Overlay
+      ctx.fillStyle = "rgba(6, 12, 24, 0.78)";
+      ctx.fillRect(12, 12, 245, 28);
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 12px Consolas, monospace";
+      ctx.fillText(`CAM_0${cIdx + 1} • T = 0:${t.toFixed(1).padStart(4, "0")}s`, 20, 30);
+    }
+
+    function drawScene(t) {
+      const c = state.activeCase;
+      const p = t / 12; // 0..1
+      drawWarehouseBase(c, t);
+
+      if (c === 0) {
+        // CASE 1: CLEAN PASS — Decoy cast shadow properly excluded!
+        const rx = 60 + p * 520;
+        const ry = 278;
+        // Visible dark shadow beneath/right of AMR
+        ctx.fillStyle = "rgba(3, 7, 18, 0.72)";
+        ctx.beginPath(); ctx.ellipse(rx + 68, ry + 54, 62, 12, 0, 0, Math.PI * 2); ctx.fill();
+        drawRobot(rx, ry);
+        // Tight 1-2px box properly excluding shadow
+        drawBox(rx - 1, ry - 1, 90, 54, "#34d399", "Track #1 · Robot_AMR");
+      }
+      else if (c === 1) {
+        // CASE 2: TRACK ID SWITCHING AFTER PILLAR OCCLUSION (0:04.8 - 0:06.8)
+        const wx = 70 + p * 540;
+        const wy = 232;
+        drawPerson(wx, wy);
+
+        // Center structural steel pillar (x: 325..395)
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(325, 40, 70, 315);
+        ctx.strokeStyle = "#64748b";
+        ctx.strokeRect(325, 40, 70, 315);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("PILLAR", 341, 195);
+
+        // Person is x..x+36. Fully occluded when wx >= 325 and wx+36 <= 395
+        const visLeft = wx < 325 ? wx : Math.max(wx, 395);
+        const visRight = (wx + 36) > 395 ? (wx + 36) : Math.min(wx + 36, 325);
+        if (visRight - visLeft > 6) {
+          const idLabel = t < 5.8 ? "Track #1 · Person" : "Track #2 · Person";
+          const col = t < 5.8 ? "#34d399" : "#fbbf24";
+          drawBox(visLeft - 1, wy - 1, (visRight - visLeft) + 2, 86, col, idLabel);
+        }
+      }
+      else if (c === 2) {
+        // CASE 3: LOOSE BOUNDING BOX / SHADOW INCLUSION FROM 0:05.2 ONWARD
+        // Skylight beam zone on right half
+        ctx.fillStyle = "rgba(254, 249, 195, 0.05)";
+        ctx.beginPath();
+        ctx.moveTo(320, 0); ctx.lineTo(680, 0); ctx.lineTo(720, 405); ctx.lineTo(280, 405);
+        ctx.fill();
+
+        const fx = 55 + p * 450;
+        const fy = 250;
+        const inSkylight = t >= 5.2;
+        if (inSkylight) {
+          ctx.fillStyle = "rgba(2, 6, 23, 0.82)";
+          ctx.fillRect(fx + 20, fy + 64, 148, 20);
+        }
+        drawForklift(fx, fy);
+        // Defect: after 5.2s, annotator stretches width +56px and height +14px to enclose dark shadow!
+        const bw = inSkylight ? 170 : 114;
+        const bh = inSkylight ? 90 : 78;
+        drawBox(fx - 1, fy - 5, bw, bh, "#38bdf8", "Track #1 · Forklift");
+      }
+      else if (c === 3) {
+        // CASE 4: MISSED DETECTION (PERSON ENTERS DOORWAY AT 0:07.5 UNBOXED!)
+        const rx = 50 + p * 470;
+        const ry = 286;
+        drawRobot(rx, ry);
+        drawBox(rx - 1, ry - 1, 90, 54, "#34d399", "Track #1 · Robot_AMR");
+
+        if (t >= 7.5) {
+          const subP = (t - 7.5) / 4.5; // 0..1
+          const px = 655 - subP * 175;
+          const py = 186 + subP * 32;
+          drawPerson(px, py);
+          // Deliberately NO bounding box on this second target!
+        }
+      }
+      else if (c === 4) {
+        // CASE 5: FALSE POSITIVE ON GLASS PARTITION REFLECTION (0:03.6 - 0:10.2)
+        // Upper glass partition window
+        ctx.fillStyle = "#081426";
+        ctx.fillRect(190, 62, 340, 128);
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(190, 62, 340, 128);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("OBSERVATION GLASS PARTITION", 204, 80);
+
+        const px = 80 + p * 520;
+        const py = 236;
+
+        // Mirrored faint reflection visible when person passes x: 195..500
+        if (px > 195 && px < 495) {
+          drawPerson(px, 98, 0.32);
+          // Defect: annotator boxed the reflection inside the glass!
+          drawBox(px - 1, 97, 38, 86, "#fb7185", "Track #2 · Person");
+        }
+
+        drawPerson(px, py, 1);
+        drawBox(px - 1, py - 1, 38, 86, "#34d399", "Track #1 · Person");
+      }
+    }
+
+    // =========================================================================
+    // FORM, LIVE RUBRIC & SUBMISSION GRADING
+    // =========================================================================
+    function renderCaseButtons() {
+      const wrap = document.getElementById("case-buttons");
+      wrap.innerHTML = VIDEO_CASES.map((c, idx) => {
+        let cls = "case-pill";
+        if (idx === state.activeCase) cls += " active";
+        else if (state.submitted[idx]) {
+          cls += state.verdicts[idx] === c.expected ? " graded-ok" : " graded-err";
+        }
+        const mark = state.submitted[idx] ? (state.verdicts[idx] === c.expected ? " ✓" : " ✗") : "";
+        return `<button class="${cls}" onclick="selectCase(${idx})">${c.shortTitle}${mark}</button>`;
+      }).join("");
+    }
+
+    function syncUnlockBadge() {
+      const c = state.activeCase;
+      const unlocked = !!state.unlocked[c];
+      const badge = document.getElementById("watch-gate-badge");
+      const btn = document.getElementById("btn-submit-case");
+      if (unlocked) {
+        badge.className = "chip ok";
+        badge.innerHTML = "&#10003; Full 0:12 watched — Unlocked";
+        btn.disabled = false;
+        btn.textContent = "Submit & Reveal Model Answer";
+      } else {
+        badge.className = "chip warn";
+        badge.innerHTML = "&#128274; Watch full 0:12 clip to unlock";
+        btn.disabled = true;
+        btn.textContent = "Watch Full Video (0:12) to Unlock Submit";
+      }
+    }
+
+    function selectVerdict(v) {
+      const c = state.activeCase;
+      state.verdicts[c] = v;
+      document.getElementById("inp-yes").checked = v === "Yes";
+      document.getElementById("inp-no").checked = v === "No";
+      document.getElementById("radio-yes").className = "radio-card" + (v === "Yes" ? " selected-yes" : "");
+      document.getElementById("radio-no").className = "radio-card" + (v === "No" ? " selected-no" : "");
+      save();
+    }
+
+    function checkRubricLive() {
+      const c = state.activeCase;
+      const val = document.getElementById("just-text").value;
+      state.justifications[c] = val;
+
+      const hasRule = /(§|1\.[123]|guideline|spec|rule|tight|shadow|track|id|occlu|reflect|miss|size)/i.test(val);
+      const hasTime = /(0:\d\d|\d+(\.\d+)?\s*s|frame|mid|pillar|door|start|end)/i.test(val);
+      const hasFix = /(fix|crop|delete|remove|reassign|add|box|change|keep|adjust|label)/i.test(val);
+
+      const cRule = document.getElementById("chip-rule");
+      const cTime = document.getElementById("chip-time");
+      const cFix = document.getElementById("chip-fix");
+
+      cRule.className = "chip" + (hasRule ? " ok" : "");
+      cRule.textContent = (hasRule ? "✓ " : "○ ") + "Cites Guideline (§ / Rule)";
+      cTime.className = "chip" + (hasTime ? " ok" : "");
+      cTime.textContent = (hasTime ? "✓ " : "○ ") + "Cites Timestamp (0:0X)";
+      cFix.className = "chip" + (hasFix ? " ok" : "");
+      cFix.textContent = (hasFix ? "✓ " : "○ ") + "States Required Fix";
+    }
+
+    function syncFormFromState() {
+      const c = state.activeCase;
+      document.getElementById("case-heading").textContent = `Video Case ${c + 1} of 5`;
+      const v = state.verdicts[c] || "";
+      document.getElementById("inp-yes").checked = v === "Yes";
+      document.getElementById("inp-no").checked = v === "No";
+      document.getElementById("radio-yes").className = "radio-card" + (v === "Yes" ? " selected-yes" : "");
+      document.getElementById("radio-no").className = "radio-card" + (v === "No" ? " selected-no" : "");
+      document.getElementById("just-text").value = state.justifications[c] || "";
+      checkRubricLive();
+      syncUnlockBadge();
+      renderFeedbackBox();
+    }
+
+    function submitCase() {
+      const c = state.activeCase;
+      if (!state.unlocked[c]) return;
+      const v = state.verdicts[c];
+      if (!v) {
+        showToast("Select Yes or No first!");
+        return;
+      }
+      const txt = (state.justifications[c] || "").trim();
+      if (v === "No" && txt.length < 12) {
+        showToast("Write a brief justification citing rule + timestamp first!");
+        document.getElementById("just-text").focus();
+        return;
+      }
+      state.submitted[c] = true;
+      renderCaseButtons();
+      renderFeedbackBox();
+      save();
+    }
+
+    function renderFeedbackBox() {
+      const c = state.activeCase;
+      const box = document.getElementById("case-feedback");
+      if (!state.submitted[c]) {
+        box.style.display = "none";
+        return;
+      }
+      const item = VIDEO_CASES[c];
+      const ok = state.verdicts[c] === item.expected;
+      box.style.display = "block";
+      box.innerHTML = `
+        <div style="font-weight:700;color:${ok ? 'var(--pass)' : 'var(--fail)'};margin-bottom:6px;">
+          ${ok ? '✓ Accurate Assessment Verdict!' : `✗ Expected Verdict: "${item.expected}"`} — ${item.modelRule}
+        </div>
+        <div style="margin-bottom:8px;color:var(--text);">
+          <strong>High-Scoring Client Model Answer:</strong><br/>
+          ${item.modelAnswer}
+        </div>
+        <div style="font-size:12.5px;color:var(--warn);">
+          <strong>Coach Note:</strong> ${item.coachTip}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: 3-KEY-POINTS DRILLS
+    // =========================================================================
+    function toggleDrillSample(idx) {
+      state.drillsOpen[idx] = !state.drillsOpen[idx];
+      renderDrills();
+    }
+
+    function toggleDrillDone(idx) {
+      state.drillsDone[idx] = !state.drillsDone[idx];
+      renderDrills();
+      save();
+    }
+
+    function renderDrills() {
+      const wrap = document.getElementById("drills-container");
+      wrap.innerHTML = DRILLS.map((d, idx) => {
+        const done = !!state.drillsDone[idx];
+        const open = !!state.drillsOpen[idx];
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <h3 style="margin:0;font-size:15.5px;line-height:1.4;">${d.q}</h3>
+              <button class="btn ${done ? 'btn-primary' : ''}" onclick="toggleDrillDone(${idx})">
+                ${done ? '✓ Spoken Out Loud' : 'Mark Practiced'}
+              </button>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:6px 0 10px;">
+              Speak out loud first: <em>"There are three key points: First..., Second..., and Third..."</em>
+            </p>
+            <button class="btn" onclick="toggleDrillSample(${idx})">
+              ${open ? 'Hide Sample 3-Point Answer' : 'Reveal Sample Strong Answer'}
+            </button>
+            <div class="sample-wrap ${open ? 'open' : ''}">
+              <div class="point-box"><strong style="color:var(--accent);">Point 1:</strong> ${d.p1}</div>
+              <div class="point-box"><strong style="color:var(--accent);">Point 2:</strong> ${d.p2}</div>
+              <div class="point-box"><strong style="color:var(--pass);">Point 3:</strong> ${d.p3}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // TAB 3: CHECKLIST & PHRASES
+    // =========================================================================
+    function toggleCheck(idx) {
+      state.checks[idx] = !state.checks[idx];
+      renderChecklist();
+      save();
+    }
+
+    function renderChecklist() {
+      document.getElementById("checklist-container").innerHTML = CHECKLIST_ITEMS.map((c, idx) => {
+        const done = !!state.checks[idx];
+        return `
+          <div class="check-item ${done ? 'done' : ''}" onclick="toggleCheck(${idx})">
+            <input type="checkbox" ${done ? 'checked' : ''} style="margin-top:3px;accent-color:var(--pass);" />
+            <span class="check-lbl" style="font-size:13.5px;">${c}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyPhrase(idx) {
+      const txt = CLARIFYING_PHRASES[idx].phrase.replace(/^"|"$/g, "");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("English phrase copied!"));
+      }
+    }
+
+    function renderPhrases() {
+      document.getElementById("phrases-container").innerHTML = CLARIFYING_PHRASES.map((p, idx) => `
+        <div class="phrase-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <span style="font-size:12px;font-weight:700;color:var(--warn);">${p.when}</span>
+            <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="copyPhrase(${idx})">Copy</button>
+          </div>
+          <div style="font-size:13.5px;color:var(--text);font-style:italic;">${p.phrase}</div>
+        </div>
+      `).join("");
+    }
+
+    let toastT = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    // Initialize
+    renderCaseButtons();
+    syncFormFromState();
+    drawScene(0);
+    renderDrills();
+    renderChecklist();
+    renderPhrases();
+    updateHeaderScore();
+  </script>
+</body>
+</html>

@@ -25,7 +25,17 @@
     robRead: {},
     robRca: {},
     robStarDone: {},
-    robStarOpen: {}
+    robStarOpen: {},
+    r2Sub: 'video',
+    r2Case: 0,
+    r2MaxWatched: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 },
+    r2Unlocked: { 0: false, 1: false, 2: false, 3: false, 4: false },
+    r2Verdicts: {},
+    r2Justs: {},
+    r2Submitted: {},
+    r2DrillsDone: {},
+    r2DrillsOpen: {},
+    r2Checks: {}
   };
 
   // Persistence
@@ -85,6 +95,7 @@
 
   // Sliding Pill Navigation
   window.switchTab = function (tabId) {
+    if (tabId !== 'round2' && typeof r2Pause === 'function') r2Pause();
     state.tab = tabId;
     document.querySelectorAll('.view-panel').forEach(p => {
       p.classList.toggle('active', p.id === 'view-' + tabId);
@@ -116,8 +127,11 @@
       Object.keys(state.robRead).filter(k => state.robRead[k]).length +
       Object.keys(state.robRca).length +
       Object.keys(state.robStarDone).filter(k => state.robStarDone[k]).length;
-    const total = 7 + 14 + 15 + 17; // 53 total milestones
-    const done = modCount + labCount + examCount + robCount;
+    const r2Count =
+      Object.keys(state.r2Submitted).filter(k => state.r2Submitted[k]).length +
+      Object.keys(state.r2DrillsDone).filter(k => state.r2DrillsDone[k]).length;
+    const total = 7 + 14 + 15 + 17 + 11; // 64 total milestones
+    const done = modCount + labCount + examCount + robCount + r2Count;
     const pct = Math.min(100, Math.round((done / total) * 100));
 
     // Top ring (r=8 -> circumference ~ 50.265)
@@ -136,6 +150,8 @@
     if (navLab) navLab.textContent = `${labCount}/14`;
     const navRob = document.getElementById('nav-count-robotics');
     if (navRob) navRob.textContent = `${robCount}/17`;
+    const navR2 = document.getElementById('nav-count-round2');
+    if (navR2) navR2.textContent = `${r2Count}/11`;
     const navExam = document.getElementById('nav-count-exam');
     if (navExam) navExam.textContent = `${examCount}/15`;
 
@@ -1077,6 +1093,451 @@
   }
 
   // =====================================================
+  // 6C. ROUND 2 CLIENT INTERVIEW & VIDEO QA SIMULATOR
+  // =====================================================
+  let r2Playing = false;
+  let r2Time = 0;
+  let r2LastTs = null;
+  let r2Raf = null;
+
+  window.switchR2Sub = function (sub) {
+    if (sub !== 'video') r2Pause();
+    state.r2Sub = sub;
+    ['video', 'drills', 'prep'].forEach(id => {
+      const p = document.getElementById('r2-view-' + id);
+      if (p) p.style.display = id === sub ? 'block' : 'none';
+      const btn = document.getElementById('r2-pill-' + id);
+      if (btn) btn.className = id === sub ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+    });
+    saveState();
+  };
+
+  window.r2SelectCase = function (idx) {
+    r2Pause();
+    state.r2Case = idx;
+    r2Time = 0;
+    renderR2CasePills();
+    r2SyncForm();
+    r2DrawFrame(0);
+    r2UpdatePlayerBar();
+  };
+
+  window.r2TogglePlay = function () {
+    if (r2Playing) {
+      r2Pause();
+    } else {
+      if (r2Time >= 12) r2Time = 0;
+      r2Playing = true;
+      r2LastTs = performance.now();
+      const btn = document.getElementById('r2-play-btn');
+      if (btn) btn.textContent = '❚❚ Pause';
+      r2Raf = requestAnimationFrame(r2Tick);
+    }
+  };
+
+  function r2Pause() {
+    r2Playing = false;
+    if (r2Raf) cancelAnimationFrame(r2Raf);
+    const btn = document.getElementById('r2-play-btn');
+    if (btn) btn.textContent = '▶ Play';
+  }
+
+  window.r2Replay = function () {
+    r2Pause();
+    r2Time = 0;
+    r2DrawFrame(0);
+    r2UpdatePlayerBar();
+    r2TogglePlay();
+  };
+
+  window.r2Step = function (delta) {
+    r2Pause();
+    const c = state.r2Case;
+    const cap = state.r2Unlocked[c] ? 12 : Math.min(12, (state.r2MaxWatched[c] || 0) + 1.5);
+    r2Time = Math.max(0, Math.min(cap, r2Time + delta));
+    r2RecordWatch(r2Time);
+    r2DrawFrame(r2Time);
+    r2UpdatePlayerBar();
+  };
+
+  window.r2Scrub = function (e) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const target = ratio * 12;
+    const c = state.r2Case;
+    if (!state.r2Unlocked[c] && target > (state.r2MaxWatched[c] || 0) + 0.5) {
+      showToast('Watch the clip through before skipping ahead');
+      return;
+    }
+    r2Time = target;
+    r2DrawFrame(r2Time);
+    r2UpdatePlayerBar();
+  };
+
+  function r2RecordWatch(t) {
+    const c = state.r2Case;
+    if (t > (state.r2MaxWatched[c] || 0)) state.r2MaxWatched[c] = t;
+    if (t >= 11.4 && !state.r2Unlocked[c]) {
+      state.r2Unlocked[c] = true;
+      r2SyncUnlockUI();
+      saveState();
+    }
+  }
+
+  function r2Tick(now) {
+    if (!r2Playing) return;
+    const dt = Math.min(0.1, (now - r2LastTs) / 1000);
+    r2LastTs = now;
+    r2Time = Math.min(12, r2Time + dt);
+    r2RecordWatch(r2Time);
+    r2DrawFrame(r2Time);
+    r2UpdatePlayerBar();
+    if (r2Time >= 12) r2Pause();
+    else r2Raf = requestAnimationFrame(r2Tick);
+  }
+
+  function r2UpdatePlayerBar() {
+    const fill = document.getElementById('r2-bar-fill');
+    if (fill) fill.style.width = ((r2Time / 12) * 100).toFixed(1) + '%';
+    const lbl = document.getElementById('r2-time-lbl');
+    if (lbl) lbl.textContent = `0:${r2Time.toFixed(1).padStart(4, '0')} / 0:12.0`;
+  }
+
+  function r2DrawBox(ctx, x, y, w, h, color, label) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = color;
+    ctx.font = 'bold 12px monospace';
+    const tw = ctx.measureText(label).width + 12;
+    ctx.fillRect(x - 1, y - 20, tw, 20);
+    ctx.fillStyle = '#04101f';
+    ctx.fillText(label, x + 5, y - 6);
+    ctx.restore();
+  }
+
+  function r2DrawRobot(ctx, x, y) {
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(x, y + 10, 88, 32);
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(x + 14, y, 60, 12);
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(x + 20, y + 44, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 68, y + 44, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x + 20, y + 44, 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 68, y + 44, 8, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  function r2DrawPerson(ctx, x, y, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha !== undefined ? alpha : 1;
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(x + 18, y + 12, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(x + 7, y + 24, 22, 32);
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x + 13, y + 56); ctx.lineTo(x + 9, y + 83);
+    ctx.moveTo(x + 23, y + 56); ctx.lineTo(x + 27, y + 83);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function r2DrawForklift(ctx, x, y) {
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(x, y + 24, 82, 40);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+    ctx.strokeRect(x + 12, y + 2, 52, 24);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(x + 82, y - 4, 6, 68);
+    ctx.fillRect(x + 88, y + 58, 24, 5);
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(x + 20, y + 66, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 66, y + 66, 10, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function r2DrawFrame(t) {
+    const cv = document.getElementById('r2-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const c = state.r2Case;
+    const p = t / 12;
+
+    ctx.fillStyle = '#111c30';
+    ctx.fillRect(0, 0, 720, 215);
+    ctx.fillStyle = '#1b283d';
+    ctx.fillRect(0, 215, 720, 190);
+
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.setLineDash([16, 12]);
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 265); ctx.lineTo(720, 265); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 365); ctx.lineTo(720, 365); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#09101d';
+    ctx.fillRect(650, 105, 58, 110);
+    ctx.strokeStyle = '#334155';
+    ctx.strokeRect(650, 105, 58, 110);
+
+    ctx.fillStyle = 'rgba(6, 12, 24, 0.78)';
+    ctx.fillRect(12, 12, 245, 28);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(`CAM_0${c + 1} • T = 0:${t.toFixed(1).padStart(4, '0')}s`, 20, 30);
+
+    if (c === 0) {
+      const rx = 60 + p * 520, ry = 278;
+      ctx.fillStyle = 'rgba(3, 7, 18, 0.72)';
+      ctx.beginPath(); ctx.ellipse(rx + 68, ry + 54, 62, 12, 0, 0, Math.PI * 2); ctx.fill();
+      r2DrawRobot(ctx, rx, ry);
+      r2DrawBox(ctx, rx - 1, ry - 1, 90, 54, '#34d399', 'Track #1 · Robot_AMR');
+    } else if (c === 1) {
+      const wx = 70 + p * 540, wy = 232;
+      r2DrawPerson(ctx, wx, wy);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(325, 40, 70, 315);
+      ctx.strokeStyle = '#64748b';
+      ctx.strokeRect(325, 40, 70, 315);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('PILLAR', 341, 195);
+      const visL = wx < 325 ? wx : Math.max(wx, 395);
+      const visR = (wx + 36) > 395 ? (wx + 36) : Math.min(wx + 36, 325);
+      if (visR - visL > 6) {
+        const lbl = t < 5.8 ? 'Track #1 · Person' : 'Track #2 · Person';
+        r2DrawBox(ctx, visL - 1, wy - 1, (visR - visL) + 2, 86, t < 5.8 ? '#34d399' : '#fbbf24', lbl);
+      }
+    } else if (c === 2) {
+      ctx.fillStyle = 'rgba(254, 249, 195, 0.05)';
+      ctx.beginPath(); ctx.moveTo(320, 0); ctx.lineTo(680, 0); ctx.lineTo(720, 405); ctx.lineTo(280, 405); ctx.fill();
+      const fx = 55 + p * 450, fy = 250;
+      const loose = t >= 5.2;
+      if (loose) {
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+        ctx.fillRect(fx + 20, fy + 64, 148, 20);
+      }
+      r2DrawForklift(ctx, fx, fy);
+      r2DrawBox(ctx, fx - 1, fy - 5, loose ? 170 : 114, loose ? 90 : 78, '#38bdf8', 'Track #1 · Forklift');
+    } else if (c === 3) {
+      const rx = 50 + p * 470, ry = 286;
+      r2DrawRobot(ctx, rx, ry);
+      r2DrawBox(ctx, rx - 1, ry - 1, 90, 54, '#34d399', 'Track #1 · Robot_AMR');
+      if (t >= 7.5) {
+        const sp = (t - 7.5) / 4.5;
+        r2DrawPerson(ctx, 655 - sp * 175, 186 + sp * 32);
+      }
+    } else if (c === 4) {
+      ctx.fillStyle = '#081426';
+      ctx.fillRect(190, 62, 340, 128);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      ctx.strokeRect(190, 62, 340, 128);
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('OBSERVATION GLASS PARTITION', 204, 80);
+      const px = 80 + p * 520, py = 236;
+      if (px > 195 && px < 495) {
+        r2DrawPerson(ctx, px, 98, 0.32);
+        r2DrawBox(ctx, px - 1, 97, 38, 86, '#fb7185', 'Track #2 · Person');
+      }
+      r2DrawPerson(ctx, px, py, 1);
+      r2DrawBox(ctx, px - 1, py - 1, 38, 86, '#34d399', 'Track #1 · Person');
+    }
+  }
+
+  function renderR2CasePills() {
+    const wrap = document.getElementById('r2-case-pills');
+    if (!wrap) return;
+    wrap.innerHTML = DATA.round2Videos.map((v, idx) => {
+      const active = idx === state.r2Case;
+      const sub = !!state.r2Submitted[idx];
+      const ok = state.r2Verdicts[idx] === v.expected;
+      const mark = sub ? (ok ? ' ✓' : ' ✗') : '';
+      return `<button class="btn btn-sm ${active ? 'btn-primary' : ''}" onclick="r2SelectCase(${idx})">${v.label}${mark}</button>`;
+    }).join('');
+  }
+
+  function r2SyncUnlockUI() {
+    const c = state.r2Case;
+    const un = !!state.r2Unlocked[c];
+    const b = document.getElementById('r2-lock-badge');
+    const btn = document.getElementById('r2-submit-btn');
+    if (!b || !btn) return;
+    if (un) {
+      b.className = 'badge badge-success';
+      b.textContent = '✓ Full 0:12 watched — Unlocked';
+      btn.disabled = false;
+      btn.textContent = 'Submit & Reveal Model Answer';
+    } else {
+      b.className = 'badge badge-warning';
+      b.textContent = '🔒 Watch full 0:12 to unlock';
+      btn.disabled = true;
+      btn.textContent = 'Watch Full Video (0:12) to Unlock Submit';
+    }
+  }
+
+  window.r2PickVerdict = function (v) {
+    const c = state.r2Case;
+    state.r2Verdicts[c] = v;
+    document.getElementById('r2-inp-yes').checked = v === 'Yes';
+    document.getElementById('r2-inp-no').checked = v === 'No';
+    document.getElementById('r2-yes-card').className = 'r2-radio-card' + (v === 'Yes' ? ' yes-on' : '');
+    document.getElementById('r2-no-card').className = 'r2-radio-card' + (v === 'No' ? ' no-on' : '');
+    saveState();
+  };
+
+  window.r2UpdateRubric = function () {
+    const c = state.r2Case;
+    const val = document.getElementById('r2-just-input').value;
+    state.r2Justs[c] = val;
+    const hasRule = /(§|1\.[123]|guideline|spec|rule|tight|shadow|track|id|occlu|reflect|miss|size)/i.test(val);
+    const hasTime = /(0:\d\d|\d+(\.\d+)?\s*s|frame|mid|pillar|door|start|end)/i.test(val);
+    const hasFix = /(fix|crop|delete|remove|reassign|add|box|change|keep|adjust|label)/i.test(val);
+
+    const cr = document.getElementById('r2-chip-rule');
+    const ct = document.getElementById('r2-chip-time');
+    const cf = document.getElementById('r2-chip-fix');
+    if (cr) { cr.className = 'badge ' + (hasRule ? 'badge-success' : ''); cr.textContent = (hasRule ? '✓ ' : '○ ') + 'Guideline §'; }
+    if (ct) { ct.className = 'badge ' + (hasTime ? 'badge-success' : ''); ct.textContent = (hasTime ? '✓ ' : '○ ') + 'Timestamp'; }
+    if (cf) { cf.className = 'badge ' + (hasFix ? 'badge-success' : ''); cf.textContent = (hasFix ? '✓ ' : '○ ') + 'Actionable Fix'; }
+  };
+
+  function r2SyncForm() {
+    const c = state.r2Case;
+    const title = document.getElementById('r2-case-title');
+    if (title) title.textContent = `Video Case ${c + 1} of 5`;
+    const v = state.r2Verdicts[c] || '';
+    document.getElementById('r2-inp-yes').checked = v === 'Yes';
+    document.getElementById('r2-inp-no').checked = v === 'No';
+    document.getElementById('r2-yes-card').className = 'r2-radio-card' + (v === 'Yes' ? ' yes-on' : '');
+    document.getElementById('r2-no-card').className = 'r2-radio-card' + (v === 'No' ? ' no-on' : '');
+    document.getElementById('r2-just-input').value = state.r2Justs[c] || '';
+    r2UpdateRubric();
+    r2SyncUnlockUI();
+    r2RenderFeedback();
+  }
+
+  window.r2SubmitCase = function () {
+    const c = state.r2Case;
+    if (!state.r2Unlocked[c]) return;
+    const v = state.r2Verdicts[c];
+    if (!v) { showToast('Select Yes or No first'); return; }
+    const txt = (state.r2Justs[c] || '').trim();
+    if (v === 'No' && txt.length < 12) {
+      showToast('Write a justification citing rule + timestamp first');
+      document.getElementById('r2-just-input').focus();
+      return;
+    }
+    state.r2Submitted[c] = true;
+    if (v === DATA.round2Videos[c].expected) showToast(`Case ${c + 1} graded accurately`);
+    renderR2CasePills();
+    r2RenderFeedback();
+    saveState();
+  };
+
+  function r2RenderFeedback() {
+    const c = state.r2Case;
+    const box = document.getElementById('r2-feedback-box');
+    if (!box) return;
+    if (!state.r2Submitted[c]) { box.style.display = 'none'; return; }
+    const item = DATA.round2Videos[c];
+    const ok = state.r2Verdicts[c] === item.expected;
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="font-weight:700;color:${ok ? 'var(--success)' : 'var(--danger)'};">
+        ${ok ? '✓ Accurate Verdict' : `✗ Expected "${item.expected}"`} — ${escapeHtml(item.ruleSummary)}
+      </div>
+      <div><strong>Model Client Justification:</strong> ${escapeHtml(item.modelAnswer)}</div>
+      <div style="font-size:12px;color:var(--warning);"><strong>Coach Tip:</strong> ${escapeHtml(item.tip)}</div>
+    `;
+  }
+
+  window.toggleR2DrillOpen = function (idx) {
+    state.r2DrillsOpen[idx] = !state.r2DrillsOpen[idx];
+    renderRound2Tab();
+  };
+
+  window.toggleR2DrillDone = function (idx) {
+    state.r2DrillsDone[idx] = !state.r2DrillsDone[idx];
+    if (state.r2DrillsDone[idx]) showToast('3-Key-Points answer practiced');
+    renderRound2Tab();
+    saveState();
+  };
+
+  window.toggleR2Check = function (idx) {
+    state.r2Checks[idx] = !state.r2Checks[idx];
+    renderRound2Tab();
+    saveState();
+  };
+
+  window.copyR2Phrase = function (idx) {
+    copyText(DATA.round2Phrases[idx].text, 'Clarifying phrase copied');
+  };
+
+  function renderRound2Tab() {
+    renderR2CasePills();
+    r2SyncForm();
+    r2DrawFrame(r2Time);
+    r2UpdatePlayerBar();
+
+    const dWrap = document.getElementById('r2-drills-list');
+    if (dWrap) {
+      dWrap.innerHTML = DATA.round2Drills.map((d, idx) => {
+        const done = !!state.r2DrillsDone[idx];
+        const open = !!state.r2DrillsOpen[idx];
+        return `
+          <div class="card stack-sm">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+              <h3 style="font-size:15px;line-height:1.4;">${escapeHtml(d.q)}</h3>
+              <button class="btn btn-sm ${done ? 'btn-primary' : ''}" onclick="toggleR2DrillDone(${idx})">
+                ${done ? '✓ Spoken Out Loud' : 'Mark Practiced'}
+              </button>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);">Speak aloud first: <em>"There are three key points: First..., Second..., and Third..."</em></div>
+            <div>
+              <button class="btn btn-sm" onclick="toggleR2DrillOpen(${idx})">
+                ${open ? 'Hide Sample Strong Answer' : 'Reveal Sample Strong Answer'}
+              </button>
+            </div>
+            <div class="star-panel ${open ? 'open' : ''} stack-xs">
+              <div class="card-subtle" style="font-size:13px;"><strong class="mono" style="color:var(--brand);">[Point 1]</strong> ${escapeHtml(d.p1)}</div>
+              <div class="card-subtle" style="font-size:13px;"><strong class="mono" style="color:var(--brand);">[Point 2]</strong> ${escapeHtml(d.p2)}</div>
+              <div class="card-subtle" style="font-size:13px;"><strong class="mono" style="color:var(--success);">[Point 3]</strong> ${escapeHtml(d.p3)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const cWrap = document.getElementById('r2-checklist-wrap');
+    if (cWrap) {
+      cWrap.innerHTML = DATA.round2Checklist.map((item, idx) => {
+        const on = !!state.r2Checks[idx];
+        return `
+          <div class="check-row ${on ? 'checked' : ''}" onclick="toggleR2Check(${idx})">
+            <div class="check-box">✓</div>
+            <span class="check-text" style="font-size:13px;">${escapeHtml(item)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const pWrap = document.getElementById('r2-phrases-wrap');
+    if (pWrap) {
+      pWrap.innerHTML = DATA.round2Phrases.map((p, idx) => `
+        <div class="card-subtle stack-xs">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12px;font-weight:700;color:var(--brand);">${escapeHtml(p.when)}</span>
+            <button class="btn btn-sm" onclick="copyR2Phrase(${idx})">Copy</button>
+          </div>
+          <p style="font-size:13px;font-style:italic;">"${escapeHtml(p.text)}"</p>
+        </div>
+      `).join('');
+    }
+  }
+
+  // =====================================================
   // 7. COMMAND-K QUICK SEARCH PALETTE
   // =====================================================
   const SEARCH_ITEMS = [
@@ -1093,7 +1554,10 @@
     { title: 'Robotics & Spatial CV: 3D LiDAR, Video Tracking & Keypoints', sub: '6 spatial annotation types + edge cases & mathematical bridges', action: () => { switchTab('robotics'); switchRobSub('types'); } },
     { title: 'SQL & Python (pandas/NumPy) Data QA Audit Scripts', sub: '5 copyable queries: duplicates, null gates, Z-score outliers & batch IoU', action: () => { switchTab('robotics'); switchRobSub('sql'); } },
     { title: 'Root Cause Analysis (RCA) & Closed-Loop QA Scenarios', sub: 'Guideline ambiguity vs 60fps frame-sync bug vs rater fatigue', action: () => { switchTab('robotics'); switchRobSub('rca'); } },
-    { title: 'Case Studies & Tailored STAR Interview Q&A Bank', sub: '8 structured STAR answers connecting 3D MRI, COMSOL & data standardization', action: () => { switchTab('robotics'); switchRobSub('star'); } }
+    { title: 'Case Studies & Tailored STAR Interview Q&A Bank', sub: '8 structured STAR answers connecting 3D MRI, COMSOL & data standardization', action: () => { switchTab('robotics'); switchRobSub('star'); } },
+    { title: 'Round 2 Sim: Live Screen-Shared Video Annotation Assessment (5 Clips)', sub: 'Watch 0:00-0:12 clips, grade Yes/No, and practice [Rule + Timestamp + Fix] justifications', action: () => { switchTab('round2'); switchR2Sub('video'); } },
+    { title: 'Round 2 Sim: "3-Key-Points" English Client Interview Drill', sub: '6 client questions structured strictly as First, Second, and Third', action: () => { switchTab('round2'); switchR2Sub('drills'); } },
+    { title: 'Round 2 Sim: Screen-Share Checklist & Proactive Clarifying Phrases', sub: 'Pre-call setup + polite English edge-case questions', action: () => { switchTab('round2'); switchR2Sub('prep'); } }
   ];
 
   window.openCmd = function () {
@@ -1168,8 +1632,11 @@
     renderExam();
     renderRoboticsTab();
     switchRobSub(state.robSub || 'types');
+    renderRound2Tab();
+    switchR2Sub(state.r2Sub || 'video');
     switchLab(state.activeLab || 'cv');
     if (window.location.hash === '#robotics') state.tab = 'robotics';
+    if (window.location.hash === '#round2') state.tab = 'round2';
     switchTab(state.tab || 'overview');
     updateProgressUI();
   }

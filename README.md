@@ -18,6 +18,7 @@ A minimalist, interactive all-in-one training studio for **Data Annotation & Dat
 - **Desk Handbook & Templates** — Interactive 3-Part Constructive QA Feedback Builder, one-click copy Escalation Tickets, and Top 10 Qualification Test Traps checklist.
 - **15-Question Certification Mock Exam** — Instant domain breakdown and detailed audit rationales.
 - **Robotics, Spatial CV & SQL/Python QA Tab** — Integrated module covering 3D LiDAR Point Clouds, Video Tracking ID persistence, Multimodal VLA robotics labeling, 5 production SQL & Python (`pandas`/`NumPy`) dataset audit scripts, Root-Cause Analysis scenarios, and structured STAR case studies.
+- **Round 2 Live Video QA Assessment & Client Speaking Sim** — Interactive HTML5 Canvas 12-second video annotation simulator (watch-to-end gate, Yes/No + `[Guideline § + Timestamp + Fix]` live rubric checker across 5 edge cases), 6 `"3-Key-Points"` English client interview drills, and screen-share clarifying phrases (also available standalone at `Round2AssessmentSim.html`).
 - **Minimalist Design + Micro-Interactions** — Sliding magnetic navigation indicator, SVG progress ring, `Ctrl+K` quick-jump command palette, light/dark studio themes, and zero build dependencies.
 
 ## Run Locally

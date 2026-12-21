@@ -937,6 +937,113 @@ flagged_batches = df.groupby("batch_id")["iou"].agg(
       a: "Spatial intelligence and robotics are fundamentally data-centric—perception models only perform as well as their ground-truth QA loop. I enjoy both the discipline of frame-level verification and building clean metrics to keep teams calibrated.",
       r: "I'm ready to deliver high audit precision, fast adaptation to your labeling tools, and clear QA reporting from Day 1."
     }
+  ],
+
+  round2Videos: [
+    {
+      id: 0,
+      label: "Case 1",
+      expected: "Yes",
+      ruleSummary: "Complies 100% with §1.1, §1.2, and §1.3",
+      modelAnswer: "YES (Compliant). Robot_AMR Track #1 is labeled continuously from 0:00.0 to 0:12.0 with a persistent ID and 1–2 px tight boundaries. Although a dark floor shadow extends beneath the robot, the bounding box properly excludes the shadow per §1.2, and no other valid targets enter the frame.",
+      tip: "Decoy shadow trap! Don't invent defects on compliant clips ('Hammer Syndrome')."
+    },
+    {
+      id: 1,
+      label: "Case 2",
+      expected: "No",
+      ruleSummary: "Violates §1.3 (Track ID Persistence Across Occlusion)",
+      modelAnswer: "NO — Violates Guideline §1.3 (Track ID Persistence): Person Track #1 walks behind the center structural pillar at 0:04.8 and emerges at 0:06.8 relabeled as 'Track #2 · Person'. Required Fix: Reassign Track #2 back to persistent 'Track #1' from 0:06.8 through 0:12.0.",
+      tip: "Always watch object IDs right before and right after pillars or occluding vehicles."
+    },
+    {
+      id: 2,
+      label: "Case 3",
+      expected: "No",
+      ruleSummary: "Violates §1.2 (Box Tightness & Cast Shadow Exclusion)",
+      modelAnswer: "NO — Violates Guideline §1.2 (Box Tightness & Shadow Exclusion): Forklift Track #1 is tight from 0:00.0–0:05.0, but at 0:05.2 (under the skylight) its right box edge expands ~55 px to enclose the dark cast floor shadow until 0:12.0. Required Fix: Crop the right boundary tightly (1–2 px) to the physical chassis across 0:05.2–0:12.0.",
+      tip: "Boxes often start clean at 0:00 and drift/loosen mid-clip when lighting changes!"
+    },
+    {
+      id: 3,
+      label: "Case 4",
+      expected: "No",
+      ruleSummary: "Violates §1.1 (Missed Target / False Negative Entering Mid-Clip)",
+      modelAnswer: "NO — Violates Guideline §1.1 (Target Completeness / False Negative): While Robot_AMR Track #1 is accurate, a second valid target (Person, ~74 px tall, ≥25×25 px min size) enters from the right doorway at 0:07.5 and walks completely unboxed through 0:12.0. Required Fix: Add a tight 'Person' bounding box (Track #2) from 0:07.5 to 0:12.0.",
+      tip: "This proves why watching 0:00 → 0:12.0 completely before clicking Yes/No is essential."
+    },
+    {
+      id: 4,
+      label: "Case 5",
+      expected: "No",
+      ruleSummary: "Violates §1.1 (Exclusions — Glass Reflection False Positive)",
+      modelAnswer: "NO — Violates Guideline §1.1 (Exclusions — Reflections): From 0:03.6 to 0:10.2, as Person Track #1 passes the observation glass wall, 'Track #2 · Person' falsely boxes the faint mirrored reflection inside the glass. Required Fix: Delete reflection Track #2 across 0:03.6–0:10.2 and retain only physical Person Track #1.",
+      tip: "Warehouse glass partitions, safety mirrors, and polished floors are classic FP traps."
+    }
+  ],
+
+  round2Drills: [
+    {
+      q: "1. Walk me through your background and why you fit this Data Quality Analyst team.",
+      p1: "First, my quantitative foundation: I graduated with a B.Sc. in Industrial Mathematics from UTM, working hands-on with 3D spatial geometry, MATLAB, Python (pandas, NumPy), and SQL.",
+      p2: "Second, my applied data QA experience: during my Data Analyst Internship at PPD Kota Tinggi, I audited and standardized over 1,000 messy SEGAK and BMI records, cutting lookup errors and building clean dashboards.",
+      p3: "And third, my proactive preparation for spatial AI: I built an open-source Data QA simulator covering video tracking persistence, IoU thresholds, and Cohen's Kappa calibration so I can deliver high accuracy from Day 1."
+    },
+    {
+      q: "2. How do you balance repetitive video/image annotation auditing with deeper QA analysis?",
+      p1: "First, I approach repetitive frame-level review with strict discipline—watching every clip end-to-end against a checklist so mid-video defects never slip past.",
+      p2: "Second, I treat manual auditing as pattern discovery by logging recurring root causes such as shadow bleed, occlusion ID switches, or late-shift recall drops.",
+      p3: "And third, I scale those findings analytically using SQL, pandas, or BI trackers to flag affected batches and run targeted team calibration."
+    },
+    {
+      q: "3. What do you do when annotation guidelines feel ambiguous on an edge case?",
+      p1: "First, I never guess silently or invent a private rule, because inconsistent rulings hurt Inter-Annotator Agreement across the team.",
+      p2: "Second, I document the edge case objectively with the exact task ID, timestamp, screenshot, and the specific guideline section that is silent or conflicting.",
+      p3: "And third, I escalate a crisp Option A versus Option B recommendation to the QA Lead or client, align the team, and log the ruling in the guideline changelog."
+    },
+    {
+      q: "4. How does your Industrial Math, 3D MRI, and COMSOL background help in CV & Robotics QA?",
+      p1: "First, working with 3D MRI volumetric slices trained me to map 3D spatial coordinates onto 2D views—directly transferable to 3D LiDAR cuboids and RGB camera projection.",
+      p2: "Second, inspecting frame-by-frame COMSOL laminar fluid-flow (.avi) animations trained my eye to spot temporal interpolation drift and motion artifacts across keyframes.",
+      p3: "And third, my statistical training helps me look past misleading raw accuracy percentages and use IoU distributions, Precision/Recall, and Cohen's Kappa to verify true quality."
+    },
+    {
+      q: "5. Tell me about a time you caught a data error and prevented downstream issues.",
+      p1: "First, the context: at PPD Kota Tinggi, over 1,000 compiled student SEGAK and BMI records contained unit inconsistencies and broken lookup keys that risked skewing district dashboards.",
+      p2: "Second, my action: I audited raw rows systematically, isolated unit outliers from reference mismatches, and built standardized validation checks prior to dashboard ingestion.",
+      p3: "And third, the impact: we standardized 100% of the 1,000+ records, significantly reduced recurring lookup errors, and established a reliable reporting pipeline."
+    },
+    {
+      q: "6. Why should we select you for this client's Computer Vision & Robotics program?",
+      p1: "First, I pair patient, high-focus visual accuracy on frame-level video audits with practical SQL and Python skills for batch-level QA.",
+      p2: "Second, I communicate clearly and objectively in English—anchoring every QA justification on exact guideline clauses, timestamps, and actionable fixes.",
+      p3: "And third, I bring strong ownership and fast learning, shown by building my own live video QA assessment simulator to master this workflow ahead of Day 1."
+    }
+  ],
+
+  round2Checklist: [
+    "Close extra browser tabs, mute chat notifications, and enable Windows 'Do Not Disturb' before sharing screen.",
+    "Set browser zoom to 100%–110% so guideline rules and video bounding boxes read clearly on screen-share.",
+    "Read the written Project Guidelines carefully for 45–60 seconds BEFORE pressing Play on Video #1.",
+    "Watch EVERY video from 0:00 all the way to the final timestamp—never submit mid-clip before late targets enter.",
+    "Whenever selecting 'No', write & state 3 parts: [Exact Guideline §] + [Timestamp] + [Concrete Fix].",
+    "During client Q&A, pause 2 seconds and structure every answer as: 'There are three key points: First..., Second..., and Third...'"
+  ],
+
+  round2Phrases: [
+    {
+      when: "Borderline Partial Occlusion Check",
+      text: "Just to make sure I align 100% with your specification—at 0:06 this target is roughly 75% occluded behind the pillar. Under your rule here, do you prefer maintaining a visible-only box during partial occlusion, or pausing the box only when 100% hidden?"
+    },
+    {
+      when: "Narrating Your Audit Process Calmly on Screen-Share",
+      text: "I'm going to play the full clip through to the end first to verify Track ID persistence and check for any late-entering objects, and then I'll scrub back to inspect pixel tightness against the shadow rule."
+    },
+    {
+      when: "Flagging a Potential Guideline Edge Case Proactively",
+      text: "I notice an interesting edge case at 0:04: the guideline excludes reflections, while this figure appears on an observation glass partition. In production I would flag this timestamp for calibration—for today's check, should we treat this partition under the reflection exclusion?"
+    }
   ]
 };
+
 
