@@ -69,7 +69,7 @@
       <button class="nav-btn" data-tab="handbook" onclick="switchTab('handbook')">Desk Handbook</button>
       <button class="nav-btn" data-tab="glossary" onclick="switchTab('glossary')">Jargon &amp; Terms <span id="nav-count-glossary" class="nav-count">0/43</span></button>
       <button class="nav-btn" data-tab="robotics" onclick="switchTab('robotics')">Robotics &amp; SQL QA <span id="nav-count-robotics" class="nav-count">0/17</span></button>
-      <button class="nav-btn" data-tab="round2" onclick="switchTab('round2')">Round 2 Sim <span id="nav-count-round2" class="nav-count">0/11</span></button>
+      <button class="nav-btn" data-tab="round2" onclick="switchTab('round2')">Round 2 Sim <span id="nav-count-round2" class="nav-count">0/14</span></button>
       <button class="nav-btn" data-tab="exam" onclick="switchTab('exam')">Certification <span id="nav-count-exam" class="nav-count">0/15</span></button>
     </nav>
   </div>
@@ -864,9 +864,10 @@
     <section id="view-round2" class="view-panel stack-md">
       <div class="card" style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="r2-pill-video" class="btn btn-primary btn-sm" onclick="switchR2Sub('video')">1. Video QA Assessment Sim (5)</button>
-          <button id="r2-pill-drills" class="btn btn-sm" onclick="switchR2Sub('drills')">2. "3-Key-Points" English Drill (6)</button>
-          <button id="r2-pill-prep" class="btn btn-sm" onclick="switchR2Sub('prep')">3. Screen-Share Checklist &amp; Phrases</button>
+          <button id="r2-pill-video" class="btn btn-primary btn-sm" onclick="switchR2Sub('video')">1. Video QA Sim (8)</button>
+          <button id="r2-pill-cases" class="btn btn-sm" onclick="switchR2Sub('cases')">2. Worked Case Studies (4)</button>
+          <button id="r2-pill-drills" class="btn btn-sm" onclick="switchR2Sub('drills')">3. "3-Key-Points" Drill (6)</button>
+          <button id="r2-pill-prep" class="btn btn-sm" onclick="switchR2Sub('prep')">4. Screen-Share Prep</button>
         </div>
         <span class="badge badge-brand">Round 2 Client Interview &amp; Live Screen-Share Sim</span>
       </div>
@@ -915,7 +916,7 @@
           <!-- Yes/No Verdict & Justification Grader -->
           <div class="card stack-sm">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <h3 id="r2-case-title" style="font-size:16px;">Video Case 1 of 5</h3>
+              <h3 id="r2-case-title" style="font-size:16px;">Video Case 1 of 8</h3>
               <span id="r2-lock-badge" class="badge badge-warning">🔒 Watch full 0:12 to unlock</span>
             </div>
             <p style="font-size:13px;color:var(--text-secondary);">Does this clip's annotation comply 100% with Spec §1.1–§1.3?</p>
@@ -953,7 +954,21 @@
         </div>
       </div>
 
-      <!-- SUB-VIEW 2: "3-KEY-POINTS" ENGLISH DRILL -->
+      <!-- SUB-VIEW 2: WORKED CASE STUDIES & ANSWER SCHEMES (READING GUIDE) -->
+      <div id="r2-view-cases" style="display:none;" class="stack-md">
+        <div class="card stack-xs" style="border-color:var(--brand-border);background:var(--brand-soft);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:15px;color:var(--brand);">📖 Guided Reading &amp; Official Answer Schemes (Not a Quiz!)</strong>
+            <span id="r2-cs-progress" class="badge badge-success mono">0 / 4 Read</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-secondary);">
+            Study how a Senior Data QA Lead breaks down slightly complex real-world cases—frame by frame, spotting traps, and writing 10/10 client justifications &amp; spoken scripts.
+          </p>
+        </div>
+        <div id="r2-cases-list" class="stack-md"></div>
+      </div>
+
+      <!-- SUB-VIEW 3: "3-KEY-POINTS" ENGLISH DRILL -->
       <div id="r2-view-drills" style="display:none;" class="stack-md">
         <div class="card stack-xs" style="border-color:var(--success-border);background:var(--success-soft);">
           <div style="font-weight:700;font-size:14px;color:var(--success);">Mandatory Round 2 English Speaking Template ("Rule of Three")</div>

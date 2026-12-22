@@ -979,6 +979,103 @@ flagged_batches = df.groupby("batch_id")["iou"].agg(
       ruleSummary: "Violates §1.1 (Exclusions — Glass Reflection False Positive)",
       modelAnswer: "NO — Violates Guideline §1.1 (Exclusions — Reflections): From 0:03.6 to 0:10.2, as Person Track #1 passes the observation glass wall, 'Track #2 · Person' falsely boxes the faint mirrored reflection inside the glass. Required Fix: Delete reflection Track #2 across 0:03.6–0:10.2 and retain only physical Person Track #1.",
       tip: "Warehouse glass partitions, safety mirrors, and polished floors are classic FP traps."
+    },
+    {
+      id: 5,
+      label: "Case 6 🔥",
+      hard: true,
+      expected: "No",
+      ruleSummary: "MULTI-DEFECT: Violates §1.2 (Shadow Bleed) AND §1.1 (Missed Late Entry)",
+      modelAnswer: "NO — TWO defects in this single clip! (1) Guideline §1.2 (Box Tightness / Shadow Exclusion): From 0:02.5 to 0:12.0, Robot_AMR Track #1 expands ~48 px to the right, enclosing its dark floor shadow. Fix: Crop right edge tightly (1–2 px) to the robot chassis. (2) Guideline §1.1 (Target Completeness / FN): At 0:08.0, a valid Person (~76 px tall, ≥25×25 px) walks in from the right doorway completely unboxed through 0:12.0. Fix: Add a tight 'Person' box (Track #2) from 0:08.0–0:12.0.",
+      tip: "Hard Mode rule: NEVER stop auditing after finding Defect #1! Watch all the way to 0:12.0."
+    },
+    {
+      id: 6,
+      label: "Case 7 🔥",
+      hard: true,
+      expected: "No",
+      ruleSummary: "HARD (Blur + Glare): Violates §1.3 (Dropped Box + Track ID Switch)",
+      modelAnswer: "NO — Violates Guideline §1.3 (Track ID Persistence & Continuity During Motion Blur): Under bright headlight glare at 0:04.8–0:06.6, the moving Forklift briefly blurs, and L1 drops the bounding box completely instead of maintaining the track—then creates a new 'Track #2 · Forklift' at 0:06.6 once it sharpens. Required Fix: Maintain 'Track #1' continuously across the motion-blurred frames (0:04.8–0:06.6) and reassign 0:06.6–0:12.0 back to 'Track #1'.",
+      tip: "In real night/glare clips, never delete a clearly visible moving object just because it has motion blur!"
+    },
+    {
+      id: 7,
+      label: "Case 8 🔥",
+      hard: true,
+      expected: "No",
+      ruleSummary: "HARD (Min-Size + Overlap): Violates §1.1 (<25×25 px Exclusion)",
+      modelAnswer: "NO — Violates Guideline §1.1 (Minimum Size Exclusion): The two overlapping foreground workers (Person Track #1 and Track #2) are properly separated and tracked—good! HOWEVER, from 0:03.0 to 0:12.0, a tiny distant figure near the back wall (~18×20 px, below the 25×25 px minimum threshold) is falsely labeled as 'Track #3 · Person'. Required Fix: Delete 'Track #3' completely while keeping Track #1 and Track #2 separated.",
+      tip: "Overlap decoy! Don't over-flag clean separated boxes—check the distant tiny figure against the 25×25 px rule!"
+    }
+  ],
+
+  caseStudies: [
+    {
+      id: "cs1",
+      code: "CS-01",
+      level: "Intermediate → Hard",
+      domain: "Warehouse Video Tracking • Multi-Defect",
+      title: "The Double-Trap Clip: Floor Shadow Bleed + Late Doorway Entry",
+      scenario: "A 12-second ceiling camera clip (CAM_06) shows an autonomous mobile robot (Robot_AMR) driving left-to-right across a polished concrete floor with a skylight beam. At 0:08.0, a warehouse worker opens the right doorway and walks in. You are asked to audit L1's submission against Spec §1.1–§1.3.",
+      timeline: [
+        { time: "0:00.0 – 0:02.4", what: "Robot_AMR Track #1 enters cleanly on the left. Box edges sit within 1–2 px of the chassis and wheels.", status: "PASS", note: "No issue here—do not over-reject early frames." },
+        { time: "0:02.5 – 0:07.9", what: "As the robot crosses the bright skylight patch, its dark cast shadow stretches 48 px rightward. L1's box expands to wrap the entire dark floor shadow.", status: "FAIL §1.2", note: "Defect #1: Loose bounding box / shadow inclusion." },
+        { time: "0:08.0 – 0:12.0", what: "Shadow bleed continues on Track #1, AND a real Person (~76 px tall, well above ≥25×25 px) walks through the right exit door with ZERO box drawn.", status: "FAIL §1.1", note: "Defect #2: Missed detection (False Negative) entering late." }
+      ],
+      commonTrap: "Many junior QA reviewers spot the shadow bleed at 0:03, immediately click 'No', write one short sentence, and stop watching at 0:06—completely missing the unboxed Person entering at 0:08.0!",
+      writtenScheme: "Verdict: NO (2 Defects Found).\n1) §1.2 (Box Tightness / Shadow Exclusion) at 0:02.5–0:12.0: Robot_AMR Track #1 expands ~48 px right to enclose its dark cast floor shadow. Fix: Crop the right edge tightly (1–2 px) to the physical chassis and wheels.\n2) §1.1 (Target Completeness / False Negative) at 0:08.0–0:12.0: A valid Person (~76 px tall, ≥25×25 px) enters through the right doorway unboxed. Fix: Create a tight 'Person' box (Track #2) from 0:08.0 through 0:12.0.",
+      spokenScheme: "First, I watched the entire 12-second clip to the end before deciding. There are two defects: at 0:02.5, Robot_AMR Track #1 starts including its floor shadow, which violates §1.2. And second, at 0:08.0, a valid worker enters the right doorway completely unboxed, violating §1.1. To fix it, we tighten Track #1's right edge and add Track #2 for the person from 0:08.0 onward.",
+      why10: "Lists EVERY defect in chronological order, cites exact § rules + timestamps, distinguishes Track #1 vs Track #2, and gives concrete pixel/frame fixes."
+    },
+    {
+      id: "cs2",
+      code: "CS-02",
+      level: "Hard",
+      domain: "Autonomous Driving • Low Light & Motion Blur",
+      title: "Nighttime Headlight Glare, Motion Blur & Truncation vs. Occlusion",
+      scenario: "A 10-second dashcam clip recorded at night in light rain shows a dark sedan turning across the frame. At 0:03.2–0:04.4, oncoming headlight glare causes heavy motion blur on the sedan. At 0:07.8, a cyclist emerges with the bottom half hidden behind a parked white van, and only half the cyclist's backpack touches the left edge of the camera frame at 0:09.2.",
+      timeline: [
+        { time: "0:03.2 – 0:04.4", what: "The turning sedan stays clearly recognizable as a vehicle despite streaks of motion blur and glare. L1 deleted the box on these blurred frames and started a new ID at 0:04.5.", status: "FAIL §1.3", note: "Never drop an active track during brief blur—causes an ID Switch!" },
+        { time: "0:07.8 – 0:09.0", what: "Cyclist's lower wheels are blocked by a parked white van INSIDE the scene. L1 drew the box ONLY around the visible upper body (matching Visible-Only Spec) and marked `occluded=true`.", status: "PASS", note: "Correct! Blocked by another object = Occlusion (NOT Truncation)." },
+        { time: "0:09.1 – 0:10.0", what: "Cyclist exits the left border of the camera lens. Half of their body is sliced off by the physical frame edge. L1 left `truncated=false`.", status: "FAIL §2.3", note: "Cut off by camera border = Truncation (`truncated=true`)." }
+      ],
+      commonTrap: "Mixing up Occlusion vs. Truncation! Remember the plain rule: blocked by an OBJECT inside the photo = Occlusion. Cut off by the SCREEN EDGE = Truncation. Also, many beginners raise their hands on blurry frames and delete boxes—which destroys motion-tracking continuity.",
+      writtenScheme: "Verdict: NO (2 Defects Found, 1 Compliant Call).\n• Keep 0:07.8–0:09.0 Cyclist box as-is (properly Visible-Only and flagged `occluded=true`).\n1) §1.3 (Track Continuity & ID Persistence) at 0:03.2–0:04.4: Sedan Track #4 is dropped during headlight motion blur and relabeled Track #9 at 0:04.5. Fix: Interpolate tight Track #4 boxes across 0:03.2–0:04.4 and merge Track #9 back into Track #4.\n2) §2.3 (Attributes — Truncation) at 0:09.1–0:10.0: Cyclist is clipped by the left frame edge but `truncated` is set to false. Fix: Clamp box to x=0 and set `truncated=true`.",
+      spokenScheme: "I separate three things clearly: first, the sedan track dropped during blur violates §1.3 and needs to keep Track #4 continuously. Second, the cyclist behind the van is actually labeled correctly as occluded. Third, when the cyclist hits the left screen edge at 0:09.1, we must switch `truncated` to true.",
+      why10: "Acknowledges what L1 did RIGHT (shows calibration fairness, no Hammer Syndrome!) while catching both the subtle attribute bug and the blur ID switch."
+    },
+    {
+      id: "cs3",
+      code: "CS-03",
+      level: "Hard",
+      domain: "3D LiDAR + Robotics • Multi-View Projection",
+      title: "Crowded Loading Bay: 180° Yaw Heading Flip & Overlapping Workers",
+      scenario: "You are auditing a synchronized RGB camera + 3D LiDAR point-cloud frame from a logistics hub. Two workers are standing close together near a pallet (Worker A walking slightly in front of Worker B). A stationary white delivery van is parked perpendicular to the camera, facing away toward the loading dock.",
+      timeline: [
+        { time: "RGB 2D View", what: "Worker A and Worker B overlap ~40% horizontally. L1 drew ONE giant 'Person' box around both workers together.", status: "FAIL §1.1", note: "Never merge two distinct people into one group box!" },
+        { time: "LiDAR Top-Down (BEV)", what: "The 3D cuboid around the white van fits tightly around X/Y/Z points, sitting flat on the ground plane—looks fine at a quick glance!", status: "CHECK YAW", note: "Always zoom into the front-direction heading arrow!" },
+        { time: "Heading Arrow Check", what: "The cuboid's front arrow (yaw angle) points TOWARD the camera instead of toward the loading dock (180° backwards).", status: "FAIL 3D-YAW", note: "Critical robotics defect: predicts vehicle moving in reverse!" }
+      ],
+      commonTrap: "Only looking at the 2D RGB photo! A box can have 95% 2D IoU and still be catastrophically wrong in 3D if the cuboid floats 0.4 m above the ground or its front heading arrow is flipped 180°.",
+      writtenScheme: "Verdict: NO (2 Critical Defects).\n1) §1.1 (Instance Separation) in RGB & BEV: Two distinct workers overlapping near the pallet are merged into a single bounding box/cuboid. Fix: Split into two separate `Person` instances (Track #1 foreground, Track #2 background) clipped to each person's outermost visible boundary.\n2) §3.2 (3D Cuboid Orientation / Yaw) on Delivery Van Track #5: Cuboid X/Y/Z dimensions are tight, but the heading arrow is rotated 180° (pointing toward ego camera instead of the dock). Fix: Rotate yaw by +180° so the front arrow aligns with the cab windshield and headlights.",
+      spokenScheme: "My spatial math background helps me cross-check all three views—top-down, side, and RGB. First, the two overlapping workers must be split into separate Track IDs so the robot counts them accurately. Second, the delivery van's 3D box is tight in size, but its yaw arrow is flipped 180 degrees backwards, which must be rotated to point toward the cab.",
+      why10: "Directly showcases spatial 3D reasoning (your UTM 3D MRI volumetric slice intuition!) and differentiates you from 2D-only reviewers."
+    },
+    {
+      id: "cs4",
+      code: "CS-04",
+      level: "Senior QA Mindset",
+      domain: "Ambiguous Edge Case • Escalation Protocol",
+      title: "Human Reflection on Observation Glass vs. Real Person Behind Glass",
+      scenario: "In a smart factory clip, there is a tinted glass observation window along the back wall. Inside the video, you see TWO faint human shapes on the glass: Shape X clearly moves as a mirror copy of Worker #1 walking in front of the glass. Shape Y sits completely still at a desk BEHIND the glass inside the control room (different posture, different clothing). The written Spec only says: 'Exclude reflections and posters.' It does NOT mention real people sitting behind transparent glass.",
+      timeline: [
+        { time: "Shape X (Mirror Copy)", what: "Mirrors Worker #1's exact stride and jacket color in real time on the glass surface.", status: "FAIL if boxed", note: "Clearly a reflection → MUST exclude under Spec §1.1." },
+        { time: "Shape Y (Control Room)", what: "Distinct real human sitting behind the tinted glass. Veteran annotators are splitting 50/50—half box them, half skip them.", status: "ESCALATE", note: "Spec Gap! Never invent a private rule silently." }
+      ],
+      commonTrap: "Guessing silently! If you approve one half of the team and fail the other half without checking the Spec Lead, you artificially crash Inter-Annotator Agreement (Cohen's Kappa) and punish good annotators unfairly.",
+      writtenScheme: "QA Action: Split Ruling + Formal Edge-Case Escalation Ticket.\n• Shape X (Reflection): Confirm EXCLUDED per Spec §1.1 (remove any Track box).\n• Shape Y (Real Person Behind Glass): Pause QA penalty on affected tasks. Escalate ticket with Task ID, Timestamp, and side-by-side zoom screenshot:\n  - Option A (Recommended for Safety Robots): Exclude people behind sealed glass partitions since the AMR robot cannot physically collide with them.\n  - Option B (General Person Detection): Label as `Person` with attribute `behind_glass=true`.\nOnce Lead approves, update Spec Changelog and share 1 example during calibration.",
+      spokenScheme: "First, I separate what the rule already covers from what is genuinely ambiguous—the mirrored reflection must be excluded. Second, for the real person behind the glass, I would not guess silently or penalize annotators unfairly because veterans are splitting 50/50. Third, I would escalate an objective Option A versus Option B ticket to the QA Lead and log the final answer in the changelog.",
+      why10: "Demonstrates senior-level QA judgment: protecting team fairness, protecting Cohen's Kappa, and giving the Lead ready-made Option A / B choices instead of dumping a vague question."
     }
   ],
 

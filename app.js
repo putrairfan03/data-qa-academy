@@ -28,11 +28,12 @@
     robStarOpen: {},
     r2Sub: 'video',
     r2Case: 0,
-    r2MaxWatched: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 },
-    r2Unlocked: { 0: false, 1: false, 2: false, 3: false, 4: false },
+    r2MaxWatched: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
+    r2Unlocked: { 0: false, 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false },
     r2Verdicts: {},
     r2Justs: {},
     r2Submitted: {},
+    r2CasesRead: {},
     r2DrillsDone: {},
     r2DrillsOpen: {},
     r2Checks: {},
@@ -161,8 +162,13 @@
     ],
     'round2:video': [
       'Watch 0:00 → 0:12 completely to unlock Submit!',
-      'Look closely at pillars, skylights, doors & glass!',
+      'Cases 6–8 are 🔥 Hard Mode: watch for TWO defects or blur!',
       'If No: cite [Guideline §] + [Timestamp] + [Fix]!'
+    ],
+    'round2:cases': [
+      'Read these step-by-step—no test pressure here!',
+      'Compare the Written Answer Scheme vs. Spoken Script!',
+      'Pay special attention to CS-01 (Multi-Defect) & CS-04!'
     ],
     'round2:drills': [
       'Start with: "There are three key points..."',
@@ -519,10 +525,13 @@
       Object.keys(state.robRead).filter(k => state.robRead[k]).length +
       Object.keys(state.robRca).length +
       Object.keys(state.robStarDone).filter(k => state.robStarDone[k]).length;
+    const r2VidTotal = (DATA.round2Videos || []).length;
+    const r2DrillTotal = (DATA.round2Drills || []).length;
+    const r2Total = r2VidTotal + r2DrillTotal;
     const r2Count =
       Object.keys(state.r2Submitted).filter(k => state.r2Submitted[k]).length +
       Object.keys(state.r2DrillsDone).filter(k => state.r2DrillsDone[k]).length;
-    const total = 7 + 14 + 15 + 17 + 11; // 64 total milestones
+    const total = 7 + 14 + 15 + 17 + r2Total; // 67 total milestones
     const done = modCount + labCount + examCount + robCount + r2Count;
     const pct = Math.min(100, Math.round((done / total) * 100));
 
@@ -543,7 +552,7 @@
     const navRob = document.getElementById('nav-count-robotics');
     if (navRob) navRob.textContent = `${robCount}/17`;
     const navR2 = document.getElementById('nav-count-round2');
-    if (navR2) navR2.textContent = `${r2Count}/11`;
+    if (navR2) navR2.textContent = `${r2Count}/${r2Total}`;
     const navExam = document.getElementById('nav-count-exam');
     if (navExam) navExam.textContent = `${examCount}/15`;
     const gList = DATA.glossary || [];
@@ -1646,7 +1655,7 @@
   window.switchR2Sub = function (sub) {
     if (sub !== 'video') r2Pause();
     state.r2Sub = sub;
-    ['video', 'drills', 'prep'].forEach(id => {
+    ['video', 'cases', 'drills', 'prep'].forEach(id => {
       const p = document.getElementById('r2-view-' + id);
       if (p) p.style.display = id === sub ? 'block' : 'none';
       const btn = document.getElementById('r2-pill-' + id);
@@ -1935,6 +1944,68 @@
       }
       r2DrawPerson(ctx, px, py, 1, t);
       r2DrawBox(ctx, px - 1, py - 1, 38, 86, '#34d399', 'Track #1 · Person');
+    } else if (c === 5) {
+      // HARD CASE 6: Multi-Defect (Shadow Bleed starting 0:02.5 + Missed late Person at 0:08.0)
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.08)';
+      ctx.beginPath(); ctx.moveTo(220, 0); ctx.lineTo(540, 0); ctx.lineTo(620, 405); ctx.lineTo(150, 405); ctx.fill();
+      const rx = 55 + p * 450, ry = 282;
+      const bleed = t >= 2.5;
+      ctx.fillStyle = 'rgba(8, 4, 2, 0.8)';
+      ctx.fillRect(rx + 28, ry + 42, bleed ? 112 : 66, 16);
+      r2DrawRobot(ctx, rx, ry, t);
+      r2DrawBox(ctx, rx - 1, ry - 14, bleed ? 142 : 90, 72, bleed ? '#fbbf24' : '#34d399', 'Track #1 · Robot_AMR');
+      if (t >= 8.0) {
+        const sp = (t - 8.0) / 4.0;
+        r2DrawPerson(ctx, 650 - sp * 165, 190 + sp * 28, 1, t);
+      }
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.9)';
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText('HARD MODE • CHECK WHOLE CLIP', 512, 30);
+    } else if (c === 6) {
+      // HARD CASE 7: Low-Light + Headlight Glare + Motion Blur Drop & Track ID Switch
+      ctx.fillStyle = 'rgba(10, 6, 3, 0.42)';
+      ctx.fillRect(0, 0, 720, 405);
+      const glare = t >= 4.4 && t <= 7.0;
+      const fx = 60 + p * 485, fy = 248;
+      if (glare) {
+        const grd = ctx.createRadialGradient(fx + 95, fy + 25, 10, fx + 95, fy + 25, 180);
+        grd.addColorStop(0, 'rgba(254, 243, 199, 0.72)');
+        grd.addColorStop(1, 'rgba(254, 243, 199, 0)');
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, 720, 405);
+        // Motion blur ghost trails
+        ctx.save(); ctx.globalAlpha = 0.28;
+        r2DrawForklift(ctx, fx - 18, fy, t);
+        r2DrawForklift(ctx, fx - 9, fy, t);
+        ctx.restore();
+      }
+      r2DrawForklift(ctx, fx, fy, t);
+      if (t < 4.8) {
+        r2DrawBox(ctx, fx - 1, fy - 5, 114, 78, '#34d399', 'Track #1 · Forklift');
+      } else if (t >= 6.6) {
+        r2DrawBox(ctx, fx - 1, fy - 5, 114, 78, '#fb7185', 'Track #2 · Forklift');
+      }
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.9)';
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText('HARD MODE • LOW LIGHT / BLUR', 512, 30);
+    } else if (c === 7) {
+      // HARD CASE 8: Overlapping Foreground Workers (OK!) + Tiny <25x25px Background Figure (FP!)
+      const p1x = 140 + p * 300;
+      const p2x = 340 - p * 120;
+      r2DrawPerson(ctx, p2x, 228, 1, t);
+      r2DrawPerson(ctx, p1x, 238, 1, t);
+      r2DrawBox(ctx, p2x - 1, 227, 38, 86, '#34d399', 'Track #2 · Person');
+      r2DrawBox(ctx, p1x - 1, 237, 38, 86, '#34d399', 'Track #1 · Person');
+      // Distant tiny figure (<25x25px -> ~18x20px)
+      ctx.fillStyle = '#dec3aa';
+      ctx.beginPath(); ctx.arc(602, 166, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(598, 170, 8, 12);
+      if (t >= 3.0) {
+        r2DrawBox(ctx, 593, 162, 18, 22, '#fb7185', 'Track #3 (18×20)');
+      }
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.9)';
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText('HARD MODE • MIN SIZE 25×25px', 510, 30);
     }
   }
 
@@ -1997,8 +2068,11 @@
 
   function r2SyncForm() {
     const c = state.r2Case;
+    const item = DATA.round2Videos[c];
     const title = document.getElementById('r2-case-title');
-    if (title) title.textContent = `Video Case ${c + 1} of 5`;
+    if (title) {
+      title.innerHTML = `Video Case ${c + 1} of ${DATA.round2Videos.length}` + (item && item.hard ? ` <span class="badge badge-danger" style="margin-left:6px;vertical-align:middle;">🔥 HARD</span>` : '');
+    }
     const v = state.r2Verdicts[c] || '';
     document.getElementById('r2-inp-yes').checked = v === 'Yes';
     document.getElementById('r2-inp-no').checked = v === 'No';
@@ -2073,11 +2147,101 @@
     copyText(DATA.round2Phrases[idx].text, 'Clarifying phrase copied');
   };
 
+  window.toggleCaseStudyRead = function (id) {
+    state.r2CasesRead[id] = !state.r2CasesRead[id];
+    if (state.r2CasesRead[id]) {
+      spawnCartoonBurst();
+      if (typeof qbotCelebrate === 'function') qbotCelebrate('★ Case study mastered! Ready for complex clips!');
+      showToast('✓ Case study marked as read');
+    }
+    renderCaseStudies();
+    saveState();
+  };
+
+  function renderCaseStudies() {
+    const wrap = document.getElementById('r2-cases-list');
+    const prog = document.getElementById('r2-cs-progress');
+    const list = DATA.caseStudies || [];
+    const readCount = list.filter(cs => state.r2CasesRead[cs.id]).length;
+    if (prog) prog.textContent = `${readCount} / ${list.length} Read`;
+    if (!wrap) return;
+
+    wrap.innerHTML = list.map(cs => {
+      const done = !!state.r2CasesRead[cs.id];
+      const rows = cs.timeline.map(tr => {
+        const badgeCls = tr.status === 'PASS' ? 'badge-success' : (tr.status === 'ESCALATE' ? 'badge-warning' : 'badge-danger');
+        return `
+          <tr>
+            <td class="mono" style="white-space:nowrap;font-weight:700;color:var(--brand);">${escapeHtml(tr.time)}</td>
+            <td>${escapeHtml(tr.what)}</td>
+            <td style="white-space:nowrap;"><span class="badge ${badgeCls}">${escapeHtml(tr.status)}</span></td>
+            <td style="font-size:12px;color:var(--text-secondary);">${escapeHtml(tr.note)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <article class="card stack-md" style="${done ? 'border-color:var(--success-border);' : ''}">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div class="stack-xs">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-brand mono">${escapeHtml(cs.code)}</span>
+                <span class="badge">${escapeHtml(cs.level)}</span>
+                <span class="badge">${escapeHtml(cs.domain)}</span>
+              </div>
+              <h3 style="font-size:18px;">${escapeHtml(cs.title)}</h3>
+            </div>
+            <button class="btn btn-sm ${done ? 'btn-primary' : ''}" onclick="toggleCaseStudyRead('${cs.id}')">
+              ${done ? '✓ Finished Reading' : 'Mark Read'}
+            </button>
+          </div>
+
+          <div class="card-subtle stack-xs">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--brand);">Scenario Setup</div>
+            <p style="font-size:13.5px;line-height:1.6;">${escapeHtml(cs.scenario)}</p>
+          </div>
+
+          <div class="stack-xs">
+            <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">Frame-by-Frame Breakdown</div>
+            <div class="table-wrap">
+              <table class="clean-table">
+                <thead>
+                  <tr><th>Window / View</th><th>What Happened</th><th>Ruling</th><th>QA Takeaway</th></tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bridge-callout" style="border-left-color:var(--warning);background:var(--warning-soft);">
+            <strong>⚠ Common Beginner Trap:</strong> ${escapeHtml(cs.commonTrap)}
+          </div>
+
+          <div class="grid-2">
+            <div class="card-subtle stack-xs" style="border-color:var(--success-border);background:var(--success-soft);">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--success);">✓ Official Written Answer Scheme</div>
+              <div style="font-size:12.5px;white-space:pre-line;line-height:1.6;">${escapeHtml(cs.writtenScheme)}</div>
+            </div>
+            <div class="card-subtle stack-xs" style="border-color:var(--brand-border);background:var(--brand-soft);">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--brand);">🎙 Sample Spoken Script (Live Screen-Share)</div>
+              <p style="font-size:12.5px;font-style:italic;line-height:1.6;">"${escapeHtml(cs.spokenScheme)}"</p>
+            </div>
+          </div>
+
+          <div style="font-size:12.5px;color:var(--text-secondary);">
+            <strong style="color:var(--success);">Why this scores 10/10:</strong> ${escapeHtml(cs.why10)}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
   function renderRound2Tab() {
     renderR2CasePills();
     r2SyncForm();
     r2DrawFrame(r2Time);
     r2UpdatePlayerBar();
+    renderCaseStudies();
 
     const dWrap = document.getElementById('r2-drills-list');
     if (dWrap) {
@@ -2351,7 +2515,8 @@
     { title: 'SQL & Python (pandas/NumPy) Data QA Audit Scripts', sub: '5 copyable queries: duplicates, null gates, Z-score outliers & batch IoU', action: () => { switchTab('robotics'); switchRobSub('sql'); } },
     { title: 'Root Cause Analysis (RCA) & Closed-Loop QA Scenarios', sub: 'Guideline ambiguity vs 60fps frame-sync bug vs rater fatigue', action: () => { switchTab('robotics'); switchRobSub('rca'); } },
     { title: 'Case Studies & Tailored STAR Interview Q&A Bank', sub: '8 structured STAR answers connecting 3D MRI, COMSOL & data standardization', action: () => { switchTab('robotics'); switchRobSub('star'); } },
-    { title: 'Round 2 Sim: Live Screen-Shared Video Annotation Assessment (5 Clips)', sub: 'Watch 0:00-0:12 clips, grade Yes/No, and practice [Rule + Timestamp + Fix] justifications', action: () => { switchTab('round2'); switchR2Sub('video'); } },
+    { title: 'Round 2 Sim: Live Screen-Shared Video Assessment (8 Clips incl. Hard Mode)', sub: '5 core + 3 Hard Mode clips (Multi-Defect, Motion Blur/Glare, Min-Size Overlap)', action: () => { switchTab('round2'); switchR2Sub('video'); } },
+    { title: 'Round 2 Sim: Worked Case Studies & Answer Schemes (4 Complex Reads)', sub: 'Guided breakdowns + official written & spoken 10/10 answer schemes', action: () => { switchTab('round2'); switchR2Sub('cases'); } },
     { title: 'Round 2 Sim: "3-Key-Points" English Client Interview Drill', sub: '6 client questions structured strictly as First, Second, and Third', action: () => { switchTab('round2'); switchR2Sub('drills'); } },
     { title: 'Round 2 Sim: Screen-Share Checklist & Proactive Clarifying Phrases', sub: 'Pre-call setup + polite English edge-case questions', action: () => { switchTab('round2'); switchR2Sub('prep'); } }
   ];
