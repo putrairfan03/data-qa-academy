@@ -113,6 +113,253 @@
         </div>
       </div>
 
+      <!-- INTERACTIVE BENTO INFOGRAPHIC POSTER SHOWCASE (BM / EN) -->
+      <div id="infographic-showcase" class="ig-poster-wrap">
+        <div class="ig-toolbar">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge badge-success">● Interactive Infographic Poster</span>
+            <span class="mono" style="font-size:11.5px;color:var(--text-muted);">4:5 BENTO SERIES</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-sm" onclick="togglePosterLang()">
+              <span>🌐</span>
+              <span id="ig-lang-btn-lbl">Switch to EN</span>
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="replayPosterAnim()">
+              <span>↺</span>
+              <span data-ig-i18n="replay">Main Semula</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ig-shell stack-md">
+          <div class="ig-ambient-glow"></div>
+
+          <!-- 1. Poster Header -->
+          <div class="ig-reveal stack-xs" style="position:relative;z-index:2;">
+            <span class="badge badge-brand" data-ig-i18n="badge">★ AI &amp; DATA SERIES</span>
+            <h2 style="font-size:32px;font-weight:800;letter-spacing:-0.03em;line-height:1.08;">
+              DATA <span class="ig-title-grad">ANNOTATION</span>
+            </h2>
+            <p style="font-size:14.5px;color:var(--text-secondary);max-width:600px;" data-ig-i18n="subtitle">
+              Proses melabel, menanda &amp; mengajar AI memahami data mentah — menjadi <strong style="color:var(--text);">"cikgu"</strong> kepada Artificial Intelligence.
+            </p>
+          </div>
+
+          <!-- 2. Hero Animated Computer Vision Street Detection -->
+          <div class="ig-reveal ig-bento stack-sm">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;"></span>
+                <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-secondary);" data-ig-i18n="heroLabel">Simulasi Computer Vision • Pengesanan Objek</span>
+              </div>
+              <span class="badge badge-brand mono" style="font-size:10.5px;">MODEL v3.2 • LIVE</span>
+            </div>
+
+            <div class="ig-vision-screen">
+              <div class="ig-vision-grid"></div>
+              <div class="ig-scan-line"></div>
+
+              <svg viewBox="0 0 600 220" style="width:100%;height:100%;position:relative;z-index:2;display:block;">
+                <!-- Warm Espresso City Skyline Silhouettes -->
+                <rect x="20" y="75" width="45" height="90" fill="#26160d" rx="3"/>
+                <rect x="75" y="50" width="60" height="115" fill="#2f1c11" rx="3"/>
+                <rect x="145" y="85" width="40" height="80" fill="#26160d" rx="3"/>
+                <rect x="350" y="65" width="55" height="100" fill="#2f1c11" rx="3"/>
+                <rect x="415" y="42" width="65" height="123" fill="#26160d" rx="3"/>
+                <rect x="490" y="80" width="85" height="85" fill="#2f1c11" rx="3"/>
+
+                <!-- Cocoa Road & Lane Dashes -->
+                <rect x="0" y="162" width="600" height="58" fill="#1b1009"/>
+                <line x1="0" y1="162" x2="600" y2="162" stroke="#4a2f20" stroke-width="2"/>
+                <line x1="30" y1="191" x2="85" y2="191" stroke="#6b442e" stroke-width="3" stroke-dasharray="18 22"/>
+                <line x1="150" y1="191" x2="290" y2="191" stroke="#6b442e" stroke-width="3" stroke-dasharray="18 22"/>
+                <line x1="360" y1="191" x2="540" y2="191" stroke="#6b442e" stroke-width="3" stroke-dasharray="18 22"/>
+
+                <!-- Crosswalk -->
+                <g fill="#4a2f20">
+                  <rect x="285" y="165" width="42" height="5" rx="1"/>
+                  <rect x="285" y="176" width="42" height="5" rx="1"/>
+                  <rect x="285" y="187" width="42" height="5" rx="1"/>
+                  <rect x="285" y="198" width="42" height="5" rx="1"/>
+                </g>
+
+                <!-- Car (Left) -->
+                <g transform="translate(88, 128)">
+                  <path d="M12 22 L28 4 L96 4 L118 22 L138 25 C144 26 146 31 146 36 L146 42 L4 42 L4 30 C4 25 7 22 12 22 Z" fill="#4a2f20" stroke="#a6866a" stroke-width="1.6"/>
+                  <path d="M32 8 L62 8 L62 21 L19 21 Z" fill="#1c1008"/>
+                  <path d="M68 8 L93 8 L109 21 L68 21 Z" fill="#1c1008"/>
+                  <circle cx="34" cy="42" r="11" fill="#120a05" stroke="#dec3aa" stroke-width="3"/>
+                  <circle cx="116" cy="42" r="11" fill="#120a05" stroke="#dec3aa" stroke-width="3"/>
+                  <rect x="136" y="29" width="8" height="4" rx="1" fill="#fde047"/>
+                </g>
+
+                <!-- Pedestrian (Center) -->
+                <g transform="translate(300, 114)">
+                  <circle cx="14" cy="10" r="7" fill="#dec3aa"/>
+                  <path d="M14 19 L14 40 M14 23 L4 34 M14 23 L24 31 M14 40 L6 56 M14 40 L23 56" stroke="#c89f7c" stroke-width="5" stroke-linecap="round"/>
+                </g>
+
+                <!-- Traffic Light (Right) -->
+                <g transform="translate(462, 52)">
+                  <rect x="16" y="54" width="6" height="60" fill="#6b442e"/>
+                  <rect x="5" y="4" width="28" height="58" rx="6" fill="#24160e" stroke="#8c5a3c" stroke-width="2"/>
+                  <circle cx="19" cy="18" r="5" fill="#fb7185" opacity="0.38"/>
+                  <circle cx="19" cy="33" r="5" fill="#f59e0b" opacity="0.45"/>
+                  <circle cx="19" cy="48" r="5" fill="#34d399"/>
+                </g>
+
+                <!-- AI Bounding Box 1: Car (Golden Honey) -->
+                <g id="ig-bbox-car" class="ig-ai-box">
+                  <rect x="80" y="120" width="166" height="72" rx="4" fill="rgba(245, 158, 11, 0.12)" stroke="#fbbf24" stroke-width="2.2"/>
+                  <path d="M80 132 V120 H92 M234 120 H246 V132 M80 180 V192 H92 M234 192 H246 V180" fill="none" stroke="#fef3c7" stroke-width="2.6"/>
+                  <rect x="80" y="98" width="96" height="21" rx="4" fill="#f59e0b"/>
+                  <text x="87" y="113" fill="#1c0f06" font-family="Inter, sans-serif" font-size="11" font-weight="800" data-ig-i18n-svg="boxCar">Kereta 98%</text>
+                </g>
+
+                <!-- AI Bounding Box 2: Pedestrian (Pistachio Mint) -->
+                <g id="ig-bbox-ped" class="ig-ai-box">
+                  <rect x="292" y="108" width="44" height="72" rx="4" fill="rgba(52, 211, 153, 0.12)" stroke="#34d399" stroke-width="2.2"/>
+                  <path d="M292 118 V108 H302 M326 108 H336 V118 M292 170 V180 H302 M326 180 H336 V170" fill="none" stroke="#d1fae5" stroke-width="2.6"/>
+                  <rect x="264" y="86" width="100" height="21" rx="4" fill="#34d399"/>
+                  <text x="270" y="101" fill="#062419" font-family="Inter, sans-serif" font-size="10.5" font-weight="800" data-ig-i18n-svg="boxPed">Pejalan Kaki 97%</text>
+                </g>
+
+                <!-- AI Bounding Box 3: Traffic Light (Golden Honey) -->
+                <g id="ig-bbox-light" class="ig-ai-box">
+                  <rect x="459" y="49" width="44" height="72" rx="4" fill="rgba(245, 158, 11, 0.12)" stroke="#fbbf24" stroke-width="2.2"/>
+                  <path d="M459 59 V49 H469 M493 49 H503 V59 M459 111 V121 H469 M493 121 H503 V111" fill="none" stroke="#fef3c7" stroke-width="2.6"/>
+                  <rect x="427" y="27" width="110" height="21" rx="4" fill="#f59e0b"/>
+                  <text x="433" y="42" fill="#1c0f06" font-family="Inter, sans-serif" font-size="10.5" font-weight="800" data-ig-i18n-svg="boxLight">Lampu Isyarat 99%</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 3. 4 Core Types of Data Annotation Bento Grid -->
+          <div class="ig-reveal" style="display:flex;align-items:center;justify-content:space-between;">
+            <h3 style="font-size:14px;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;gap:8px;">
+              <span style="width:6px;height:16px;border-radius:99px;background:var(--accent);display:inline-block;"></span>
+              <span data-ig-i18n="typesTitle">4 Jenis Utama Data Annotation</span>
+            </h3>
+            <span class="mono" style="font-size:11.5px;color:var(--text-muted);">01 — 04</span>
+          </div>
+
+          <div class="grid-2">
+            <!-- 01 Image -->
+            <div class="ig-reveal ig-bento stack-xs">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                <span class="badge badge-brand mono">01 • IMAGE</span>
+                <div class="ig-mini-box"><div class="ig-reticle"></div></div>
+              </div>
+              <h4 style="font-size:15px;" data-ig-i18n="imgTitle">Gambar (Image Annotation)</h4>
+              <p style="font-size:12.5px;color:var(--text-secondary);" data-ig-i18n="imgDesc">
+                Lukis <strong style="color:var(--brand);">bounding box</strong> untuk kereta pandu sendiri &amp; pemeriksaan bahagian rosak pada produk kilang.
+              </p>
+            </div>
+
+            <!-- 02 Video -->
+            <div class="ig-reveal ig-bento stack-xs">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                <span class="badge badge-success mono">02 • VIDEO</span>
+                <div class="ig-mini-timeline">
+                  <div class="ig-scrub-track">
+                    <div class="ig-scrub-fill"></div>
+                    <div class="ig-scrub-thumb"></div>
+                  </div>
+                </div>
+              </div>
+              <h4 style="font-size:15px;" data-ig-i18n="vidTitle">Video (Video Annotation)</h4>
+              <p style="font-size:12.5px;color:var(--text-secondary);" data-ig-i18n="vidDesc">
+                <strong style="color:var(--success);">Tracking</strong> pergerakan objek <em>frame-by-frame</em> dalam CCTV &amp; tanda bila aksi bermula/tamat.
+              </p>
+            </div>
+
+            <!-- 03 Text -->
+            <div class="ig-reveal ig-bento stack-xs">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                <span class="badge badge-brand mono">03 • TEXT</span>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <span style="width:15px;height:8px;border-radius:99px;background:var(--success);animation:igChipGlow 3.2s infinite 0s;"></span>
+                  <span style="width:18px;height:8px;border-radius:99px;background:var(--accent);animation:igChipGlow 3.2s infinite 1s;"></span>
+                  <span style="width:12px;height:8px;border-radius:99px;background:var(--border-strong);animation:igChipGlow 3.2s infinite 2s;"></span>
+                </div>
+              </div>
+              <h4 style="font-size:15px;" data-ig-i18n="txtTitle">Teks (Text Annotation)</h4>
+              <p style="font-size:12.5px;color:var(--text-secondary);" data-ig-i18n="txtDesc">
+                Label emosi ayat (positif / negatif / neutral) &amp; tandakan nama tempat, tarikh atau kata kunci penting.
+              </p>
+            </div>
+
+            <!-- 04 Audio -->
+            <div class="ig-reveal ig-bento stack-xs">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                <span class="badge badge-success mono">04 • AUDIO</span>
+                <div class="ig-wave-wrap">
+                  <span class="ig-wave-bar" style="height:12px;background:var(--accent);animation-delay:0s;"></span>
+                  <span class="ig-wave-bar" style="height:20px;background:var(--success);animation-delay:0.15s;"></span>
+                  <span class="ig-wave-bar" style="height:15px;background:var(--accent);animation-delay:0.3s;"></span>
+                  <span class="ig-wave-bar" style="height:23px;background:var(--success);animation-delay:0.45s;"></span>
+                  <span class="ig-wave-bar" style="height:14px;background:var(--accent);animation-delay:0.6s;"></span>
+                  <span class="ig-wave-bar" style="height:19px;background:var(--success);animation-delay:0.2s;"></span>
+                </div>
+              </div>
+              <h4 style="font-size:15px;" data-ig-i18n="audTitle">Audio (Audio Annotation)</h4>
+              <p style="font-size:12.5px;color:var(--text-secondary);" data-ig-i18n="audDesc">
+                Transkripsi percakapan kepada teks serta tandakan emosi, nada suara dan bunyi latar.
+              </p>
+            </div>
+          </div>
+
+          <!-- 4. Comparison: Data Analysis vs Data Annotation -->
+          <div class="ig-reveal ig-bento stack-sm">
+            <h3 style="font-size:14.5px;display:flex;align-items:center;gap:8px;">
+              <span style="width:6px;height:16px;border-radius:99px;background:var(--success);display:inline-block;"></span>
+              <span data-ig-i18n="compTitle">Apa Beza Dengan Data Analysis?</span>
+            </h3>
+            <div class="grid-2">
+              <div class="card-subtle stack-xs" style="background:var(--bg);">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:13.5px;">Data Analysis</strong>
+                  <span class="mono" style="font-size:10.5px;color:var(--text-muted);">EXCEL • SQL • BI</span>
+                </div>
+                <p style="font-size:12.5px;color:var(--text-secondary);" data-ig-i18n="compLeft">
+                  Cari <strong style="color:var(--text);">corak, trend &amp; insight</strong> daripada data bagi membantu manusia membuat keputusan.
+                </p>
+              </div>
+              <div class="card-subtle stack-xs" style="background:var(--brand-soft);border-color:var(--brand-border);">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:13.5px;color:var(--brand);">Data Annotation</strong>
+                  <span class="mono" style="font-size:10.5px;color:var(--brand);">AI TRAINING DATA</span>
+                </div>
+                <p style="font-size:12.5px;color:var(--text);" data-ig-i18n="compRight">
+                  Sediakan <strong style="color:var(--brand);">data latihan berkualiti tinggi</strong> supaya model AI dapat belajar dengan tepat.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Role of Data Quality Analyst Callout -->
+          <div class="ig-reveal ig-callout">
+            <div style="width:38px;height:38px;border-radius:11px;background:var(--success-soft);border:1.5px solid var(--success-border);color:var(--success);display:grid;place-items:center;flex-shrink:0;font-weight:900;font-size:18px;">
+              ✓
+            </div>
+            <div class="stack-xs">
+              <h4 style="font-size:14.5px;" data-ig-i18n="dqaTitle">Peranan Data Quality Analyst</h4>
+              <p style="font-size:12.5px;color:var(--text-secondary);" data-ig-i18n="dqaDesc">
+                Bukan sekadar melabel — tetapi menyemak &amp; memastikan hasil anotasi <strong style="color:var(--success);">tepat, konsisten dan mengikut garis panduan</strong> (tiada objek terlepas, kotak kemas).
+              </p>
+            </div>
+          </div>
+
+          <!-- 6. Poster Footer -->
+          <div class="ig-reveal" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:2px dashed var(--border);font-size:11.5px;">
+            <strong class="mono" style="color:var(--brand);">PUTRA IRFAN • DATA &amp; AI NOTES</strong>
+            <span class="mono" style="color:var(--text-muted);" data-ig-i18n="footerTag">SIMPAN &amp; KONGSI</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Study Roadmap + Interactive Day-1 Checklist -->
       <div class="grid-2">
         <div class="card stack-sm">

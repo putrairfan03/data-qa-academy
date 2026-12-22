@@ -516,6 +516,112 @@
   }
 
   // =====================================================
+  // 1B. INTERACTIVE INFOGRAPHIC POSTER (BM / EN + REPLAY)
+  // =====================================================
+  const IG_I18N = {
+    ms: {
+      replay: 'Main Semula',
+      badge: '★ AI & DATA SERIES',
+      subtitle: 'Proses melabel, menanda & mengajar AI memahami data mentah — menjadi <strong style="color:var(--text);">"cikgu"</strong> kepada Artificial Intelligence.',
+      heroLabel: 'Simulasi Computer Vision • Pengesanan Objek',
+      boxCar: 'Kereta 98%',
+      boxPed: 'Pejalan Kaki 97%',
+      boxLight: 'Lampu Isyarat 99%',
+      typesTitle: '4 Jenis Utama Data Annotation',
+      imgTitle: 'Gambar (Image Annotation)',
+      imgDesc: 'Lukis <strong style="color:var(--brand);">bounding box</strong> untuk kereta pandu sendiri & pemeriksaan bahagian rosak pada produk kilang.',
+      vidTitle: 'Video (Video Annotation)',
+      vidDesc: '<strong style="color:var(--success);">Tracking</strong> pergerakan objek <em>frame-by-frame</em> dalam CCTV & tanda bila aksi bermula/tamat.',
+      txtTitle: 'Teks (Text Annotation)',
+      txtDesc: 'Label emosi ayat (positif / negatif / neutral) & tandakan nama tempat, tarikh atau kata kunci penting.',
+      audTitle: 'Audio (Audio Annotation)',
+      audDesc: 'Transkripsi percakapan kepada teks serta tandakan emosi, nada suara dan bunyi latar.',
+      compTitle: 'Apa Beza Dengan Data Analysis?',
+      compLeft: 'Cari <strong style="color:var(--text);">corak, trend & insight</strong> daripada data bagi membantu manusia membuat keputusan.',
+      compRight: 'Sediakan <strong style="color:var(--brand);">data latihan berkualiti tinggi</strong> supaya model AI dapat belajar dengan tepat.',
+      dqaTitle: 'Peranan Data Quality Analyst',
+      dqaDesc: 'Bukan sekadar melabel — tetapi menyemak & memastikan hasil anotasi <strong style="color:var(--success);">tepat, konsisten dan mengikut garis panduan</strong> (tiada objek terlepas, kotak kemas).',
+      footerTag: 'SIMPAN & KONGSI'
+    },
+    en: {
+      replay: 'Replay Poster',
+      badge: '★ AI & DATA SERIES',
+      subtitle: 'The process of labeling, tagging & teaching AI to understand raw data — acting as the <strong style="color:var(--text);">"teacher"</strong> for Artificial Intelligence.',
+      heroLabel: 'Computer Vision Simulation • Object Detection',
+      boxCar: 'Car 98%',
+      boxPed: 'Pedestrian 97%',
+      boxLight: 'Traffic Light 99%',
+      typesTitle: '4 Core Types of Data Annotation',
+      imgTitle: 'Image Annotation',
+      imgDesc: 'Drawing <strong style="color:var(--brand);">bounding boxes</strong> for autonomous vehicles & factory product defect inspection.',
+      vidTitle: 'Video Annotation',
+      vidDesc: '<strong style="color:var(--success);">Tracking</strong> moving objects <em>frame-by-frame</em> in CCTV footage & marking action timestamps.',
+      txtTitle: 'Text Annotation',
+      txtDesc: 'Labeling sentiment (positive / negative / neutral) & tagging entities like names, dates, and keywords.',
+      audTitle: 'Audio Annotation',
+      audDesc: 'Transcribing speech to text while tagging speaker emotion, tone, and background sounds.',
+      compTitle: 'Difference vs. Data Analysis',
+      compLeft: 'Finds <strong style="color:var(--text);">patterns, trends & insights</strong> from data to help humans make informed decisions.',
+      compRight: 'Prepares <strong style="color:var(--brand);">high-quality training data</strong> so AI models can learn accurately.',
+      dqaTitle: 'Role of a Data Quality Analyst',
+      dqaDesc: 'Not just labeling — auditing & ensuring annotations are <strong style="color:var(--success);">accurate, consistent, and follow guidelines</strong> (zero missed objects, clean boxes).',
+      footerTag: 'SAVE & SHARE'
+    }
+  };
+
+  let igLang = 'ms';
+  let igTimers = [];
+
+  function applyPosterLang(lang) {
+    const dict = IG_I18N[lang];
+    document.querySelectorAll('[data-ig-i18n]').forEach(el => {
+      const k = el.getAttribute('data-ig-i18n');
+      if (dict[k]) el.innerHTML = dict[k];
+    });
+    document.querySelectorAll('[data-ig-i18n-svg]').forEach(el => {
+      const k = el.getAttribute('data-ig-i18n-svg');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    const btnLbl = document.getElementById('ig-lang-btn-lbl');
+    if (btnLbl) btnLbl.textContent = lang === 'ms' ? 'Switch to EN' : 'Tukar ke BM';
+  }
+
+  window.togglePosterLang = function () {
+    igLang = igLang === 'ms' ? 'en' : 'ms';
+    applyPosterLang(igLang);
+    spawnCartoonBurst();
+    if (typeof qbotCelebrate === 'function') {
+      qbotCelebrate(igLang === 'en' ? 'Poster switched to English! ★' : 'Poster ditukar ke Bahasa Melayu! ★');
+    }
+  };
+
+  window.replayPosterAnim = function (silent) {
+    igTimers.forEach(t => clearTimeout(t));
+    igTimers = [];
+    const reveals = document.querySelectorAll('#infographic-showcase .ig-reveal');
+    const boxes = [
+      document.getElementById('ig-bbox-car'),
+      document.getElementById('ig-bbox-ped'),
+      document.getElementById('ig-bbox-light')
+    ];
+
+    reveals.forEach(el => el.classList.remove('is-visible'));
+    boxes.forEach(b => { if (b) b.classList.remove('active'); });
+
+    reveals.forEach((el, idx) => {
+      igTimers.push(setTimeout(() => el.classList.add('is-visible'), 75 * idx));
+    });
+    igTimers.push(setTimeout(() => { if (boxes[0]) boxes[0].classList.add('active'); }, 450));
+    igTimers.push(setTimeout(() => { if (boxes[1]) boxes[1].classList.add('active'); }, 820));
+    igTimers.push(setTimeout(() => { if (boxes[2]) boxes[2].classList.add('active'); }, 1180));
+
+    if (!silent) {
+      spawnCartoonBurst();
+      if (typeof qbotCelebrate === 'function') qbotCelebrate('★ Scanning street objects: 98% / 97% / 99%!');
+    }
+  };
+
+  // =====================================================
   // 2. CURRICULUM (7 MODULES)
   // =====================================================
   window.selectModule = function (idx) {
@@ -1948,6 +2054,7 @@
   // 7. COMMAND-K QUICK SEARCH PALETTE
   // =====================================================
   const SEARCH_ITEMS = [
+    { title: 'Infographic Poster: Data Annotation 4:5 Bento Grid (BM / EN)', sub: 'Animated Computer Vision street scan + 4 core annotation types', action: () => { switchTab('overview'); setTimeout(() => { const el = document.getElementById('infographic-showcase'); if (el) el.scrollIntoView({ behavior: 'smooth' }); replayPosterAnim(true); }, 120); } },
     ...DATA.modules.map(m => ({ title: `Module ${m.code}: ${m.title}`, sub: m.subtitle, action: () => { switchTab('curriculum'); selectModule(m.id); } })),
     { title: 'Lab A: Computer Vision Street Scene & Live IoU Sandbox', sub: 'Audit 6 bounding boxes + Gamma Boost + IoU slider', action: () => { switchTab('labs'); switchLab('cv'); } },
     { title: 'Lab B: NLP, NER & RLHF Preference Ranking Audit', sub: 'Verbosity bias, Python hallucination, false safety refusal, NER spans', action: () => { switchTab('labs'); switchLab('nlp'); } },
@@ -2024,6 +2131,8 @@
   function init() {
     loadState();
     applyTheme();
+    applyPosterLang(igLang);
+    replayPosterAnim(true);
     renderOverviewChecklist();
     renderModuleSidebar();
     renderModuleContent();
