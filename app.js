@@ -1022,46 +1022,58 @@
     }).join('');
   }
 
-  // Audio Lab + Synthetic Web Audio Boundary Preview
-  let audioCtx = null;
-  window.playAudioPreview = function (mode) {
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+  // Audio Lab — Real Spoken MP3 Playback (Two Distinct Voices + Real Clipped Onset & Cough!)
+  let activeSegAudio = null;
+  let activeSegBtnId = null;
 
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(195, now);
-      osc.frequency.exponentialRampToValueAtTime(160, now + 0.55);
+  window.playSegmentAudio = function (segId) {
+    const seg = DATA.audioSegments.find(s => s.id === segId);
+    if (!seg || !seg.audioSrc) return;
 
-      if (mode === 'padded') {
-        // 110ms clean silence lead-in, gentle natural onset, clean release
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.setValueAtTime(0.0001, now + 0.11);
-        gain.gain.linearRampToValueAtTime(0.18, now + 0.145);
-        gain.gain.setValueAtTime(0.16, now + 0.45);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.65);
-        showToast('Playing clean 100ms padded onset');
-      } else {
-        // Abrupt hard-clipped mid-phoneme start (0ms padding, sudden jump click!)
-        gain.gain.setValueAtTime(0.26, now);
-        gain.gain.setValueAtTime(0.18, now + 0.28);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.38);
-        showToast('Heard that abrupt pop? Start marker clipped the onset!');
+    // If clicking the currently playing button, stop it
+    if (activeSegAudio && activeSegBtnId === segId && !activeSegAudio.paused) {
+      activeSegAudio.pause();
+      activeSegAudio.currentTime = 0;
+      const prevBtn = document.getElementById('aud-play-btn-' + segId);
+      if (prevBtn) prevBtn.textContent = '▶ Play Audio Clip';
+      activeSegBtnId = null;
+      return;
+    }
+
+    if (activeSegAudio) {
+      activeSegAudio.pause();
+      if (activeSegBtnId) {
+        const oldBtn = document.getElementById('aud-play-btn-' + activeSegBtnId);
+        if (oldBtn) oldBtn.textContent = '▶ Play Audio Clip';
       }
-    } catch (e) {}
+    }
+
+    const audio = new Audio(seg.audioSrc);
+    activeSegAudio = audio;
+    activeSegBtnId = segId;
+
+    const btn = document.getElementById('aud-play-btn-' + segId);
+    if (btn) btn.textContent = '◼ Playing...';
+
+    const tips = {
+      aud1: 'Listening: Male Agent (Speaker_01) with clean 100ms padding & verbatim "Um"!',
+      aud2: 'Hear that?! "Pl-" in "Please" got sliced right off ("-ease check...")!',
+      aud3: 'Listen for the stutter ("w- went") AND the cough before "afternoon"!',
+      aud4: 'Wait—that\'s the Male Agent voice again, NOT Female Speaker_02!'
+    };
+    if (typeof qbotSay === 'function' && tips[segId]) qbotSay(tips[segId], 4500);
+
+    audio.onended = () => {
+      if (btn) btn.textContent = '▶ Play Audio Clip';
+      activeSegBtnId = null;
+    };
+    audio.onerror = () => {
+      if (btn) btn.textContent = '▶ Play Audio Clip';
+      showToast('Audio clip loading...');
+    };
+    audio.play().catch(() => {
+      if (btn) btn.textContent = '▶ Play Audio Clip';
+    });
   };
 
   window.submitAudioAudit = function (id, idx) {
@@ -1102,7 +1114,7 @@
         <div class="card stack-sm">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <h3 style="font-size:14px;">${escapeHtml(s.title)}</h3>
-            <button class="btn btn-sm" onclick="playAudioPreview('${s.previewMode}')">▶ Preview Boundary</button>
+            <button id="aud-play-btn-${s.id}" class="btn btn-primary btn-sm" onclick="playSegmentAudio('${s.id}')">▶ Play Audio Clip</button>
           </div>
           <div class="mono" style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(s.meta)}</div>
           <div class="card-subtle stack-xs">

@@ -411,8 +411,8 @@ window.QA_DATA = {
     {
       id: "aud1",
       title: "Seg 1 • 00:01.100 – 00:04.450 • [Speaker_01]",
-      meta: "Speech Energy: 01.200–04.350 (100ms padding) • Ch.1 Agent",
-      previewMode: "padded",
+      meta: "Speech Energy: 01.200–04.350 (100ms padding) • Ch.1 Male Agent",
+      audioSrc: "audio/seg1.mp3",
       spoken: "Audio: \"Um, thank you for calling Metro Fiber, how can I help?\"",
       submitted: "L1 Text: \"Um, thank you for calling Metro Fiber, how can I help?\"",
       options: [
@@ -421,28 +421,28 @@ window.QA_DATA = {
         "Reject — 100ms buffer is too loose."
       ],
       correct: 0,
-      explain: "Pass! True Verbatim preserves 'Um', Speaker_01 matches Agent Channel 1, and 100ms padding sits right inside the 50–150ms spec window."
+      explain: "Pass! True Verbatim preserves 'Um', Male Agent matches Speaker_01, and 100ms padding sits cleanly inside the 50–150ms spec window."
     },
     {
       id: "aud2",
       title: "Seg 2 • 00:05.050 – 00:07.600 • [Speaker_02]",
-      meta: "Speech Energy: 04.750–07.500 (Starts 300ms AFTER speech onset!) • Ch.2",
-      previewMode: "clipped",
-      spoken: "Audio: \"Please check why my router keeps dropping out.\"",
+      meta: "Speech Energy: 04.750–07.500 (Starts 165ms+ AFTER speech onset!) • Ch.2 Female Customer",
+      audioSrc: "audio/seg2.mp3",
+      spoken: "Audio Plays Clipped: \"-ease check why my router keeps dropping out.\"",
       submitted: "L1 Text: \"Please check why my router keeps dropping out.\"",
       options: [
         "Approve — Every word is spelled properly.",
-        "Reject — Clipped Speech Onset Timestamp (cuts 300ms into 'Please', slicing off 'Pl-').",
+        "Reject — Clipped Speech Onset Timestamp (cuts into 'Please', slicing off 'Pl-').",
         "Reject — Speaker swap."
       ],
       correct: 1,
-      explain: "Major Timestamp Defect! Click 'Preview Boundary Audio' on this card to hear how a late start marker abruptly clips the initial attack vs. Seg 1's clean padded onset."
+      explain: "Major Timestamp Defect! Press '▶ Play Segment Audio' on Seg 2: you can literally hear 'Pl-' sliced off ('-ease check why my router...') because the start marker was placed too late!"
     },
     {
       id: "aud3",
       title: "Seg 3 • 00:08.100 – 00:11.900 • [Speaker_02]",
-      meta: "Speech Energy: 08.200–11.800 (Clear cough at 11.1s) • Ch.2",
-      previewMode: "padded",
+      meta: "Speech Energy: 08.200–11.800 (Stutter + cough before 'afternoon') • Ch.2 Female Customer",
+      audioSrc: "audio/seg3.mp3",
       spoken: "Audio: \"It w- went offline twice yesterday [cough] afternoon.\"",
       submitted: "L1 Text: \"It went offline twice yesterday afternoon.\"",
       options: [
@@ -451,22 +451,22 @@ window.QA_DATA = {
         "Reject — Needs 4 separate segments."
       ],
       correct: 1,
-      explain: "Verbatim Violation! Cleaning 'w- went' and dropping `[cough]` creates deletion mismatches between acoustic energy and text tokens."
+      explain: "Verbatim Violation! When you play Seg 3, you clearly hear both the false start ('w- went') and the acoustic cough before 'afternoon'—both must be transcribed in True Verbatim."
     },
     {
       id: "aud4",
       title: "Seg 4 • 00:12.200 – 00:15.500 • [Speaker_02]",
-      meta: "Speech Energy: 12.300–15.400 • Blue Waveform = Ch.1 Agent Voice!",
-      previewMode: "padded",
-      spoken: "Audio (Agent Voice): \"I can run a line diagnostic for you right now.\"",
+      meta: "Speech Energy: 12.300–15.400 • Listen to the voice: Male Agent vs Female Customer!",
+      audioSrc: "audio/seg4.mp3",
+      spoken: "Audio (Male Agent Voice): \"I can run a line diagnostic for you right now.\"",
       submitted: "L1 Text (Tagged Speaker_02): \"I can run a line diagnostic for you right now.\"",
       options: [
         "Approve — Padding and spelling are exact.",
-        "Reject — Speaker Diarization ID Swap (Agent Ch.1 voice mislabeled as Customer `Speaker_02`).",
+        "Reject — Speaker Diarization ID Swap (Male Agent voice from Seg 1 mislabeled as Female Customer `Speaker_02`).",
         "Reject — Missing `[laughter]` tag."
       ],
       correct: 1,
-      explain: "Diarization Swap! Text and timestamps are clean, but the annotator forgot to switch the speaker label back from `Speaker_02` to `Speaker_01`."
+      explain: "Diarization Swap! Playing Seg 4 plays the Male Agent's voice (same speaker as Seg 1), yet the annotator left the label on Female Customer `Speaker_02`!"
     }
   ],
 
