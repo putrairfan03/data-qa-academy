@@ -2,10 +2,16 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Data QA Academy — Data Annotation &amp; Quality Assurance Studio</title>
   <meta name="description" content="Complete interactive training, modality simulators (CV, NLP/RLHF, Audio), statistical IAA calculators, desk handbook, and certification exam for Data Quality Assurance specialists." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2324160e' stroke='%23f59e0b' stroke-width='2'/><text x='16' y='21' text-anchor='middle' fill='%23fbbf24' font-family='monospace' font-size='14' font-weight='bold'>QA</text></svg>" />
+  <meta name="theme-color" content="#170e09" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Data QA" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -27,8 +33,13 @@
       <div class="topbar-controls">
         <button class="search-trigger" onclick="openCmd()" aria-label="Quick Search">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span>Jump to topic...</span>
-          <span class="kbd">Ctrl K</span>
+          <span class="search-label-text">Jump to topic...</span>
+          <span class="kbd search-kbd">Ctrl K</span>
+        </button>
+
+        <button id="pwa-install-btn" class="btn btn-primary btn-sm pwa-install-btn" onclick="installPwaApp()" title="Install Data QA Academy as an App">
+          <span>📲</span>
+          <span class="pwa-install-lbl">Install App</span>
         </button>
 
         <div class="progress-pill" title="Overall Job-Readiness Progress">
@@ -69,14 +80,14 @@
     <!-- VIEW 1: OVERVIEW                                       -->
     <!-- ====================================================== -->
     <section id="view-overview" class="view-panel active stack-lg">
-      <div class="card stack-md" style="padding:28px;">
+      <div class="card hero-card stack-md">
         <div class="stack-md" style="max-width:760px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="badge badge-brand">★ Interactive QA Studio</span>
             <span class="badge">Computer Vision • NLP &amp; RLHF • Audio • Spatial Robotics</span>
           </div>
           <div class="stack-xs">
-            <h1 style="font-size:28px;letter-spacing:-0.03em;">Master Data Annotation &amp; Quality Assurance.</h1>
+            <h1 class="hero-h1">Master Data Annotation &amp; Quality Assurance.</h1>
             <p style="font-size:15px;color:var(--text-secondary);line-height:1.65;">
               Everything you need before Day 1 as a Data QA Specialist—from pixel-tight bounding boxes and live video tracking audits to Cohen's Kappa calibration and SQL/Python QA scripts. <strong>Q-Bot</strong> roams freely with you on every page—click or drag him anytime!
             </p>
@@ -1023,8 +1034,10 @@
       </div>
       <div class="qbot-controls">
         <button id="qbot-roam-btn" class="qbot-mini-btn" onclick="toggleQBotRoam(event)" title="Pause or resume free roaming">🐾 Roaming</button>
+        <button id="qbot-hide-btn" class="qbot-mini-btn" onclick="toggleQBotMini(event)" title="Minimize Q-Bot on small screens">−</button>
       </div>
     </div>
+    <button id="qbot-fab" class="qbot-fab" onclick="toggleQBotMini(event)" title="Show Q-Bot Companion" style="display:none;">🤖</button>
   </div>
 
   <!-- Subtle Floating Micro-Toast -->

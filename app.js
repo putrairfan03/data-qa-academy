@@ -222,13 +222,34 @@
     qbotSay(msg || 'Ooh, check the spec rationale below!', 4000);
   };
 
+  function getQBotSize() {
+    const isMobile = window.innerWidth <= 639 || (window.innerHeight <= 520 && window.innerWidth > window.innerHeight);
+    if (isMobile) return { w: 78, h: 105, minY: 66 };
+    if (window.innerWidth <= 1024) return { w: 94, h: 126, minY: 74 };
+    return { w: 126, h: 155, minY: 82 };
+  }
+
   function pickNewQBotWaypoint() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const padX = 20;
-    const maxX = Math.max(padX + 10, w - 126);
-    const minY = 82;
-    const maxY = Math.max(minY + 20, h - 155);
+    const sz = getQBotSize();
+    const padX = 12;
+    const maxX = Math.max(padX + 6, w - sz.w);
+    const minY = sz.minY;
+    const maxY = Math.max(minY + 14, h - sz.h);
+
+    // On narrow phones, keep Q-Bot anchored gently in bottom corners so he never drifts over reading text
+    if (w <= 639) {
+      const mobileCorners = [
+        { x: maxX, y: maxY },
+        { x: padX, y: maxY },
+        { x: maxX, y: Math.round(maxY * 0.78) }
+      ];
+      const pick = mobileCorners[Math.floor(Math.random() * mobileCorners.length)];
+      qbot.tx = Math.max(padX, Math.min(maxX, pick.x));
+      qbot.ty = Math.max(minY, Math.min(maxY, pick.y));
+      return;
+    }
 
     // Prefer perimeter & margin patrol lanes so Q-Bot explores the whole page freely without blocking center reading
     const lanes = [
@@ -269,6 +290,25 @@
     qbot.ty = Math.max(82, Math.min(window.innerHeight - 155, by - 60));
     qbotCelebrate('Reporting for QA duty! ★');
     spawnCartoonBurst(bx, by);
+  };
+
+  window.toggleQBotMini = function (e) {
+    if (e) e.stopPropagation();
+    qbot.minimized = !qbot.minimized;
+    const actor = document.getElementById('qbot-actor');
+    const fab = document.getElementById('qbot-fab');
+    if (actor) actor.style.display = qbot.minimized ? 'none' : 'flex';
+    if (fab) fab.style.display = qbot.minimized ? 'grid' : 'none';
+    if (qbot.minimized) {
+      const sz = getQBotSize();
+      qbot.x = Math.max(12, window.innerWidth - 56);
+      qbot.y = Math.max(66, window.innerHeight - 64);
+      qbot.tx = qbot.x;
+      qbot.ty = qbot.y;
+    } else {
+      pickNewQBotWaypoint();
+      qbotSay('I\'m back! Ready for QA!', 2500);
+    }
   };
 
   window.toggleQBotRoam = function (e) {
@@ -347,11 +387,22 @@
       pupils.setAttribute('transform', `translate(${px}, ${py})`);
     });
 
-    window.addEventListener('resize', () => {
-      qbot.x = Math.min(qbot.x, Math.max(20, window.innerWidth - 126));
-      qbot.y = Math.min(qbot.y, Math.max(82, window.innerHeight - 155));
-      qbot.tx = Math.min(qbot.tx, Math.max(20, window.innerWidth - 126));
-      qbot.ty = Math.min(qbot.ty, Math.max(82, window.innerHeight - 155));
+    function clampQBotToViewport() {
+      const sz = getQBotSize();
+      const maxX = Math.max(12, window.innerWidth - (qbot.minimized ? 56 : sz.w));
+      const maxY = Math.max(sz.minY, window.innerHeight - (qbot.minimized ? 64 : sz.h));
+      qbot.x = Math.max(12, Math.min(qbot.x, maxX));
+      qbot.y = Math.max(sz.minY, Math.min(qbot.y, maxY));
+      qbot.tx = Math.max(12, Math.min(qbot.tx, maxX));
+      qbot.ty = Math.max(sz.minY, Math.min(qbot.ty, maxY));
+    }
+
+    window.addEventListener('resize', clampQBotToViewport);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        clampQBotToViewport();
+        updateNavIndicator();
+      }, 140);
     });
 
     function stepRoamer(now) {
@@ -436,9 +487,14 @@
   function updateNavIndicator() {
     const activeBtn = document.querySelector('.nav-btn.active');
     const ind = document.getElementById('nav-indicator');
+    const rail = document.querySelector('.nav-rail');
     if (!activeBtn || !ind) return;
     ind.style.width = activeBtn.offsetWidth + 'px';
-    ind.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
+    ind.style.transform = `translateX(${activeBtn.offsetLeft - 5}px)`;
+    if (rail && rail.scrollWidth > rail.clientWidth) {
+      const targetLeft = activeBtn.offsetLeft - (rail.clientWidth / 2) + (activeBtn.offsetWidth / 2);
+      rail.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
   }
 
   window.addEventListener('resize', () => requestAnimationFrame(updateNavIndicator));
@@ -2139,6 +2195,68 @@
       .replace(/"/g, '&quot;');
   }
 
+  // =====================================================
+  // 8. PWA INSTALL & SERVICE WORKER (PHONE, TABLET & PC)
+  // =====================================================
+  let deferredInstallPrompt = null;
+
+  function isStandaloneApp() {
+    return (
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function syncInstallBtnVisibility() {
+    const btn = document.getElementById('pwa-install-btn');
+    if (!btn) return;
+    if (isStandaloneApp()) {
+      btn.style.display = 'none';
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('pwa-install-btn');
+    if (btn && !isStandaloneApp()) btn.style.display = 'inline-flex';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    syncInstallBtnVisibility();
+    spawnCartoonBurst();
+    if (typeof qbotCelebrate === 'function') qbotCelebrate('★ Data QA Academy installed as an App!');
+    showToast('★ App installed! Open anytime from your Home Screen.');
+  });
+
+  window.installPwaApp = async function () {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        deferredInstallPrompt = null;
+      }
+      return;
+    }
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      showToast('iPhone/iPad: Tap Share (↑) → "Add to Home Screen"');
+      if (typeof qbotSay === 'function') qbotSay('On iPhone/iPad Safari: tap Share (↑) then "Add to Home Screen"!', 5500);
+    } else {
+      showToast('Browser Menu (⋮) → "Install app" or "Add to Home screen"');
+      if (typeof qbotSay === 'function') qbotSay('Open browser menu (⋮) and tap "Install app" / "Add to Home screen"!', 5500);
+    }
+  };
+
+  function registerPwaServiceWorker() {
+    syncInstallBtnVisibility();
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
   // Boot
   function init() {
     loadState();
@@ -2166,6 +2284,7 @@
     if (window.location.hash === '#robotics') state.tab = 'robotics';
     if (window.location.hash === '#round2') state.tab = 'round2';
     initQBotEngine();
+    registerPwaServiceWorker();
     switchTab(state.tab || 'overview');
     updateProgressUI();
   }

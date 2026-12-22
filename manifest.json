@@ -1,0 +1,31 @@
+{
+  "name": "Data QA Academy — Annotation & Quality Assurance Studio",
+  "short_name": "Data QA",
+  "description": "Interactive Data Annotation & Quality Assurance training, CV/NLP/Audio/Robotics simulators, Round 2 live video QA prep, and SQL/Python audit studio.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#170e09",
+  "theme_color": "#170e09",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

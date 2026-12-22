@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#170e09"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="#24160e" stroke="#f59e0b" stroke-width="16"/>
+  <!-- Antenna -->
+  <line x1="256" y1="112" x2="256" y2="56" stroke="#dec3aa" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="256" cy="48" r="24" fill="#f59e0b" stroke="#0c0603" stroke-width="10"/>
+  <!-- Ears -->
+  <rect x="74" y="196" width="34" height="82" rx="16" fill="#d97706" stroke="#0c0603" stroke-width="10"/>
+  <rect x="404" y="196" width="34" height="82" rx="16" fill="#d97706" stroke="#0c0603" stroke-width="10"/>
+  <!-- Head -->
+  <rect x="104" y="116" width="304" height="236" rx="74" fill="#f59e0b" stroke="#0c0603" stroke-width="14"/>
+  <rect x="134" y="150" width="244" height="164" rx="48" fill="#24160e" stroke="#0c0603" stroke-width="10"/>
+  <!-- Eyes -->
+  <circle cx="198" cy="224" r="26" fill="#34d399"/>
+  <circle cx="190" cy="216" r="9" fill="#ffffff"/>
+  <circle cx="314" cy="224" r="26" fill="#34d399"/>
+  <circle cx="306" cy="216" r="9" fill="#ffffff"/>
+  <!-- Smile -->
+  <path d="M 222 266 Q 256 296 290 266" fill="none" stroke="#fdf4ea" stroke-width="12" stroke-linecap="round"/>
+  <!-- QA Badge -->
+  <rect x="156" y="374" width="200" height="72" rx="22" fill="#34d399" stroke="#0c0603" stroke-width="10"/>
+  <text x="256" y="423" text-anchor="middle" fill="#062419" font-family="monospace" font-size="44" font-weight="900">DATA QA</text>
+</svg>
