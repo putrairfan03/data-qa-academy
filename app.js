@@ -487,7 +487,10 @@
 
   // Sliding Pill Navigation
   window.switchTab = function (tabId) {
-    if (tabId !== 'round2' && typeof r2Pause === 'function') r2Pause();
+    if (tabId !== 'round2') {
+      if (typeof r2Pause === 'function') r2Pause();
+      if (typeof csPauseAll === 'function') csPauseAll();
+    }
     state.tab = tabId;
     document.querySelectorAll('.view-panel').forEach(p => {
       p.classList.toggle('active', p.id === 'view-' + tabId);
@@ -1654,6 +1657,7 @@
 
   window.switchR2Sub = function (sub) {
     if (sub !== 'video') r2Pause();
+    if (sub !== 'cases' && typeof csPauseAll === 'function') csPauseAll();
     state.r2Sub = sub;
     ['video', 'cases', 'drills', 'prep'].forEach(id => {
       const p = document.getElementById('r2-view-' + id);
@@ -2147,6 +2151,337 @@
     copyText(DATA.round2Phrases[idx].text, 'Clarifying phrase copied');
   };
 
+  // =====================================================
+  // INTERACTIVE WORKED CASE STUDY CANVAS SIMULATORS
+  // =====================================================
+  const csSim = {
+    cs1: { dur: 12, t: 8.6, playing: false, fix: false, raf: null, lastTs: 0, jumps: [1.0, 5.0, 9.2] },
+    cs2: { dur: 10, t: 3.8, playing: false, fix: false, raf: null, lastTs: 0, jumps: [3.8, 8.2, 9.5] },
+    cs3: { dur: 10, t: 4.0, playing: false, fix: false, raf: null, lastTs: 0, jumps: [2.0, 5.0, 8.0] },
+    cs4: { dur: 10, t: 5.0, playing: false, fix: false, raf: null, lastTs: 0, jumps: [4.2, 7.0] }
+  };
+
+  function csPause(id) {
+    const s = csSim[id];
+    if (!s) return;
+    s.playing = false;
+    if (s.raf) cancelAnimationFrame(s.raf);
+    s.raf = null;
+    const btn = document.getElementById('cs-play-' + id);
+    if (btn) btn.textContent = '▶ Play';
+  }
+
+  function csPauseAll() {
+    Object.keys(csSim).forEach(csPause);
+  }
+
+  function csUpdateBar(id) {
+    const s = csSim[id];
+    const fill = document.getElementById('cs-fill-' + id);
+    const lbl = document.getElementById('cs-time-' + id);
+    if (fill) fill.style.width = ((s.t / s.dur) * 100).toFixed(1) + '%';
+    if (lbl) lbl.textContent = `0:${s.t.toFixed(1).padStart(4, '0')} / 0:${String(s.dur).padStart(2, '0')}.0`;
+  }
+
+  window.csTogglePlay = function (id) {
+    const s = csSim[id];
+    if (!s) return;
+    if (s.playing) {
+      csPause(id);
+      return;
+    }
+    if (s.t >= s.dur) s.t = 0;
+    s.playing = true;
+    s.lastTs = performance.now();
+    const btn = document.getElementById('cs-play-' + id);
+    if (btn) btn.textContent = '❚❚ Pause';
+    function tick(now) {
+      if (!s.playing) return;
+      const dt = Math.min(0.1, (now - s.lastTs) / 1000);
+      s.lastTs = now;
+      s.t = Math.min(s.dur, s.t + dt);
+      csDrawFrame(id, s.t);
+      csUpdateBar(id);
+      if (s.t >= s.dur) csPause(id);
+      else s.raf = requestAnimationFrame(tick);
+    }
+    s.raf = requestAnimationFrame(tick);
+  };
+
+  window.csReplay = function (id) {
+    csPause(id);
+    csSim[id].t = 0;
+    csDrawFrame(id, 0);
+    csUpdateBar(id);
+    csTogglePlay(id);
+  };
+
+  window.csScrub = function (id, e) {
+    const s = csSim[id];
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    s.t = ratio * s.dur;
+    csDrawFrame(id, s.t);
+    csUpdateBar(id);
+  };
+
+  window.csJump = function (id, sec) {
+    const s = csSim[id];
+    if (!s) return;
+    csPause(id);
+    s.t = Math.max(0, Math.min(s.dur, sec));
+    csDrawFrame(id, s.t);
+    csUpdateBar(id);
+    const cv = document.getElementById('cs-canvas-' + id);
+    if (cv) cv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  window.csToggleFix = function (id, showFix) {
+    const s = csSim[id];
+    if (!s) return;
+    s.fix = showFix !== undefined ? showFix : !s.fix;
+    const bL1 = document.getElementById('cs-mode-l1-' + id);
+    const bFix = document.getElementById('cs-mode-fix-' + id);
+    if (bL1) bL1.className = s.fix ? 'btn btn-sm' : 'btn btn-primary btn-sm';
+    if (bFix) bFix.className = s.fix ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+    const note = document.getElementById('cs-mode-badge-' + id);
+    if (note) {
+      note.className = s.fix ? 'badge badge-success mono' : 'badge badge-danger mono';
+      note.textContent = s.fix ? '✓ QA ANSWER SCHEME (FIXED)' : '⚠ L1 SUBMISSION (DEFECTS)';
+    }
+    csDrawFrame(id, s.t);
+    spawnCartoonBurst();
+  };
+
+  function csDrawFrame(id, t) {
+    const cv = document.getElementById('cs-canvas-' + id);
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const fix = csSim[id].fix;
+    const W = 720, H = 340;
+    ctx.clearRect(0, 0, W, H);
+
+    // CS-01: Warehouse Double-Trap (Shadow Bleed + Late Doorway Entry)
+    if (id === 'cs1') {
+      const p = t / 12;
+      ctx.fillStyle = '#21130b'; ctx.fillRect(0, 0, W, 175);
+      ctx.fillStyle = '#2e1b10'; ctx.fillRect(0, 175, W, 165);
+      // Skylight beam
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.08)';
+      ctx.beginPath(); ctx.moveTo(210, 0); ctx.lineTo(520, 0); ctx.lineTo(600, H); ctx.lineTo(140, H); ctx.fill();
+      // Right Doorway
+      ctx.fillStyle = '#120a05'; ctx.fillRect(646, 95, 58, 108);
+      ctx.strokeStyle = '#784d33'; ctx.lineWidth = 2; ctx.strokeRect(646, 95, 58, 108);
+      ctx.fillStyle = '#dfc4aa'; ctx.font = 'bold 10px monospace'; ctx.fillText('DOOR', 661, 89);
+
+      const rx = 50 + p * 430, ry = 228;
+      const bleed = t >= 2.5;
+      // Floor shadow
+      ctx.fillStyle = 'rgba(8, 4, 2, 0.8)';
+      ctx.fillRect(rx + 28, ry + 42, bleed ? 112 : 64, 16);
+      r2DrawRobot(ctx, rx, ry, t);
+      if (fix) {
+        r2DrawBox(ctx, rx - 1, ry - 14, 90, 68, '#34d399', '✓ Track #1 · Tight (No Shadow)');
+      } else {
+        r2DrawBox(ctx, rx - 1, ry - 14, bleed ? 142 : 90, bleed ? 72 : 68, bleed ? '#fbbf24' : '#34d399', bleed ? '⚠ Track #1 (Shadow Bleed!)' : 'Track #1 · Robot_AMR');
+      }
+
+      if (t >= 8.0) {
+        const sp = (t - 8.0) / 4.0;
+        const px = 648 - sp * 150, py = 148 + sp * 28;
+        r2DrawPerson(ctx, px, py, 1, t);
+        if (fix) {
+          r2DrawBox(ctx, px - 1, py - 1, 38, 86, '#34d399', '✓ Track #2 · Person Added');
+        } else {
+          ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+          ctx.strokeRect(px - 2, py - 2, 40, 88); ctx.restore();
+          ctx.fillStyle = '#fb7185'; ctx.font = 'bold 11px monospace';
+          ctx.fillText('⚠ MISSED (FN §1.1)!', px - 42, py - 10);
+        }
+      }
+      ctx.fillStyle = 'rgba(18,10,5,0.86)'; ctx.fillRect(12, 12, 275, 26);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px monospace';
+      ctx.fillText(`CS-01 · CAM_06 · 0:${t.toFixed(1).padStart(4, '0')}s`, 20, 29);
+    }
+
+    // CS-02: Nighttime Headlight Glare, Motion Blur & Truncation vs. Occlusion
+    else if (id === 'cs2') {
+      const p = t / 10;
+      ctx.fillStyle = '#140c08'; ctx.fillRect(0, 0, W, 165);
+      ctx.fillStyle = '#1f130c'; ctx.fillRect(0, 165, W, 175);
+      // Rain streaks
+      ctx.strokeStyle = 'rgba(223, 196, 170, 0.16)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 24; i++) {
+        const rx = ((i * 53 + t * 180) % W);
+        const ry = ((i * 37 + t * 240) % H);
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 8, ry + 18); ctx.stroke();
+      }
+      // Sedan + glare
+      const sx = 80 + p * 440, sy = 206;
+      const blur = t >= 3.2 && t <= 4.4;
+      if (blur) {
+        const grd = ctx.createRadialGradient(sx + 100, sy + 24, 8, sx + 100, sy + 24, 150);
+        grd.addColorStop(0, 'rgba(254, 243, 199, 0.72)');
+        grd.addColorStop(1, 'rgba(254, 243, 199, 0)');
+        ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+        ctx.save(); ctx.globalAlpha = 0.3;
+        ctx.fillStyle = '#d97706'; ctx.fillRect(sx - 22, sy, 108, 42);
+        ctx.fillRect(sx - 10, sy, 108, 42);
+        ctx.restore();
+      }
+      ctx.fillStyle = '#475569'; ctx.fillRect(sx, sy + 14, 112, 28);
+      ctx.fillStyle = '#64748b'; ctx.fillRect(sx + 18, sy, 68, 16);
+      ctx.fillStyle = '#0c0603';
+      ctx.beginPath(); ctx.arc(sx + 24, sy + 42, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 88, sy + 42, 10, 0, Math.PI * 2); ctx.fill();
+
+      if (fix) {
+        r2DrawBox(ctx, sx - 2, sy - 2, 116, 56, '#34d399', '✓ Track #4 · Kept Across Blur');
+      } else {
+        if (t < 3.2) r2DrawBox(ctx, sx - 2, sy - 2, 116, 56, '#34d399', 'Track #4 · Sedan');
+        else if (blur) {
+          ctx.fillStyle = '#fb7185'; ctx.font = 'bold 12px monospace';
+          ctx.fillText('⚠ BOX DROPPED DURING BLUR!', sx - 18, sy - 10);
+        } else r2DrawBox(ctx, sx - 2, sy - 2, 116, 56, '#fb7185', '⚠ Track #9 (ID Switch!)');
+      }
+
+      // Parked white van + Cyclist occlusion / truncation
+      if (t >= 6.8) {
+        // Van occluder
+        ctx.fillStyle = '#e7e5e4'; ctx.fillRect(210, 148, 130, 82);
+        ctx.fillStyle = '#334155'; ctx.fillRect(220, 158, 42, 24);
+        ctx.fillStyle = '#1c1008'; ctx.font = 'bold 11px monospace'; ctx.fillText('PARKED VAN', 236, 208);
+
+        let cx = 245, cy = 152, attrTxt = 'occluded=true';
+        if (t >= 9.0) {
+          cx = -10;
+          attrTxt = fix ? '✓ truncated=true (Frame Edge)' : '⚠ truncated=false (WRONG!)';
+          r2DrawPerson(ctx, cx, cy, 1, t);
+          r2DrawBox(ctx, 2, cy - 2, 30, 84, fix ? '#34d399' : '#fb7185', attrTxt);
+        } else {
+          r2DrawPerson(ctx, cx, cy, 1, t);
+          // Re-draw van lower front so cyclist looks behind it
+          ctx.fillStyle = '#e7e5e4'; ctx.fillRect(210, 186, 130, 44);
+          ctx.fillStyle = '#1c1008'; ctx.font = 'bold 10px monospace'; ctx.fillText('OCCLUDED BY VAN', 224, 212);
+          r2DrawBox(ctx, cx - 2, cy - 2, 40, 38, '#34d399', '✓ occluded=true (PASS)');
+        }
+      }
+
+      ctx.fillStyle = 'rgba(18,10,5,0.86)'; ctx.fillRect(12, 12, 285, 26);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px monospace';
+      ctx.fillText(`CS-02 · NIGHT/BLUR · 0:${t.toFixed(1).padStart(4, '0')}s`, 20, 29);
+    }
+
+    // CS-03: Side-by-side RGB Camera + 3D LiDAR BEV (Yaw Flip + Overlapping Workers)
+    else if (id === 'cs3') {
+      // Split panel background
+      ctx.fillStyle = '#1f120b'; ctx.fillRect(0, 0, 358, H);
+      ctx.fillStyle = '#120a05'; ctx.fillRect(362, 0, 358, H);
+      ctx.strokeStyle = '#784d33'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(360, 0); ctx.lineTo(360, H); ctx.stroke();
+
+      // Left: RGB Camera View — 2 Overlapping Workers
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px monospace';
+      ctx.fillText('RGB 2D VIEW • OVERLAPPING WORKERS', 16, 26);
+      const bob = Math.sin(t * 2.2) * 4;
+      r2DrawPerson(ctx, 132 + bob, 142, 1, t);
+      r2DrawPerson(ctx, 160 - bob, 152, 1, t);
+      if (fix) {
+        r2DrawBox(ctx, 130 + bob, 140, 38, 86, '#34d399', '✓ Track #1');
+        r2DrawBox(ctx, 158 - bob, 150, 38, 86, '#38bdf8', '✓ Track #2');
+      } else {
+        r2DrawBox(ctx, 126, 138, 76, 102, '#fb7185', '⚠ MERGED (1 Box!)');
+      }
+      ctx.fillStyle = '#dfc4aa'; ctx.font = '11px sans-serif';
+      ctx.fillText(fix ? 'Split into 2 separate Track IDs' : 'Never wrap 2 people in 1 group box', 88, 286);
+
+      // Right: 3D LiDAR Top-Down BEV — White Delivery Van 180° Yaw Flip
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 11px monospace';
+      ctx.fillText('LiDAR BEV (TOP-DOWN) • HEADING YAW', 382, 26);
+      // Grid
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)'; ctx.lineWidth = 1;
+      for (let gx = 380; gx < 710; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 40); ctx.lineTo(gx, 320); ctx.stroke(); }
+      for (let gy = 50; gy < 320; gy += 32) { ctx.beginPath(); ctx.moveTo(375, gy); ctx.lineTo(710, gy); ctx.stroke(); }
+      // Dock label at top
+      ctx.fillStyle = '#784d33'; ctx.fillRect(462, 48, 160, 20);
+      ctx.fillStyle = '#fdf4ea'; ctx.font = 'bold 10px monospace'; ctx.fillText('▲ LOADING DOCK (FRONT)', 475, 62);
+      // Point cloud dots around van
+      ctx.fillStyle = '#fbbf24';
+      for (let i = 0; i < 42; i++) {
+        const px = 498 + ((i * 29) % 88);
+        const py = 128 + ((i * 17) % 128);
+        ctx.fillRect(px, py, 2.5, 2.5);
+      }
+      // Van cuboid outline
+      ctx.strokeStyle = fix ? '#34d399' : '#fb7185'; ctx.lineWidth = 3;
+      ctx.strokeRect(496, 126, 92, 134);
+      // Cab windshield indicator at TOP (toward dock)
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(508, 132, 68, 14);
+      ctx.fillStyle = '#fdf4ea'; ctx.font = 'bold 9px monospace'; ctx.fillText('CAB', 532, 142);
+
+      // Yaw Heading Arrow (WRONG = pointing DOWN toward camera, FIXED = pointing UP toward dock!)
+      ctx.save();
+      ctx.strokeStyle = fix ? '#34d399' : '#fb7185';
+      ctx.fillStyle = fix ? '#34d399' : '#fb7185';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      if (fix) {
+        ctx.moveTo(542, 224); ctx.lineTo(542, 96); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(542, 84); ctx.lineTo(530, 108); ctx.lineTo(554, 108); ctx.closePath(); ctx.fill();
+        ctx.font = 'bold 11px monospace'; ctx.fillText('✓ YAW CORRECT (+180°)', 468, 294);
+      } else {
+        ctx.moveTo(542, 162); ctx.lineTo(542, 282); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(542, 294); ctx.lineTo(530, 270); ctx.lineTo(554, 270); ctx.closePath(); ctx.fill();
+        ctx.font = 'bold 11px monospace'; ctx.fillText('⚠ FLIPPED 180° BACKWARDS!', 455, 316);
+      }
+      ctx.restore();
+    }
+
+    // CS-04: Glass Reflection (Shape X) vs Real Person Behind Glass (Shape Y -> Escalate)
+    else if (id === 'cs4') {
+      const p = t / 10;
+      ctx.fillStyle = '#21130b'; ctx.fillRect(0, 0, W, 195);
+      ctx.fillStyle = '#2e1b10'; ctx.fillRect(0, 195, W, 145);
+
+      // Observation glass wall
+      ctx.fillStyle = '#150c07'; ctx.fillRect(140, 48, 440, 138);
+      ctx.strokeStyle = '#784d33'; ctx.lineWidth = 3; ctx.strokeRect(140, 48, 440, 138);
+      ctx.fillStyle = '#dfc4aa'; ctx.font = 'bold 11px monospace';
+      ctx.fillText('TINTED GLASS OBSERVATION WALL (CONTROL ROOM BEHIND)', 158, 66);
+
+      // Shape Y: Real stationary person sitting behind glass at desk
+      ctx.fillStyle = '#3e2618'; ctx.fillRect(455, 132, 85, 14);
+      r2DrawPerson(ctx, 480, 88, 0.72, 0);
+      if (fix) {
+        r2DrawBox(ctx, 474, 86, 44, 62, '#fbbf24', 'ESCALATE: Option A / B');
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 10px monospace';
+        ctx.fillText('Pause penalty · Ask Lead', 442, 168);
+      } else {
+        r2DrawBox(ctx, 474, 86, 44, 62, '#fb923c', '? Shape Y (50/50 Split)');
+      }
+
+      // Worker #1 walking in front + Mirror Reflection Shape X inside glass
+      const wx = 90 + p * 430;
+      if (wx > 155 && wx < 425) {
+        r2DrawPerson(ctx, wx, 92, 0.34, t);
+        if (fix) {
+          ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(wx, 94); ctx.lineTo(wx + 34, 174); ctx.moveTo(wx + 34, 94); ctx.lineTo(wx, 174); ctx.stroke();
+          ctx.fillStyle = '#fb7185'; ctx.font = 'bold 10px monospace';
+          ctx.fillText('✗ EXCLUDE §1.1 (Mirror)', wx - 36, 86);
+        } else {
+          r2DrawBox(ctx, wx - 1, 90, 38, 86, '#fb7185', '⚠ Shape X (Boxed!)');
+        }
+      }
+      r2DrawPerson(ctx, wx, 204, 1, t);
+      r2DrawBox(ctx, wx - 1, 202, 38, 86, '#34d399', '✓ Worker #1 (Real)');
+
+      ctx.fillStyle = 'rgba(18,10,5,0.86)'; ctx.fillRect(12, 12, 265, 26);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px monospace';
+      ctx.fillText(`CS-04 · GLASS EDGE · 0:${t.toFixed(1).padStart(4, '0')}s`, 20, 29);
+    }
+  }
+
   window.toggleCaseStudyRead = function (id) {
     state.r2CasesRead[id] = !state.r2CasesRead[id];
     if (state.r2CasesRead[id]) {
@@ -2168,11 +2503,13 @@
 
     wrap.innerHTML = list.map(cs => {
       const done = !!state.r2CasesRead[cs.id];
-      const rows = cs.timeline.map(tr => {
+      const sim = csSim[cs.id] || { dur: 10, t: 0, fix: false, jumps: [0, 3, 6] };
+      const rows = cs.timeline.map((tr, rIdx) => {
         const badgeCls = tr.status === 'PASS' ? 'badge-success' : (tr.status === 'ESCALATE' ? 'badge-warning' : 'badge-danger');
+        const jumpSec = sim.jumps[rIdx] !== undefined ? sim.jumps[rIdx] : 0;
         return `
-          <tr>
-            <td class="mono" style="white-space:nowrap;font-weight:700;color:var(--brand);">${escapeHtml(tr.time)}</td>
+          <tr style="cursor:pointer;" onclick="csJump('${cs.id}', ${jumpSec})" title="Click to jump simulator to this moment">
+            <td class="mono" style="white-space:nowrap;font-weight:700;color:var(--brand);">▶ ${escapeHtml(tr.time)}</td>
             <td>${escapeHtml(tr.what)}</td>
             <td style="white-space:nowrap;"><span class="badge ${badgeCls}">${escapeHtml(tr.status)}</span></td>
             <td style="font-size:12px;color:var(--text-secondary);">${escapeHtml(tr.note)}</td>
@@ -2196,13 +2533,39 @@
             </button>
           </div>
 
+          <!-- Interactive Visual Case Study Simulator -->
+          <div class="stack-xs">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span id="cs-mode-badge-${cs.id}" class="badge ${sim.fix ? 'badge-success' : 'badge-danger'} mono">
+                ${sim.fix ? '✓ QA ANSWER SCHEME (FIXED)' : '⚠ L1 SUBMISSION (DEFECTS)'}
+              </span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="cs-mode-l1-${cs.id}" class="btn btn-sm ${sim.fix ? '' : 'btn-primary'}" onclick="csToggleFix('${cs.id}', false)">⚠ Show L1 Defect</button>
+                <button id="cs-mode-fix-${cs.id}" class="btn btn-sm ${sim.fix ? 'btn-primary' : ''}" onclick="csToggleFix('${cs.id}', true)">✓ Show QA Fix</button>
+              </div>
+            </div>
+
+            <div class="r2-video-box">
+              <canvas id="cs-canvas-${cs.id}" width="720" height="340" style="width:100%;height:auto;display:block;"></canvas>
+              <div class="r2-controls">
+                <button id="cs-play-${cs.id}" class="btn btn-primary btn-sm" onclick="csTogglePlay('${cs.id}')">▶ Play</button>
+                <button class="btn btn-sm" onclick="csReplay('${cs.id}')">↺ Replay</button>
+                <div class="r2-bar" onclick="csScrub('${cs.id}', event)">
+                  <div id="cs-fill-${cs.id}" class="r2-bar-fill" style="width:${((sim.t / sim.dur) * 100).toFixed(1)}%;"></div>
+                </div>
+                <span id="cs-time-${cs.id}" class="mono" style="font-size:12px;min-width:92px;text-align:right;">0:${sim.t.toFixed(1).padStart(4, '0')} / 0:${String(sim.dur).padStart(2, '0')}.0</span>
+              </div>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);">💡 Tip: Click any row in the <strong>Frame-by-Frame Breakdown</strong> table below to jump the visual player straight to that timestamp!</div>
+          </div>
+
           <div class="card-subtle stack-xs">
             <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--brand);">Scenario Setup</div>
             <p style="font-size:13.5px;line-height:1.6;">${escapeHtml(cs.scenario)}</p>
           </div>
 
           <div class="stack-xs">
-            <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">Frame-by-Frame Breakdown</div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">Frame-by-Frame Breakdown (Click row to jump!)</div>
             <div class="table-wrap">
               <table class="clean-table">
                 <thead>
@@ -2234,6 +2597,10 @@
         </article>
       `;
     }).join('');
+
+    list.forEach(cs => {
+      if (csSim[cs.id]) csDrawFrame(cs.id, csSim[cs.id].t);
+    });
   }
 
   function renderRound2Tab() {
