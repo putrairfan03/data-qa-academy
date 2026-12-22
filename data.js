@@ -1043,6 +1043,446 @@ flagged_batches = df.groupby("batch_id")["iou"].agg(
       when: "Flagging a Potential Guideline Edge Case Proactively",
       text: "I notice an interesting edge case at 0:04: the guideline excludes reflections, while this figure appears on an observation glass partition. In production I would flag this timestamp for calibration—for today's check, should we treat this partition under the reflection exclusion?"
     }
+  ],
+
+  glossary: [
+    /* ---------- BASICS & WORKFLOW ---------- */
+    {
+      id: "g_ground_truth",
+      term: "Ground Truth",
+      short: "GT",
+      cat: "basics",
+      simple: "The '100% correct answer key' created and checked by humans that AI learns from.",
+      analogy: "Like a teacher's answer sheet used to mark students' exam papers.",
+      example: "A photo where a senior QA lead already confirmed every single car and person is labeled properly.",
+      why: "If the answer key is messy, the AI learns the wrong lessons."
+    },
+    {
+      id: "g_guideline_spec",
+      term: "Guideline Spec",
+      short: "Spec",
+      cat: "basics",
+      simple: "The official rulebook written for a project explaining exactly what to label and what to skip.",
+      analogy: "Like the rule sheet for a board game—you follow what is written, not your own house rules.",
+      example: "Spec §2.1 says 'Label pickup trucks as Car.' You must follow it even if you personally call it a truck.",
+      why: "It keeps everyone on the team labeling the exact same way."
+    },
+    {
+      id: "g_ontology",
+      term: "Ontology / Taxonomy",
+      short: "Labels",
+      cat: "basics",
+      simple: "The official list of label names (categories) allowed on a project and how they relate to each other.",
+      analogy: "Like folders on your phone—Photos, Receipts, Work—so every file goes into the right bucket.",
+      example: "A driving project's taxonomy might allow only: Car, Bus, Truck, Cyclist, and Pedestrian.",
+      why: "If one person writes 'person' and another writes 'human', the AI thinks they are two different things."
+    },
+    {
+      id: "g_l1_l2",
+      term: "L1 vs. L2 QA",
+      short: "Tiers",
+      cat: "basics",
+      simple: "L1 is the first person who labels the data. L2 (QA) is the reviewer who double-checks L1's work.",
+      analogy: "Like a chef cooking the dish (L1) and the head chef tasting it before serving (L2).",
+      example: "An L1 annotator boxes 50 warehouse clips; you (L2 QA) review them and approve or send back fixes.",
+      why: "Two pairs of eyes catch far more mistakes before the AI sees the data."
+    },
+    {
+      id: "g_gold_task",
+      term: "Gold / Honeypot Task",
+      short: "Gold",
+      cat: "basics",
+      simple: "A secret test task where QA already knows the right answer, slipped into regular work to check accuracy.",
+      analogy: "Like a mystery shopper visiting a restaurant to check if service is still good.",
+      example: "Out of 20 clips an annotator reviews, 2 are secret Gold clips. If they miss a big mistake on them, they get flagged for coaching.",
+      why: "It catches rushing or guessing early without waiting for an entire batch to finish."
+    },
+    {
+      id: "g_edge_case",
+      term: "Edge Case",
+      short: "Weird",
+      cat: "basics",
+      simple: "A rare, tricky, or weird situation that the rulebook didn't clearly explain.",
+      analogy: "Like asking 'Is a tomato a fruit or a vegetable?'—it sits right on the blurry border.",
+      example: "A 3-wheeled electric cargo bike when the rulebook only lists 'Bicycle' and 'Motorcycle'.",
+      why: "Don't guess silently! Flag it to your Lead so the whole team uses the same answer."
+    },
+    {
+      id: "g_consensus",
+      term: "Consensus / Adjudication",
+      short: "Tie-break",
+      cat: "basics",
+      simple: "When multiple people label the same item, the team picks the agreed answer—or a senior breaks the tie.",
+      analogy: "Like 3 judges scoring a diving match; if they disagree, the head referee makes the final call.",
+      example: "2 annotators label a figure 'Cyclist' and 1 labels 'Pedestrian'. Adjudication decides the final truth.",
+      why: "It removes personal guesswork on tricky items."
+    },
+    {
+      id: "g_calibration",
+      term: "Calibration",
+      short: "Sync",
+      cat: "basics",
+      simple: "A short team meeting where everyone reviews the same tricky examples to make sure they agree on the rules.",
+      analogy: "Like a football team watching replay clips together so everyone knows what counts as a foul.",
+      example: "A 15-minute Monday call where the Lead shows 5 shadow examples and confirms where to draw the box.",
+      why: "It quickly fixes team confusion and boosts consistency."
+    },
+    {
+      id: "g_ramp_up",
+      term: "Ramp-Up Gate",
+      short: "100%",
+      cat: "basics",
+      simple: "Checking 100% of a new person's early work until they prove they consistently hit high accuracy.",
+      analogy: "Like training wheels on a bike—you keep them on until the rider balances smoothly.",
+      example: "Every new annotator gets 100% of their first 50 tasks checked before moving to 10–15% spot checks.",
+      why: "It stops beginners from accidentally spreading the same mistake across thousands of tasks."
+    },
+    {
+      id: "g_prelabel",
+      term: "Model Pre-Labeling",
+      short: "Draft",
+      cat: "basics",
+      simple: "Letting an AI take a quick first guess at labeling so humans only have to fix mistakes instead of starting from zero.",
+      analogy: "Like phone autocorrect typing a draft sentence—you still read it and fix the wrong words.",
+      example: "An AI draws rough boxes on 100 cars, and humans tighten the edges and add missed pedestrians.",
+      why: "It speeds up work a lot, though humans must watch out for 'automation bias' (trusting bad drafts blindly)."
+    },
+    {
+      id: "g_splits",
+      term: "Train / Val / Test Split",
+      short: "Splits",
+      cat: "basics",
+      simple: "Dividing data into 3 piles: Practice (Train), Mock Quiz (Validation), and Final Exam (Test).",
+      analogy: "Like studying with textbook problems, taking a trial exam, and then sitting the real final exam.",
+      example: "80% Train to teach the AI, 10% Val to tune it, 10% Test locked away to prove it actually works.",
+      why: "The Test pile must be extra clean—and never mixed into Train—so you don't fool yourself with fake high scores."
+    },
+    {
+      id: "g_rca",
+      term: "Root Cause Analysis",
+      short: "RCA",
+      cat: "basics",
+      simple: "Digging past a mistake to find WHY it really happened: unclear rule, buggy tool, or tired human.",
+      analogy: "If a cake burns, RCA asks: 'Was the recipe wrong, is the oven broken, or did I forget the timer?'",
+      example: "Everyone's boxes lag behind moving cars by the exact same amount → it's a video tool bug, not lazy annotators.",
+      why: "Fixing the real cause stops the mistake from happening again tomorrow."
+    },
+
+    /* ---------- COMPUTER VISION & VIDEO ---------- */
+    {
+      id: "g_bbox",
+      term: "Bounding Box (2D Box)",
+      short: "BBox",
+      cat: "vision",
+      simple: "A simple rectangle drawn tightly around an object in a photo or video frame.",
+      analogy: "Like drawing a neat rectangular sticker frame right around a car—not too loose, not cutting off the wheels.",
+      example: "A tight green box touching the outermost pixels of a parked car, leaving out its dark shadow on the road.",
+      why: "Loose boxes teach the AI sloppy aim; tight boxes help robots judge exact distances."
+    },
+    {
+      id: "g_tightness",
+      term: "Pixel Tightness",
+      short: "1–2px",
+      cat: "vision",
+      simple: "How snugly the box edges hug the real object, usually within 1 to 2 tiny pixels.",
+      analogy: "Like gift-wrapping a shoebox tightly instead of stuffing it inside a giant moving crate.",
+      example: "A 15px empty gap around a forklift counts as a 'loose box' defect.",
+      why: "Extra empty background inside the box lowers the accuracy score (IoU)."
+    },
+    {
+      id: "g_occlusion",
+      term: "Occlusion",
+      short: "Blocked",
+      cat: "vision",
+      simple: "When an object is partly or fully hidden behind another object inside the photo or video.",
+      analogy: "Like a friend standing behind a tree—they are still there, just partly blocked from view.",
+      example: "A pedestrian whose legs are hidden behind a parked delivery van.",
+      why: "The rulebook will tell you whether to box only the visible part or estimate the hidden part too."
+    },
+    {
+      id: "g_truncation",
+      term: "Truncation",
+      short: "Cut off",
+      cat: "vision",
+      simple: "When an object gets sliced off by the outer edge of the camera frame itself.",
+      analogy: "Like taking a group selfie where half of someone's shoulder is outside the photo border.",
+      example: "Only the front half of a bus is inside the left side of the video screen.",
+      why: "Don't mix this up with Occlusion! Occlusion = blocked by an object; Truncation = cut off by the screen edge."
+    },
+    {
+      id: "g_amodal",
+      term: "Amodal vs. Visible-Only",
+      short: "Hidden",
+      cat: "vision",
+      simple: "Visible-Only boxes ONLY what your eyes can see. Amodal boxes guess the full hidden shape behind obstacles.",
+      analogy: "Like drawing just the peeking cat ears behind a sofa (Visible) vs. drawing where the whole cat body probably is (Amodal).",
+      example: "Always check the project Spec first—using Amodal on a Visible-Only project will fail QA!",
+      why: "Using the wrong mode causes huge disagreements between annotators."
+    },
+    {
+      id: "g_track_id",
+      term: "Track ID & ID Switch",
+      short: "Video",
+      cat: "vision",
+      simple: "A permanent ID number given to a moving object in a video. An 'ID Switch' is when that number accidentally changes.",
+      analogy: "Like a marathon runner's bib #7. If they run under a bridge and come out wearing bib #12, the race tracker gets confused.",
+      example: "Person Track #1 walks behind a pillar at 0:05 and exits at 0:07 labeled Track #2 → ID Switch defect!",
+      why: "Self-driving cars and robots need consistent IDs to predict where someone is walking next."
+    },
+    {
+      id: "g_interpolation",
+      term: "Keyframe & Interpolation",
+      short: "Frames",
+      cat: "vision",
+      simple: "You draw a box on frame 1 and frame 20 (keyframes), and the tool auto-moves the box on frames 2–19 (interpolation).",
+      analogy: "Like telling a GPS your start and end point and letting it connect the line in between.",
+      example: "If a robot turns sharply in the middle, the auto-moved box drifts off—you must scrub through to catch it.",
+      why: "Interpolation drift is one of the most common hidden bugs in video annotation."
+    },
+    {
+      id: "g_segmentation",
+      term: "Semantic vs. Instance Segmentation",
+      short: "Masks",
+      cat: "vision",
+      simple: "Coloring every pixel of an object. Semantic colors all cars the same; Instance gives each individual car its own color.",
+      analogy: "Semantic paints every apple red. Instance numbers them 'Apple #1', 'Apple #2', 'Apple #3'.",
+      example: "Semantic tells a robot 'that whole area is road'. Instance lets it count 4 separate pedestrians standing close together.",
+      why: "It gives much sharper outlines than simple rectangles."
+    },
+    {
+      id: "g_keypoints",
+      term: "Keypoints / Pose Estimation",
+      short: "Skeleton",
+      cat: "vision",
+      simple: "Placing dots on important body joints (shoulders, elbows, knees) to build a stick-figure skeleton.",
+      analogy: "Like connect-the-dots on a human body to see if they are waving, sitting, or falling.",
+      example: "Marking a warehouse worker's wrist and elbow joints so a robot arm knows they are reaching forward.",
+      why: "A single wrong joint (like mixing up left vs. right elbow) breaks posture tracking."
+    },
+    {
+      id: "g_lidar",
+      term: "3D Cuboid & LiDAR",
+      short: "3D",
+      cat: "vision",
+      simple: "A 3D laser map of dots (point cloud) where you wrap objects in a 3D box that also shows which way they face.",
+      analogy: "Like putting a transparent shoebox around a toy car in a 3D video game—with an arrow showing the front bumper.",
+      example: "Checking top-down, side, and front views so the 3D box sits flat on the ground and the arrow points forward.",
+      why: "If the arrow is flipped 180°, the self-driving car thinks an oncoming car is driving away!"
+    },
+    {
+      id: "g_gamma",
+      term: "Gamma / Contrast Boost",
+      short: "Light",
+      cat: "vision",
+      simple: "Temporarily turning up screen brightness in the labeling tool so you can see things hiding in dark shadows.",
+      analogy: "Like shining a flashlight into a dark garage before saying 'it's empty'.",
+      example: "Turning on Gamma Boost reveals a dark-clothed pedestrian standing in shade you would otherwise miss.",
+      why: "Helps catch missed hazards in night or shadowed frames."
+    },
+
+    /* ---------- METRICS & SCORING ---------- */
+    {
+      id: "g_iou",
+      term: "IoU (Intersection over Union)",
+      short: "IoU",
+      cat: "metrics",
+      simple: "A score from 0 to 1 showing how well two boxes overlap. Closer to 1.0 means nearly a perfect match.",
+      analogy: "Like placing two transparent sticky notes over each other—IoU measures how much they line up.",
+      example: "IoU ≥ 0.85 usually passes strict QA; IoU = 0.50 means the box is way too loose or shifted.",
+      why: "It's the #1 math check for bounding box accuracy."
+    },
+    {
+      id: "g_fp",
+      term: "False Positive (FP)",
+      short: "FP",
+      cat: "metrics",
+      simple: "A 'false alarm'—drawing a box on something that isn't really there (or shouldn't be labeled).",
+      analogy: "Like a smoke alarm beeping just because you burned toast.",
+      example: "Drawing a 'Person' box on a human reflection in a glass window or a billboard poster.",
+      why: "Too many FPs make an AI nervous and slam the brakes for shadows or posters."
+    },
+    {
+      id: "g_fn",
+      term: "False Negative (FN)",
+      short: "FN",
+      cat: "metrics",
+      simple: "A 'missed object'—something real was right there, and the annotator forgot to label it.",
+      analogy: "Like a goalkeeper letting the ball slip right past without moving.",
+      example: "A real pedestrian walks onto the screen at 0:08 and nobody puts a box around them.",
+      why: "In safety/robotics, FNs are super dangerous because the AI learns to ignore real people."
+    },
+    {
+      id: "g_precision",
+      term: "Precision",
+      short: "P",
+      cat: "metrics",
+      simple: "Out of all the boxes you drew, what percentage were actually right? (Measures cleanliness / fewer false alarms).",
+      analogy: "If you cast a fishing net and catch 9 fish + 1 old boot, your Precision is 90%.",
+      example: "High Precision means when you draw a box, you are almost always right—very few FPs.",
+      why: "Helps spot annotators who over-label junk, shadows, or reflections."
+    },
+    {
+      id: "g_recall",
+      term: "Recall",
+      short: "R",
+      cat: "metrics",
+      simple: "Out of all the real objects in the scene, what percentage did you actually find? (Measures completeness).",
+      analogy: "If there are 10 fish in a pond and you only catch 6 of them, your Recall is 60%.",
+      example: "High Precision (96%) + Low Recall (79%) usually means someone is rushing and skipping objects.",
+      why: "Spots missed objects (False Negatives) hidden in the background or late in a clip."
+    },
+    {
+      id: "g_f1",
+      term: "F1 Score",
+      short: "F1",
+      cat: "metrics",
+      simple: "One single blended score that balances Precision and Recall together.",
+      analogy: "Like a balanced report-card grade—you can't score high if you ace one part and bomb the other.",
+      example: "If Precision is 99% but Recall is 20%, F1 drops harshly to warn you something is wrong.",
+      why: "Gives managers a quick single number to track overall label quality."
+    },
+    {
+      id: "g_iaa",
+      term: "IAA (Inter-Annotator Agreement)",
+      short: "IAA",
+      cat: "metrics",
+      simple: "How often two or more humans agree when they label the exact same data without talking to each other.",
+      analogy: "Like two teachers independently grading the same essay to see if they give the same mark.",
+      example: "Low IAA usually means the rulebook is confusing—not necessarily that the workers are bad.",
+      why: "It proves whether your guidelines are clear enough for humans to follow reliably."
+    },
+    {
+      id: "g_kappa",
+      term: "Cohen's Kappa (κ)",
+      short: "κ",
+      cat: "metrics",
+      simple: "A smarter agreement score that removes 'lucky guesses' from raw percentage agreement.",
+      analogy: "If 95% of emails are safe, blindly stamping 'Safe' on everything gets 95% raw score—but Kappa catches you and gives 0.0!",
+      example: "κ ≥ 0.80 is Gold Standard; κ < 0.40 means stop and rewrite the unclear rulebook.",
+      why: "Protects QA teams from the Class-Imbalance Paradox (fake-high raw scores)."
+    },
+    {
+      id: "g_confusion_matrix",
+      term: "Confusion Matrix",
+      short: "Grid",
+      cat: "metrics",
+      simple: "A simple 2×2 scoreboard table showing what you got right vs. what you mixed up (TP, FP, FN, TN).",
+      analogy: "Like a sports stat sheet comparing 'Predicted Winner' vs. 'Actual Winner'.",
+      example: "Instantly reveals if an annotator keeps calling 'Van' a 'Truck' instead of guessing blindly.",
+      why: "Shows the exact pattern of mistakes so coaching is fast and targeted."
+    },
+    {
+      id: "g_wer",
+      term: "WER (Word Error Rate)",
+      short: "WER",
+      cat: "metrics",
+      simple: "How many words were wrong, missing, or extra in a speech transcript compared to the true text. Lower is better!",
+      analogy: "Like counting typos + skipped words + random extra words when someone copies a paragraph.",
+      example: "2 mistakes in a 10-word sentence = 20% WER (0% means a perfect transcript).",
+      why: "Standard score used to grade Audio & Speech-to-Text quality."
+    },
+
+    /* ---------- AI, NLP & AUDIO ---------- */
+    {
+      id: "g_rlhf",
+      term: "RLHF",
+      short: "AI",
+      cat: "ai",
+      simple: "Teaching an AI chatbot to sound smarter and nicer by having humans rank which AI answer is better.",
+      analogy: "Like training a puppy with treats—humans upvote helpful, honest answers and downvote bad ones.",
+      example: "Comparing Response A vs. Response B and picking the one that followed every rule without lying.",
+      why: "Human feedback is how modern chatbots become genuinely useful and safe."
+    },
+    {
+      id: "g_sft",
+      term: "SFT (Supervised Fine-Tuning)",
+      short: "SFT",
+      cat: "ai",
+      simple: "Teaching an AI by showing it thousands of hand-written example questions paired with ideal answers.",
+      analogy: "Like learning to write emails by reading a book of great sample emails first.",
+      example: "Writers draft crisp answers matching a strict JSON format or word limit for the AI to imitate.",
+      why: "High-quality SFT examples directly raise how well the AI follows instructions."
+    },
+    {
+      id: "g_hallucination",
+      term: "Hallucination",
+      short: "Fake",
+      cat: "ai",
+      simple: "When an AI confidently invents a fake fact, wrong date, or imaginary code feature that sounds totally real.",
+      analogy: "Like a friend who forgets the answer to a trivia question and makes one up with total confidence.",
+      example: "A chatbot claiming 'Python has a built-in list.sort_fast() method' when that doesn't exist.",
+      why: "QA reviewers must fact-check claims instead of trusting smooth, confident writing."
+    },
+    {
+      id: "g_verbosity_bias",
+      term: "Verbosity Bias",
+      short: "Bias",
+      cat: "ai",
+      simple: "A human habit of thinking a longer, prettier bullet-point answer is automatically better than a short, accurate one.",
+      analogy: "Like giving a student an A+ just for writing 5 pages, even if half the facts are wrong.",
+      example: "Choosing a 300-word fancy answer over a crisp 40-word answer that actually obeyed the word limit.",
+      why: "One of the #1 traps QA catches in LLM / RLHF review."
+    },
+    {
+      id: "g_3h",
+      term: "The 3H Rule (Harmless, Honest, Helpful)",
+      short: "3H",
+      cat: "ai",
+      simple: "The 3 checks for rating AI answers: Is it Safe (Harmless)? Is it True (Honest)? Is it Useful (Helpful)?",
+      analogy: "Like a good doctor: never hurt the patient, tell the truth, and actually solve the problem.",
+      example: "An answer can be super helpful, but if it shares dangerous instructions or lies, it fails 3H.",
+      why: "Easy order to rank AI answers objectively without personal bias."
+    },
+    {
+      id: "g_false_refusal",
+      term: "False Refusal",
+      short: "Safe?",
+      cat: "ai",
+      simple: "When an AI gets overly scared of a harmless word and says 'I cannot help with that' by mistake.",
+      analogy: "Like a security guard kicking you out of a library just because you asked for a book about 'killing weeds'.",
+      example: "User asks: 'How do I kill a frozen Python process in Linux?' — AI refuses because of the word 'kill'.",
+      why: "Good AI stays safe without annoying users on everyday harmless questions."
+    },
+    {
+      id: "g_ner",
+      term: "NER (Named Entity Recognition)",
+      short: "NER",
+      cat: "ai",
+      simple: "Highlighting specific real-world names inside a sentence—like People, Companies, Places, Dates, or Money.",
+      analogy: "Like taking different colored highlighters to mark names in yellow and dates in green on a printed article.",
+      example: "In 'Velox Inc. paid $45,000.', tag [Velox Inc.] as ORG and [$45,000] as MONEY (don't highlight the sentence period).",
+      why: "Tiny boundary slips (like grabbing an extra comma) break search and extraction systems."
+    },
+    {
+      id: "g_verbatim",
+      term: "True Verbatim",
+      short: "Audio",
+      cat: "ai",
+      simple: "Typing out EVERY single sound exactly as spoken—including 'um', 'uh', stutters, and tags like [cough].",
+      analogy: "Like recording a raw word-for-word courtroom transcript instead of polishing it into a clean blog post.",
+      example: "Audio says 'It w- went down [cough] twice' → you MUST keep 'w-' and '[cough]'.",
+      why: "Speech models need to learn how real messy human talking sounds."
+    },
+    {
+      id: "g_diarization",
+      term: "Speaker Diarization",
+      short: "Who?",
+      cat: "ai",
+      simple: "Labeling 'who spoke when' in an audio clip—like Speaker_01 (Agent) vs. Speaker_02 (Customer).",
+      analogy: "Like writing a movie script with the character's name next to each line of dialogue.",
+      example: "If the male agent's voice gets tagged as Speaker_02 (the female customer), that's a Speaker Swap defect!",
+      why: "Keeps call summaries and AI subtitles from mixing up what each person said."
+    },
+    {
+      id: "g_padding",
+      term: "Boundary Padding & Clipped Onset",
+      short: "ms",
+      cat: "ai",
+      simple: "Leaving a tiny sliver of quiet air (50–150 ms) before and after speech so the first/last letter never gets chopped off.",
+      analogy: "Like hitting 'Record' half a beat before you say 'Cheese!' so you don't cut off the smile.",
+      example: "Starting the timestamp too late slices 'Pl-' off 'Please', leaving '-ease check my router'.",
+      why: "Chopped consonants ruin speech-recognition training audio."
+    }
   ]
 };
 

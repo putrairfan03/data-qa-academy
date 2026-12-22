@@ -67,6 +67,7 @@
       <button class="nav-btn" data-tab="labs" onclick="switchTab('labs')">QA Simulators <span id="nav-count-labs" class="nav-count">0/14</span></button>
       <button class="nav-btn" data-tab="metrics" onclick="switchTab('metrics')">Metrics &amp; IAA</button>
       <button class="nav-btn" data-tab="handbook" onclick="switchTab('handbook')">Desk Handbook</button>
+      <button class="nav-btn" data-tab="glossary" onclick="switchTab('glossary')">Jargon &amp; Terms <span id="nav-count-glossary" class="nav-count">0/43</span></button>
       <button class="nav-btn" data-tab="robotics" onclick="switchTab('robotics')">Robotics &amp; SQL QA <span id="nav-count-robotics" class="nav-count">0/17</span></button>
       <button class="nav-btn" data-tab="round2" onclick="switchTab('round2')">Round 2 Sim <span id="nav-count-round2" class="nav-count">0/11</span></button>
       <button class="nav-btn" data-tab="exam" onclick="switchTab('exam')">Certification <span id="nav-count-exam" class="nav-count">0/15</span></button>
@@ -976,6 +977,56 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 9: LAYMAN JARGON & TERMS DICTIONARY               -->
+    <!-- ====================================================== -->
+    <section id="view-glossary" class="view-panel stack-md">
+      <div class="card stack-sm">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div class="stack-xs">
+            <span class="badge badge-brand">Plain-English Dictionary • Zero Scary Jargon</span>
+            <h2 style="font-size:20px;">Data QA Jargon &amp; Terms (Layman Guide)</h2>
+            <p style="font-size:13.5px;color:var(--text-secondary);max-width:680px;">
+              Every buzzword you'll hear in interviews and daily QA work—explained in simple, everyday language with real-life analogies and quick examples.
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="glossary-progress-badge" class="badge badge-success mono">0 / 43 Learned</span>
+            <button class="btn btn-sm" onclick="resetGlossaryProgress()">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Flashcard Flip Drill -->
+      <div class="card stack-sm" style="border-color:var(--brand-border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge badge-brand">Quick Flip Drill</span>
+            <span id="glossary-card-counter" class="mono" style="font-size:12px;color:var(--text-muted);">Card 1 / 43</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="prevGlossaryCard()">← Prev</button>
+            <button class="btn btn-primary btn-sm" onclick="flipGlossaryCard()">Flip Card ↻</button>
+            <button class="btn btn-sm" onclick="shuffleGlossaryCard()">Random 🎲</button>
+            <button class="btn btn-sm" onclick="nextGlossaryCard()">Next →</button>
+          </div>
+        </div>
+        <div id="glossary-flashcard" class="glossary-flashcard" onclick="flipGlossaryCard()" role="button" tabindex="0" aria-label="Flip Jargon Flashcard"></div>
+      </div>
+
+      <!-- Search & Category Filter Bar -->
+      <div class="card stack-sm" style="padding:14px 16px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <input id="glossary-search" class="input-field" style="flex:1;min-width:210px;font-family:var(--font-sans);" type="text" placeholder="Search any term, acronym (IoU, IAA, FP), or plain word..." oninput="onGlossarySearch(this.value)" />
+          <button id="glossary-unlearned-btn" class="btn btn-sm" onclick="toggleGlossaryUnlearned()">Show Unlearned Only</button>
+        </div>
+        <div id="glossary-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+
+      <!-- Responsive Cards Grid -->
+      <div id="glossary-grid" class="grid-2"></div>
     </section>
 
   </main>

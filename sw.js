@@ -1,4 +1,4 @@
-const CACHE_NAME = 'data-qa-academy-v3';
+const CACHE_NAME = 'data-qa-academy-v4';
 const ASSETS = [
   './',
   './index.html',

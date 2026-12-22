@@ -1823,6 +1823,67 @@ textarea.r2-textarea:focus {
   }
 }
 
+/* ==========================================================================
+   LAYMAN JARGON & TERMS DICTIONARY
+   ========================================================================== */
+.glossary-flashcard {
+  background: linear-gradient(155deg, var(--bg-subtle) 0%, var(--bg) 100%);
+  border: 2.5px dashed var(--brand-border);
+  border-radius: var(--radius-md);
+  padding: 22px 20px;
+  cursor: pointer;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.2s var(--ease-boing), border-color 0.2s ease, background 0.2s ease;
+  user-select: none;
+}
+
+.glossary-flashcard:hover {
+  border-color: var(--brand);
+  transform: translateY(-2px);
+}
+
+.glossary-flashcard.flipped {
+  border-style: solid;
+  border-color: var(--success-border);
+  background: linear-gradient(155deg, var(--success-soft) 0%, var(--bg-elevated) 100%);
+  animation: jellyPop 0.34s var(--ease-boing);
+}
+
+.glossary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.glossary-card.done {
+  border-color: var(--success-border);
+  background: color-mix(in srgb, var(--success-soft) 35%, var(--bg-elevated));
+}
+
+.glossary-analogy {
+  padding: 9px 12px;
+  border-left: 4px solid var(--accent);
+  background: var(--brand-soft);
+  border-radius: 0 10px 10px 0;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.glossary-meta-row {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1.5px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

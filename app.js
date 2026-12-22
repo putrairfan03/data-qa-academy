@@ -35,7 +35,13 @@
     r2Submitted: {},
     r2DrillsDone: {},
     r2DrillsOpen: {},
-    r2Checks: {}
+    r2Checks: {},
+    glossaryDone: {},
+    glossaryCat: 'all',
+    glossaryQuery: '',
+    glossaryOnlyUnlearned: false,
+    glossaryCardIdx: 0,
+    glossaryCardFlipped: false
   };
 
   // Persistence
@@ -127,6 +133,11 @@
       'Formula: [Spec §] + [Observation] + [Concrete Fix]!',
       'One-click copy Escalation Tickets for ambiguous specs!',
       'Avoid Hammer Syndrome on 100% clean test tasks!'
+    ],
+    'glossary': [
+      'Tap the Quick Flip Drill to quiz yourself fast!',
+      'Every term uses simple everyday analogies—zero stress!',
+      'Tick "Got It ✓" as you master each buzzword!'
     ],
     'robotics:types': [
       'Connect your UTM 3D MRI slices to 3D LiDAR cuboids!',
@@ -535,6 +546,12 @@
     if (navR2) navR2.textContent = `${r2Count}/11`;
     const navExam = document.getElementById('nav-count-exam');
     if (navExam) navExam.textContent = `${examCount}/15`;
+    const gList = DATA.glossary || [];
+    const gDone = gList.filter(g => state.glossaryDone[g.id]).length;
+    const navGloss = document.getElementById('nav-count-glossary');
+    if (navGloss) navGloss.textContent = `${gDone}/${gList.length}`;
+    const glossBadge = document.getElementById('glossary-progress-badge');
+    if (glossBadge) glossBadge.textContent = `${gDone} / ${gList.length} Learned`;
 
     // Overview stats
     const ovPct = document.getElementById('ov-stat-pct');
@@ -2119,6 +2136,201 @@
   }
 
   // =====================================================
+  // 6B. LAYMAN JARGON & TERMS DICTIONARY
+  // =====================================================
+  const GLOSS_CATS = [
+    { id: 'all', label: 'All Terms' },
+    { id: 'basics', label: 'Basics & Workflow' },
+    { id: 'vision', label: 'Vision & Video' },
+    { id: 'metrics', label: 'Metrics & Scoring' },
+    { id: 'ai', label: 'AI, NLP & Audio' }
+  ];
+
+  const GLOSS_CAT_LABEL = {
+    basics: 'Basics & Workflow',
+    vision: 'Vision & Video',
+    metrics: 'Metrics & Scoring',
+    ai: 'AI, NLP & Audio'
+  };
+
+  function getFilteredGlossary() {
+    const list = DATA.glossary || [];
+    const q = (state.glossaryQuery || '').toLowerCase().trim();
+    return list.filter(item => {
+      if (state.glossaryCat !== 'all' && item.cat !== state.glossaryCat) return false;
+      if (state.glossaryOnlyUnlearned && state.glossaryDone[item.id]) return false;
+      if (!q) return true;
+      return (
+        item.term.toLowerCase().includes(q) ||
+        (item.short && item.short.toLowerCase().includes(q)) ||
+        item.simple.toLowerCase().includes(q) ||
+        item.analogy.toLowerCase().includes(q) ||
+        item.example.toLowerCase().includes(q)
+      );
+    });
+  }
+
+  function renderGlossaryFlashcard() {
+    const list = DATA.glossary || [];
+    const card = document.getElementById('glossary-flashcard');
+    const ctr = document.getElementById('glossary-card-counter');
+    if (!card || !list.length) return;
+    const idx = ((state.glossaryCardIdx % list.length) + list.length) % list.length;
+    state.glossaryCardIdx = idx;
+    const item = list[idx];
+    const done = !!state.glossaryDone[item.id];
+    if (ctr) ctr.textContent = `Card ${idx + 1} / ${list.length}`;
+
+    card.className = 'glossary-flashcard' + (state.glossaryCardFlipped ? ' flipped' : '');
+    if (!state.glossaryCardFlipped) {
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="badge">${escapeHtml(GLOSS_CAT_LABEL[item.cat] || item.cat)}</span>
+          <span class="mono" style="font-size:11px;color:var(--text-muted);">Tap to reveal plain-English meaning ↻</span>
+        </div>
+        <div style="font-size:21px;font-weight:800;letter-spacing:-0.02em;">
+          ${escapeHtml(item.term)}
+          ${item.short ? `<span class="badge badge-brand mono" style="margin-left:6px;vertical-align:middle;">${escapeHtml(item.short)}</span>` : ''}
+        </div>
+        <div style="font-size:12.5px;color:var(--text-secondary);">Pause 2 seconds—try explaining this in one simple sentence before flipping!</div>
+      `;
+    } else {
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:15px;color:var(--success);">${escapeHtml(item.term)}</strong>
+          <button class="btn btn-sm ${done ? 'btn-primary' : ''}" onclick="event.stopPropagation(); toggleGlossaryDone('${item.id}')">
+            ${done ? '✓ Got It!' : 'Mark Got It'}
+          </button>
+        </div>
+        <div style="font-size:14px;font-weight:600;">${escapeHtml(item.simple)}</div>
+        <div class="glossary-analogy"><strong>Think of it like:</strong> ${escapeHtml(item.analogy)}</div>
+        <div style="font-size:12px;color:var(--text-secondary);"><strong>Example:</strong> ${escapeHtml(item.example)}</div>
+      `;
+    }
+  }
+
+  window.flipGlossaryCard = function () {
+    state.glossaryCardFlipped = !state.glossaryCardFlipped;
+    renderGlossaryFlashcard();
+  };
+
+  window.nextGlossaryCard = function () {
+    state.glossaryCardIdx += 1;
+    state.glossaryCardFlipped = false;
+    renderGlossaryFlashcard();
+  };
+
+  window.prevGlossaryCard = function () {
+    state.glossaryCardIdx -= 1;
+    state.glossaryCardFlipped = false;
+    renderGlossaryFlashcard();
+  };
+
+  window.shuffleGlossaryCard = function () {
+    const list = DATA.glossary || [];
+    if (!list.length) return;
+    let next = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && next === state.glossaryCardIdx) next = (next + 1) % list.length;
+    state.glossaryCardIdx = next;
+    state.glossaryCardFlipped = false;
+    renderGlossaryFlashcard();
+    spawnCartoonBurst();
+  };
+
+  window.setGlossaryCat = function (catId) {
+    state.glossaryCat = catId;
+    renderGlossary();
+  };
+
+  window.onGlossarySearch = function (val) {
+    state.glossaryQuery = val;
+    renderGlossaryListOnly();
+  };
+
+  window.toggleGlossaryUnlearned = function () {
+    state.glossaryOnlyUnlearned = !state.glossaryOnlyUnlearned;
+    renderGlossary();
+  };
+
+  window.toggleGlossaryDone = function (id) {
+    state.glossaryDone[id] = !state.glossaryDone[id];
+    if (state.glossaryDone[id]) {
+      spawnCartoonBurst();
+      if (typeof qbotCelebrate === 'function') qbotCelebrate('★ One more jargon word mastered!');
+      showToast('✓ Marked as learned!');
+    }
+    renderGlossaryFlashcard();
+    renderGlossaryListOnly();
+    saveState();
+  };
+
+  window.resetGlossaryProgress = function () {
+    state.glossaryDone = {};
+    renderGlossary();
+    saveState();
+    showToast('Glossary progress reset');
+  };
+
+  function renderGlossaryListOnly() {
+    const grid = document.getElementById('glossary-grid');
+    if (!grid) return;
+    const filtered = getFilteredGlossary();
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:26px;">No matching terms found. Try another keyword or clear your filter.</div>`;
+      return;
+    }
+    grid.innerHTML = filtered.map(item => {
+      const done = !!state.glossaryDone[item.id];
+      return `
+        <article class="card glossary-card ${done ? 'done' : ''}">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                <span class="badge">${escapeHtml(GLOSS_CAT_LABEL[item.cat] || item.cat)}</span>
+                ${item.short ? `<span class="badge badge-brand mono">${escapeHtml(item.short)}</span>` : ''}
+              </div>
+              <h3 style="font-size:16px;">${escapeHtml(item.term)}</h3>
+            </div>
+            <button class="btn btn-sm ${done ? 'btn-primary' : ''}" style="flex-shrink:0;" onclick="toggleGlossaryDone('${item.id}')">
+              ${done ? '✓ Got It' : 'Got It?'}
+            </button>
+          </div>
+          <p style="font-size:13.5px;color:var(--text);font-weight:500;">${escapeHtml(item.simple)}</p>
+          <div class="glossary-analogy">
+            <strong>💡 Think of it like:</strong> ${escapeHtml(item.analogy)}
+          </div>
+          <div class="glossary-meta-row">
+            <div><strong style="color:var(--brand);">Example:</strong> ${escapeHtml(item.example)}</div>
+            <div><strong style="color:var(--success);">Why it matters:</strong> ${escapeHtml(item.why)}</div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderGlossary() {
+    const pills = document.getElementById('glossary-cat-pills');
+    const all = DATA.glossary || [];
+    if (pills) {
+      pills.innerHTML = GLOSS_CATS.map(c => {
+        const count = c.id === 'all' ? all.length : all.filter(i => i.cat === c.id).length;
+        const active = state.glossaryCat === c.id;
+        return `<button class="btn btn-sm ${active ? 'btn-primary' : ''}" onclick="setGlossaryCat('${c.id}')">${escapeHtml(c.label)} (${count})</button>`;
+      }).join('');
+    }
+    const unBtn = document.getElementById('glossary-unlearned-btn');
+    if (unBtn) {
+      unBtn.className = state.glossaryOnlyUnlearned ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      unBtn.textContent = state.glossaryOnlyUnlearned ? '✓ Unlearned Only' : 'Show Unlearned Only';
+    }
+    const sInp = document.getElementById('glossary-search');
+    if (sInp && sInp.value !== state.glossaryQuery) sInp.value = state.glossaryQuery || '';
+
+    renderGlossaryFlashcard();
+    renderGlossaryListOnly();
+  }
+
+  // =====================================================
   // 7. COMMAND-K QUICK SEARCH PALETTE
   // =====================================================
   const SEARCH_ITEMS = [
@@ -2132,6 +2344,8 @@
     { title: 'Calculator: Live Word-Diff ASR Word Error Rate (WER)', sub: 'Levenshtein edit distance word accuracy', action: () => switchTab('metrics') },
     { title: 'Desk Handbook: 3-Part QA Feedback Builder & Escalation Templates', sub: 'Copy ready-to-paste QA comments & edge-case tickets', action: () => switchTab('handbook') },
     { title: 'Desk Handbook: Top 10 Hiring Assessment Traps Checklist', sub: 'Avoid Hammer Syndrome, shadow boxes, and clipped audio plosives', action: () => switchTab('handbook') },
+    { title: 'Jargon & Terms: Plain-English Data QA Dictionary (43 Terms)', sub: 'Easy layman explanations, analogies & flashcard drill', action: () => switchTab('glossary') },
+    ...(DATA.glossary || []).map(g => ({ title: `Term: ${g.term}`, sub: g.simple, action: () => { switchTab('glossary'); state.glossaryCat = 'all'; state.glossaryOnlyUnlearned = false; state.glossaryQuery = g.term; renderGlossary(); } })),
     { title: 'Final 15-Question Data QA Certification Mock Exam', sub: 'Test job readiness across all modalities (target ≥80%)', action: () => switchTab('exam') },
     { title: 'Robotics & Spatial CV: 3D LiDAR, Video Tracking & Keypoints', sub: '6 spatial annotation types + edge cases & mathematical bridges', action: () => { switchTab('robotics'); switchRobSub('types'); } },
     { title: 'SQL & Python (pandas/NumPy) Data QA Audit Scripts', sub: '5 copyable queries: duplicates, null gates, Z-score outliers & batch IoU', action: () => { switchTab('robotics'); switchRobSub('sql'); } },
@@ -2275,6 +2489,7 @@
     calcWer();
     renderHandbook();
     updateFeedbackBuilder();
+    renderGlossary();
     renderExam();
     renderRoboticsTab();
     switchRobSub(state.robSub || 'types');
