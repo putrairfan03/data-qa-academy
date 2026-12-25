@@ -71,6 +71,73 @@
     updateProgressUI();
   }
 
+  window.restartAllProgress = function () {
+    const ok = confirm('Restart all progress & answers so you can practice everything again from 0%? (Your Dark/Light theme stays the same.)');
+    if (!ok) return;
+
+    if (typeof r2Pause === 'function') r2Pause();
+    if (typeof csPauseAll === 'function') csPauseAll();
+
+    const savedTheme = state.theme;
+    const savedTab = state.tab;
+    Object.assign(state, {
+      theme: savedTheme,
+      tab: savedTab,
+      activeModule: 0,
+      completedModules: {},
+      moduleQuizAnswers: {},
+      checklist: {},
+      trapChecks: {},
+      activeCvTarget: 1,
+      gammaBoost: false,
+      cvAudits: {},
+      nlpAudits: {},
+      nlpConstraintChecks: {},
+      audioAudits: {},
+      examAnswers: {},
+      robRead: {},
+      robRca: {},
+      robStarDone: {},
+      robStarOpen: {},
+      r2Case: 0,
+      r2MaxWatched: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
+      r2Unlocked: { 0: false, 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false },
+      r2Verdicts: {},
+      r2Justs: {},
+      r2Submitted: {},
+      r2CasesRead: {},
+      r2DrillsDone: {},
+      r2DrillsOpen: {},
+      r2Checks: {},
+      glossaryDone: {},
+      glossaryCardIdx: 0,
+      glossaryCardFlipped: false
+    });
+    r2Time = 0;
+
+    try {
+      localStorage.removeItem('dqa_state_v2');
+      localStorage.setItem('dqa_theme_brown_v1', savedTheme);
+    } catch (e) {}
+
+    renderOverviewChecklist();
+    renderModuleSidebar();
+    renderModuleContent();
+    renderCvInspector();
+    renderNlpLab();
+    renderAudioLab();
+    renderHandbook();
+    renderGlossary();
+    renderExam();
+    renderRoboticsTab();
+    renderRound2Tab();
+    updateProgressUI();
+
+    spawnCartoonBurst();
+    if (typeof qbotCelebrate === 'function') qbotCelebrate('↻ Fresh start! Let\'s practice again from 0%!');
+    showToast('↻ Progress reset to 0% — ready to retry!');
+  };
+
   // Playful Cartoon Confetti / Star Burst Micro-Animation
   let lastClickXY = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
   document.addEventListener('pointerdown', (e) => {
