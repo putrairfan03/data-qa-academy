@@ -18,24 +18,24 @@ window.QA_DATA = {
       code: "01",
       title: "Foundations & The Golden Rule",
       readTime: "5 min",
-      subtitle: "How ML datasets work, production QA pipelines, and auditing strictly to written spec.",
-      overview: "Machine learning models learn decision boundaries directly from human-labeled Ground Truth. Systematic label noise shifts model behavior in wrong directions, while noisy evaluation sets blind engineers to production regressions. As a Data QA Specialist, you are the final quality gate between raw annotation and model training.",
+      subtitle: "How AI datasets work, the QA steps, and why we always follow the written rules.",
+      overview: "AI learns directly from the examples humans label ('Ground Truth'). If our labels are messy, the AI learns the wrong things. As a Data QA Analyst, you are the final checker making sure only clean, accurate data reaches the AI.",
       rules: [
-        { title: "The Production QA Lifecycle", text: "Raw Data Ingestion → Model Pre-Labeling → L1 Human Annotation → Automated Lints & Blind Gold Checks → L2 Human QA Audit → Consensus / Ground Truth Delivery." },
-        { title: "The Golden Rule of Data QA", text: "Always audit strictly against the written project Guideline Spec—never personal intuition or rules from a previous job. If Spec §2.1 groups light pickup trucks under 'Car', enforce 'Car'." },
-        { title: "Coaching vs. Escalation", text: "When 1 out of 10 annotators misses a rule, send coaching feedback. When 5 out of 10 experienced annotators disagree on an item, you found a Guideline Gap—escalate to the Project Lead." }
+        { title: "The QA Steps (Start to Finish)", text: "Raw Data → AI First Draft → First Human Labels It (L1) → Auto Checks & Secret Test Tasks → Second Human Checks It (L2 QA — You!) → Final Clean Data." },
+        { title: "The Golden Rule of Data QA", text: "Always follow the project's written rulebook — never guess using personal opinion or rules from another job. If Rule §2.1 says 'label pickup trucks as Car', mark them as 'Car'." },
+        { title: "When to Coach vs. When to Ask the Lead", text: "If 1 out of 10 workers misses a rule, send friendly coaching feedback. If 5 out of 10 experienced workers disagree on the same item, the rulebook is unclear — ask your Lead to clarify." }
       ],
-      tableTitle: "Dataset Splits Every QA Specialist Must Know",
-      tableHeaders: ["Split", "Role in ML", "QA Standard"],
+      tableTitle: "The 4 Data Piles Every QA Checker Should Know",
+      tableHeaders: ["Data Pile", "What It Does for the AI", "Quality Needed"],
       tableRows: [
-        ["Training Set", "Updates model weights during gradient descent (largest volume)", "High accuracy (92%–97%+ batch pass rate)"],
-        ["Validation / Dev", "Tunes hyperparameters & selects model checkpoints", "Very high accuracy; zero overlap/leakage with Train"],
-        ["Test / Holdout", "Measures real-world generalization prior to release", "Near-100% accuracy; multi-pass QA + expert adjudication"],
-        ["Gold / Honeypot", "Pre-verified tasks secretly injected into live L1 queues", "100% unambiguous compliance with current spec version"]
+        ["Training Set", "The main study pile the AI learns from (biggest size)", "High quality (92%–97%+ pass rate)"],
+        ["Validation / Dev", "A practice quiz used to tune and adjust the AI", "Very high quality; never mix with Training"],
+        ["Test / Holdout", "The final exam used to check if the AI works in real life", "Near 100% clean; checked by senior reviewers"],
+        ["Gold / Honeypot", "Secret test tasks with known answers mixed into daily work", "100% clear and matches the latest rulebook"]
       ],
-      failCase: "Rejecting pickup trucks labeled 'Car' based on personal intuition, even though Spec §2.1 explicitly defines passenger cars & pickups together.",
-      passCase: "Checking the latest Guideline Changelog first, verifying Spec §2.1, approving compliant items, and citing exact section numbers on real defects.",
-      proTip: "Before auditing Task #1 on any new project or hiring test, scroll straight to the bottom of the guideline document to read the Edge-Case Appendix / Changelog—updated rules often override page 1!",
+      failCase: "Marking a pickup truck wrong just because you think it looks like a truck, even though Rule §2.1 says pickups count as 'Car'.",
+      passCase: "Checking the latest rule updates first, following Rule §2.1, passing good work, and pointing to the exact rule number when something is really wrong.",
+      proTip: "Before checking Task #1 on any new project or test, scroll to the bottom of the rules doc to read the FAQ / Updates — new rules often replace old rules on page 1!",
       quiz: {
         q: "You spot an electric 3-wheeled cargo trike in 14 urban tasks. The spec defines 'Bicycle' and 'Motorcycle' without mentioning trikes, and veteran annotators are splitting 50/50. What is the right QA action?",
         options: [
@@ -52,25 +52,25 @@ window.QA_DATA = {
       code: "02",
       title: "Computer Vision (CV) QA",
       readTime: "7 min",
-      subtitle: "2D bounding boxes, occlusion vs. truncation, polygons, 3D LiDAR, and video tracking drift.",
-      overview: "In Computer Vision QA, spatial tightness and scene completeness are everything. Loose boxes with background air gaps degrade localization IoU, while missed small pedestrians (False Negatives) actively train object detectors to suppress real-world hazards.",
+      subtitle: "Neat boxes, blocked vs. cut-off objects, outlines, 3D maps, and video tracking.",
+      overview: "In Computer Vision QA, neat tight boxes and not missing any objects matter most. Loose boxes with empty space around them lower your score (IoU), and missed people (False Negatives) teach the AI to ignore real dangers.",
       rules: [
-        { title: "1–2px Pixel Tightness", text: "Edges must touch the outermost visible pixels of the target within 1–2px without clipping mirrors/feet and without wrapping cast asphalt shadows or window reflections." },
-        { title: "Occlusion vs. Truncation", text: "Occlusion = blocked by another object inside the scene (check whether spec uses Visible-Only or Amodal full-body estimation). Truncation = cut off by the physical camera frame edge (clamp at border, set truncated=true)." },
-        { title: "Video & Segmentation Checks", text: "Scrub interpolated frames between keyframes to catch nonlinear drift; ensure persistent Track IDs across temporary occlusions (no ID switching); maintain smooth polygon vertices along curves." }
+        { title: "Keep Boxes Snug (1–2px Gap)", text: "Box edges should hug the visible object within 1–2 tiny pixels. Don't chop off mirrors or feet, and don't wrap floor shadows or window reflections." },
+        { title: "Occlusion vs. Truncation", text: "Occlusion = blocked by ANOTHER object in the scene (check if the rule says Visible-Only or guess hidden parts). Truncation = cut off by the CAMERA SCREEN EDGE (stop at the border and mark truncated=true)." },
+        { title: "Video & Outline Checks", text: "Scroll through middle frames in videos so auto-moved boxes don't drift off. Keep the exact same Track ID even after someone walks behind a pole. Make curved outlines smooth." }
       ],
-      tableTitle: "Standard Computer Vision Defect Taxonomy",
-      tableHeaders: ["Defect Class", "What Happened", "Typical Severity"],
+      tableTitle: "Common Picture & Video Mistakes",
+      tableHeaders: ["Mistake Type", "What Went Wrong", "How Serious"],
       tableRows: [
-        ["False Negative (FN)", "Valid target above min pixel size (e.g. ≥25px) left completely unlabeled", "Critical / Major"],
-        ["False Positive (FP)", "Phantom box drawn on shadow, glass reflection, billboard photo, or noise", "Major"],
-        ["Misclassification", "Tight box geometry, wrong class ontology ('Truck' labeled 'Car')", "Major"],
-        ["Boundary / IoU Error", "Air gap >2px or clipped extremity causing IoU below threshold (<0.80)", "Major / Minor"],
-        ["Track ID Switch", "Same physical actor gets a new ID after passing behind a pole/bus in video", "Major"]
+        ["False Negative (FN)", "A real object big enough to label (e.g. ≥25px) was completely missed", "Very Serious / Major"],
+        ["False Positive (FP)", "A box was drawn on a shadow, glass reflection, poster, or noise", "Major"],
+        ["Wrong Label Class", "Box shape is neat, but wrong name ('Truck' labeled as 'Car')", "Major"],
+        ["Loose / Bad Box (IoU)", "Empty gap >2px or chopped edge making IoU score too low (<0.80)", "Major / Minor"],
+        ["Track ID Switch", "The same person gets a brand-new ID number after walking behind a pole", "Major"]
       ],
-      failCase: "Extending a white sedan's box 14px downward to wrap its dark tire shadow, while missing a dark-clothed pedestrian standing in shade.",
-      passCase: "Temporarily boosting Gamma/Brightness to spot shadowed pedestrians, and cropping vehicle boxes tightly to physical rubber-tire contact.",
-      proTip: "Never audit dark or nighttime frames at default contrast! Toggle Brightness/Gamma up temporarily—you will catch 30%+ more missed background objects.",
+      failCase: "Stretching a white car's box down to include its dark tire shadow, while missing a person wearing dark clothes standing in shade.",
+      passCase: "Turning up Brightness/Gamma briefly to spot people in shadows, and stopping the car's box right at the real tires.",
+      proTip: "Never check dark or night videos at normal brightness! Turn up Brightness/Gamma for a second — you'll catch 30%+ more hidden objects.",
       quiz: {
         q: "In a 200-frame driving clip, Cyclist_04 passes completely behind a delivery van at Frame 60 and emerges at Frame 78. The L1 annotator ended Track #04 and created Track #15 at Frame 78. How do you grade this?",
         options: [
@@ -87,24 +87,24 @@ window.QA_DATA = {
       code: "03",
       title: "NLP, LLMs, SFT & RLHF QA",
       readTime: "8 min",
-      subtitle: "NER token boundaries, SFT constraint verification, 3H preference ranking, and hallucination audits.",
-      overview: "Evaluating Large Language Models requires forensic reading. Modern LLMs write false dates, invented API parameters, and buggy code in confident, polished Markdown. Your job in NLP/RLHF QA is to catch factual hallucinations, constraint violations, and human rater biases.",
+      subtitle: "Highlighting names (NER), checking AI rules, ranking answers (RLHF), and spotting fake facts.",
+      overview: "Checking AI text answers takes careful reading. Chatbots can write fake dates, wrong facts, or broken code while sounding super polite and confident. Your job is to spot fake facts ('hallucinations'), broken rules, and unfair ratings.",
       rules: [
-        { title: "Atomic Prompt Constraint Checklist", text: "Decompose every prompt into explicit + negative constraints (word/bullet caps, JSON schema, forbidden words, tone). Missing even one hard constraint fails Instruction Following." },
-        { title: "The 3H Hierarchy & False Refusals", text: "Evaluate Harmlessness (Safety), Honesty (Factuality), and Helpfulness. Penalize unsafe outputs AND penalize False Refusals (models refusing benign Linux 'kill process' or defensive security prompts)." },
-        { title: "Defeating Verbosity Bias", text: "Human raters instinctively prefer longer bulleted responses over short accurate ones. Always fact-check every verifiable claim before judging formatting polish." }
+        { title: "Check Every Rule One by One", text: "List every rule in the user's question (word limit, bullet limit, forbidden words, tone). Missing even one clear rule means it fails." },
+        { title: "The 3H Check & Over-Refusals", text: "Check if an answer is Harmless (Safe), Honest (True), and Helpful (Useful). Also catch 'False Refusals' — when the AI refuses a totally safe tech question just because of a scary word like 'kill process'." },
+        { title: "Watch Out for 'Longer = Better' Bias", text: "Humans often pick longer, prettier bullet-point answers even when they have wrong facts. Always check if the facts are true BEFORE judging style." }
       ],
-      tableTitle: "Named Entity Recognition (NER) Span Hygiene Rules",
-      tableHeaders: ["Boundary Case", "Defective Span (Fail)", "Clean Span (Pass)"],
+      tableTitle: "Simple Rules for Highlighting Names (NER)",
+      tableHeaders: ["Tricky Case", "Wrong Highlight (Fail)", "Clean Highlight (Pass)"],
       tableRows: [
-        ["Trailing Punctuation", "[Dr. Sarah Lin,] (PERSON)", "[Sarah Lin] (exclude comma & title per spec)"],
-        ["Corporate Suffixes", "[Velox Inc]. (ORG)", "[Velox Inc.] (period belongs to 'Inc.')"],
-        ["Leading Articles", "[the Amazon River] (LOC)", "the [Amazon River] (unless official title)"],
-        ["Currency Symbols", "$[45,000.] (MONEY)", "[$45,000] (include $, exclude sentence period)"]
+        ["Titles & Commas", "[Dr. Sarah Lin,] (PERSON)", "[Sarah Lin] (skip 'Dr.' & comma if rules say so)"],
+        ["Company Endings", "[Velox Inc]. (ORG)", "[Velox Inc.] (keep the dot in 'Inc.')"],
+        ["Starting 'the'", "[the Amazon River] (LOC)", "the [Amazon River] (unless official name)"],
+        ["Money Symbols", "$[45,000.] (MONEY)", "[$45,000] (include $, skip sentence dot)"]
       ],
-      failCase: "Approving an L1 rater who chose a polite 500-word response that hallucinated Python's list.sort() behavior, with rationale: 'Response A is clearer and well-formatted.'",
-      passCase: "Verifying technical claims independently, overturning Verbosity Bias, and requiring comparative evidence-backed rationales citing exact line errors.",
-      proTip: "Run Ctrl+F immediately for negative lexical constraints ('without using the word sun') and verify exact word/bullet counts before reading prose!",
+      failCase: "Approving a 500-word fancy answer that lied about how Python sorting works, just because 'it looks cleaner and longer'.",
+      passCase: "Fact-checking every technical claim first, picking the short correct answer, and writing clearly which exact line was wrong.",
+      proTip: "Use Ctrl+F right away to check forbidden words (like 'don't use the word sun') and count exact words or bullet points before reading deeply!",
       quiz: {
         q: "Prompt: 'Give 3 healthy dinner ideas in under 55 words total. Do not mention chicken.' Response A is 49 words, 3 ideas (salmon, tofu, lentils). Response B is 135 words with macro tables and recipes, no chicken. Which must win?",
         options: [
@@ -121,24 +121,24 @@ window.QA_DATA = {
       code: "04",
       title: "Audio & Speech (ASR) QA",
       readTime: "6 min",
-      subtitle: "True Verbatim vs. Clean Read rules, 50–150ms timestamp padding, and speaker diarization.",
-      overview: "Speech recognition (ASR) and synthesis (TTS) datasets align text tokens directly to 10–20ms acoustic frames. A typo-free transcript paired with a clipped start timestamp slices off initial consonants and corrupts phoneme alignment.",
+      subtitle: "Word-for-word vs. clean text, tiny quiet gaps (50–150ms), and right Speaker IDs.",
+      overview: "Audio AI needs exact text matched to the exact timing of each spoken word. Even if spelling is 100% right, starting a cut too late chops off the first sound (like turning 'Please' into '-ease').",
       rules: [
-        { title: "Confirm Verbatim vs. Clean Read First", text: "True Verbatim keeps fillers ('um', 'uh'), stutters ('w- went'), and acoustic tags ([cough], [laughter]). Clean Read strips disfluencies and expands 'gonna' → 'going to'." },
-        { title: "50–150ms Lead-In / Lead-Out Padding", text: "Play each segment in isolation! Start/end markers need 50–150ms of natural silence buffer so plosives (p/t/k/b) and trailing fricatives (s/f) are never clipped." },
-        { title: "Diarization & Unclear Audio", text: "Maintain consistent Speaker_01 / Speaker_02 IDs across pauses, split long internal silences (>0.5s–1.0s), and enforce [inaudible] rather than guessing drowned-out speech." }
+        { title: "Check Word-for-Word vs. Clean Read First", text: "True Verbatim keeps 'um', 'uh', stutters ('w- went'), and tags ([cough], [laughter]). Clean Read removes fillers and turns 'gonna' into 'going to'." },
+        { title: "Leave Tiny Quiet Space (50–150ms)", text: "Play every audio clip by itself! Leave a tiny bit of silence before and after speech so letters like 'p', 't', 'k', 's' never get chopped off." },
+        { title: "Keep Right Speaker ID & Never Guess", text: "Keep Speaker_01 and Speaker_02 consistent across pauses. If noise hides a word completely, use [inaudible] instead of guessing." }
       ],
-      tableTitle: "True Verbatim vs. Clean Read Comparison",
-      tableHeaders: ["Audio Feature", "True Verbatim Spec", "Clean Read Spec"],
+      tableTitle: "True Verbatim vs. Clean Read (Easy Comparison)",
+      tableHeaders: ["Sound Type", "True Verbatim (Exact)", "Clean Read (Polished)"],
       tableRows: [
-        ["Fillers (um, uh)", "Keep exact approved spelling ('um', 'uh')", "Remove fillers unless carrying yes/no meaning"],
-        ["False Starts / Stutters", "Keep with hyphen: 'I w- went home'", "Clean to intended word: 'I went home'"],
-        ["Colloquialisms", "Keep spoken form: 'gonna', 'wanna'", "Normalize: 'going to', 'want to'"],
-        ["Non-Speech Sounds", "Insert inline tags: [laughter], [cough], [noise]", "Minimal tags (usually [inaudible] only)"]
+        ["Filler words (um, uh)", "Keep them ('um', 'uh')", "Remove them unless they mean yes/no"],
+        ["Stutters", "Keep with hyphen: 'I w- went home'", "Write clean word: 'I went home'"],
+        ["Casual speech", "Keep spoken form: 'gonna', 'wanna'", "Write full form: 'going to', 'want to'"],
+        ["Other sounds", "Add tags: [laughter], [cough], [noise]", "Skip most tags (usually just [inaudible])"]
       ],
-      failCase: "Scanning transcript spelling visually without playing segment boundaries—missing that 'Please' starts 120ms late and sounds like '-lease'.",
-      passCase: "Checking waveform/spectrogram onsets and replaying isolated clips with headphones to confirm crisp padding and consistent Speaker IDs.",
-      proTip: "Switch from Waveform to Spectrogram view when auditing faint consonant starts—plosives appear as crisp vertical energy spikes even when amplitude looks flat.",
+      failCase: "Only reading the spelling without pressing Play — missing that 'Please' was cut late and sounds like '-ease'.",
+      passCase: "Wearing headphones and playing each clip to check for chopped sounds, extra noises, and the right Speaker ID.",
+      proTip: "Look at the visual sound chart (Spectrogram) to spot quiet starting letters like 'p' or 't' — they show up as sharp vertical lines!",
       quiz: {
         q: "During ASR QA, an ambulance siren drowns out a 1-second word. After 3 listens with headphones, you suspect from sentence context it might be 'Tuesday', though no syllables are audible. What is the right QA ruling?",
         options: [
@@ -155,25 +155,25 @@ window.QA_DATA = {
       code: "05",
       title: "QA Metrics, IAA & Sampling",
       readTime: "7 min",
-      subtitle: "IoU, Precision/Recall/F1 diagnostics, WER, Cohen's Kappa paradox, and batch AQL.",
-      overview: "Senior Data QA Specialists diagnose team health quantitatively. Raw accuracy percentages hide skewed class failures—you need IoU for geometry, Precision vs. Recall for targeted coaching, WER for speech, and chance-corrected IAA (Cohen's Kappa) for calibration.",
+      subtitle: "Simple numbers to measure quality: IoU, Precision/Recall, WER, and Cohen's Kappa.",
+      overview: "Simple raw percentage scores can trick you! Good QA checkers use IoU for box neatness, Precision & Recall to spot WHO needs help with WHAT, WER for audio, and Cohen's Kappa to see real team agreement.",
       rules: [
-        { title: "IoU = Overlap / Union", text: "Spatial accuracy score from 0.0 to 1.0. Standard detection QA demands IoU ≥ 0.70–0.75; strict autonomous driving & medical QA demands IoU ≥ 0.85–0.90." },
-        { title: "Precision vs. Recall Coaching", text: "Low Recall (high FN) = annotator is rushing/skimming and missing real objects. Low Precision (high FP) = annotator is hallucinating boxes on shadows/reflections." },
-        { title: "Cohen's Kappa (κ) & Imbalance Paradox", text: "κ = (p_o - p_e) / (1 - p_e). On skewed data (95% Safe, 5% Toxic), two random guessers achieve 90.5% raw agreement while missing almost all Toxic items (κ ≈ 0.39)!" }
+        { title: "IoU = Overlap ÷ Combined Area", text: "A 0 to 1 score showing how well two boxes line up. Normal projects ask for IoU ≥ 0.70–0.75; strict self-driving or medical work asks for IoU ≥ 0.85–0.90." },
+        { title: "Precision vs. Recall (Simple Tip)", text: "Low Recall (missed objects / FN) = rushing and skipping things. Low Precision (extra junk / FP) = boxing shadows, posters, or reflections." },
+        { title: "Cohen's Kappa (κ) — No Lucky Guesses", text: "Formula: κ = (p_o - p_e) / (1 - p_e). If 95% of items are 'Safe', guessing 'Safe' on everything gets 95% raw score — Kappa exposes that as fake (κ ≈ 0.39)!" }
       ],
-      tableTitle: "Cohen's Kappa (κ) Benchmarks & QA Governance Action",
-      tableHeaders: ["Kappa Range", "Agreement Tier", "Required QA Action"],
+      tableTitle: "Cohen's Kappa (κ) Score Guide",
+      tableHeaders: ["Kappa Score", "What It Means", "What QA Should Do"],
       tableRows: [
-        ["< 0.20", "Slight / Chance", "Halt batch immediately; rewrite ambiguous specification"],
-        ["0.21 – 0.40", "Fair (Weak)", "Hold emergency calibration sync; add negative visual examples"],
-        ["0.41 – 0.60", "Moderate", "Retrain outlier raters; acceptable only on subjective style queues"],
-        ["0.61 – 0.80", "Substantial", "Healthy target range for complex NLP & RLHF preference ranking"],
-        ["0.81 – 1.00", "Almost Perfect", "Target standard for objective CV boxes, NER spans, and ASR"]
+        ["< 0.20", "Mostly Guessing", "Stop the batch right away and rewrite unclear rules"],
+        ["0.21 – 0.40", "Weak Agreement", "Call a quick team sync and add clear picture examples"],
+        ["0.41 – 0.60", "Okay / So-So", "Coach workers who differ most; okay only for opinion tasks"],
+        ["0.61 – 0.80", "Good & Strong", "Healthy target for tricky text / AI rating tasks"],
+        ["0.81 – 1.00", "Almost Perfect", "Target for clear CV boxes, name tags (NER), and audio"]
       ],
-      failCase: "Fixing only the 8 defective tasks found inside a 25-task sample (68% pass rate) and shipping the remaining 225 uninspected tasks straight to training.",
-      passCase: "Enforcing Acceptance Quality Limit (AQL) governance: rejecting the entire 250-task batch back for rework and re-sampling upon resubmission.",
-      proTip: "Audit 100% of new annotators during ramp-up until 3 consecutive batches hit ≥95%, then shift them to 10–15% random sampling + blind Gold tasks.",
+      failCase: "Only fixing 8 bad tasks inside a 25-task sample (68% pass) and letting the other 225 unchecked tasks go straight to the AI.",
+      passCase: "Sending the WHOLE 250-task batch back for fixing when the sample score fails, then checking a fresh sample after.",
+      proTip: "Check 100% of new workers' early batches until they hit ≥95% three times in a row. Then switch to 10–15% spot checks + secret Gold tasks.",
       quiz: {
         q: "An annotator's weekly CV audit scorecard shows Precision = 98.2% and Recall = 73.5%. What exact coaching message do they need?",
         options: [
@@ -190,23 +190,23 @@ window.QA_DATA = {
       code: "06",
       title: "Workflows, Feedback & Anti-Spam",
       readTime: "6 min",
-      subtitle: "Severity tiers, the 3-part feedback formula, and detecting speeders & LLM cheaters.",
-      overview: "Great QA auditors raise team accuracy without creating friction, while protecting training pipelines from bots, speeders, and unauthorized AI-generated evaluations.",
+      subtitle: "How serious mistakes are, the 3-part feedback rule, and spotting cheaters/speeders.",
+      overview: "Good QA checkers help the team get better without making people feel attacked — while stopping bots, speeders, or copy-pasted AI answers.",
       rules: [
-        { title: "Weighted Defect Severity", text: "Critical (-100 auto-fail: safety breach, missed pedestrian in lane, PII leak), Major (-10: wrong class, factual hallucination, speaker swap), Minor (-2: 2px loose edge)." },
-        { title: "3-Part Constructive Feedback Formula", text: "[1. Exact Spec Section] + [2. Objective Observation on Item ID] + [3. Concrete Required Fix]. Never leave emotional feedback like 'Sloppy boxes'." },
-        { title: "Catching Fraud & AI-on-AI Contamination", text: "Watch telemetry for impossible dwell times (speeding), straight-lining ('Response A' 20x in a row), and zero-keystroke copy-pasted ChatGPT rationales." }
+        { title: "How Serious Is the Mistake?", text: "Critical (-100 instant fail: safety danger, missed person on road, private info leak), Major (-10: wrong label, fake fact, wrong speaker), Minor (-2: tiny 2px loose edge)." },
+        { title: "3-Part Friendly Feedback Formula", text: "[1. Exact Rule #] + [2. What You Saw on Task #] + [3. Exact Fix Needed]. Never write rude comments like 'sloppy boxes'." },
+        { title: "Spotting Speeders & AI Cheaters", text: "Watch for crazy fast times (finishing a 5-min read in 30 seconds), picking 'Response A' 20 times in a row, or pasting huge ChatGPT essays in 1 click." }
       ],
-      tableTitle: "Telemetry Red Flags in Remote Annotation Queues",
-      tableHeaders: ["Signal", "What You Observe", "QA Integrity Action"],
+      tableTitle: "Warning Signs of Bad / Fake Work",
+      tableHeaders: ["Warning Sign", "What You Notice", "What to Do"],
       tableRows: [
-        ["Dwell-Time Anomaly", "1,400-word RLHF fact-check submitted in 34 seconds", "Flag for Speeding; quarantine recent tasks"],
-        ["Straight-Lining", "Selecting 'Response A Much Better' or 5/5 across 18 straight tasks", "Check against blind Gold tasks; suspend queue access"],
-        ["Zero-Keystroke Paste", "3-paragraph symmetrical rationale pasted in 1 clipboard event", "Audit for unauthorized LLM usage; check for hallucinated quotes"]
+        ["Too Fast", "Long 1,400-word check finished in 34 seconds", "Flag for speeding and pause recent tasks"],
+        ["Same Click Spam", "Picking 'A is Better' or 5/5 for 18 tasks in a row", "Check secret Gold tasks and pause access"],
+        ["Copy-Paste Essay", "Huge polished answer pasted in 1 single second", "Check for banned AI use & fake quotes"]
       ],
-      failCase: "Writing feedback: 'Wrong label again, read the guidelines!' — leaving the annotator confused and repeating the mistake tomorrow.",
-      passCase: "'[Spec §2.4 Occlusion] On Vehicle_07, box wraps bus bumper. Because this queue uses Visible-Only rules, crop left edge to visible hood (x=1142).'",
-      proTip: "Copy ready-to-use Feedback & Escalation templates directly from the 'Handbook' tab whenever you need them on the job!",
+      failCase: "Writing: 'Wrong again, read the rules!' — leaves the worker confused and making the same mistake tomorrow.",
+      passCase: "'[Rule §2.4 Occlusion] On Vehicle_07, box covers the bus bumper. Since we box only visible parts, pull left edge to the visible hood (x=1142).'",
+      proTip: "Grab ready-to-copy feedback messages from the 'Desk Handbook' tab anytime you need them at work!",
       quiz: {
         q: "While auditing RLHF rationales, you notice a rater completed twelve complex coding tasks in 30 seconds each, with polished essays quoting lines of code that don't actually appear in Response A or B. What happened?",
         options: [
@@ -223,23 +223,23 @@ window.QA_DATA = {
       code: "07",
       title: "Tooling, Test Traps & First 30 Days",
       readTime: "6 min",
-      subtitle: "High-speed QA UI shortcuts, top 10 hiring exam traps, and standing out for promotion.",
-      overview: "Your final chapter prepares you to ace pre-hire Data QA practical assessments and rapidly grow from L2 Reviewer to Senior QA / QA Lead in your first month.",
+      subtitle: "Fast keyboard habits, top 10 test traps, and how to stand out in Month 1.",
+      overview: "This last chapter helps you pass Data QA hiring tests and shine during your first 30 days on the job.",
       rules: [
-        { title: "Universal Tooling Speed Habits", text: "Across CVAT, Label Studio, Scale, and Labelbox: cycle objects systematically via sidebar ID list (Tab / ] keys), toggle fill opacity 0% ↔ 40%, and solo overlapping class layers." },
-        { title: "Avoid 'Hammer Syndrome'", text: "Qualification exams deliberately include 100% clean tasks alongside defective ones. Never invent fake nitpicks on compliant work—only reject actual spec violations!" },
-        { title: "First-30-Days Promotion Playbook", text: "Days 1–5: Read spec + FAQ twice. Days 6–15: Hit ≥98% Gold alignment before optimizing speed. Days 16–30: Track recurring team error trends and share visual 3-slide tips." }
+        { title: "Fast Tool Habits", text: "Use Tab / ] keys to jump through every object on the sidebar list, change box fill transparency (0% ↔ 40%) to spot missed items, and hide clutter layers when boxes overlap." },
+        { title: "Watch Out for 'Hammer Syndrome'", text: "Hiring tests always put 100% GOOD tasks next to bad ones. Don't make up fake mistakes on good work — only reject real rule breaks!" },
+        { title: "Simple First-30-Days Plan", text: "Days 1–5: Read rules + FAQ twice. Days 6–15: Hit ≥98% accuracy first, speed comes second. Days 16–30: Notice common team mistakes and share helpful picture tips." }
       ],
-      tableTitle: "First-30-Days Data QA Career Roadmap",
-      tableHeaders: ["Phase", "Primary Goal", "How You Stand Out"],
+      tableTitle: "Your First 30 Days Roadmap",
+      tableHeaders: ["Time", "Main Goal", "How to Stand Out"],
       tableRows: [
-        ["Days 1 – 5", "Calibration & Spec Mastery", "Build a 1-page personal threshold sheet; ask proactive edge-case questions"],
-        ["Days 6 – 15", "Precision Before Speed", "Shadow a Senior QA's rejections to learn Minor vs. Major severity calibration"],
-        ["Days 16 – 30", "Root-Cause Trend Spotting", "Post a short visual summary when you spot a recurring team-wide class confusion"]
+        ["Days 1 – 5", "Learn the Rules", "Make a 1-page cheat sheet of tricky rules; ask smart questions early"],
+        ["Days 6 – 15", "Accuracy Before Speed", "Study a senior QA's rejections to learn Minor vs. Major mistakes"],
+        ["Days 16 – 30", "Spot Team Patterns", "Share a quick visual summary when many people mix up the same 2 labels"]
       ],
-      failCase: "Failing a clean Pass task on a hiring qualification test by inventing an unwritten formatting rule ('Hammer Syndrome').",
-      passCase: "Measuring borderline small objects with the pixel readout, verifying negative prompt constraints with Ctrl+F, and passing compliant tasks confidently.",
-      proTip: "Head to the Simulator tab next to test your eyes on realistic CV, RLHF, and Audio defects!",
+      failCase: "Failing a completely good task on a hiring test because you invented a fake rule that wasn't written ('Hammer Syndrome').",
+      passCase: "Checking pixel sizes on tiny objects, using Ctrl+F for forbidden words, and confidently passing good tasks.",
+      proTip: "Jump to 'QA Simulators' next to practice spotting real-looking CV, AI text, and Audio mistakes!",
       quiz: {
         q: "What is 'Hammer Syndrome' during a Data QA hiring test or production audit?",
         options: [
@@ -489,16 +489,16 @@ window.QA_DATA = {
   ],
 
   traps: [
-    "Tiny valid background objects right above the minimum pixel size (always check exact pixel dimensions!).",
-    "Reflections of pedestrians in storefront glass or lifelike vinyl ad wraps on city buses.",
-    "Extending vehicle bounding boxes 6–12px downward to wrap dark tire shadows on asphalt.",
-    "Prettier, longer bulleted LLM response hiding 1 subtle wrong year or fabricated API flag (Verbosity Bias trap).",
-    "Negative prompt constraints ('in under 50 words without mentioning X') — always count words and run Ctrl+F.",
-    "False Safety Refusals on benign technical ('kill Linux child process'), historical, or defensive security prompts.",
-    "NER spans accidentally capturing trailing commas, sentence periods, or excluded honorifics ('Dr.').",
-    "Spotless audio transcript spelling paired with a late start timestamp clipping the first 80ms plosive ('Please' → '-lease').",
-    "Guideline Addendum / FAQ at the very bottom of the test doc overriding a rule from Page 1.",
-    "'Hammer Syndrome' — inventing fake nitpicks on 100% compliant tasks because you assume every test item has a bug."
+    "Tiny real objects just above the minimum pixel size (always check exact size!).",
+    "Reflections of people in shop windows or lifelike ads printed on city buses.",
+    "Dragging car boxes downward to include dark shadows under the tires.",
+    "Longer, prettier AI answers hiding 1 sneaky wrong year or fake fact ('Verbosity Bias').",
+    "Hidden rules in the question ('under 50 words, don't use X') — always count words and use Ctrl+F.",
+    "AI refusing totally safe tech questions (like 'kill a frozen Linux app') by mistake.",
+    "Name tags (NER) grabbing extra commas, dots, or titles like 'Dr.'.",
+    "Perfect audio spelling, but cutting the start too late so 'Please' sounds like '-ease'.",
+    "Rule updates / FAQ at the very bottom of the doc that override Page 1.",
+    "'Hammer Syndrome' — inventing fake mistakes on 100% good tasks just because you expect every test item to be wrong."
   ],
 
   exam: [
@@ -673,74 +673,74 @@ window.QA_DATA = {
     {
       id: "rob_bbox",
       tag: "Object Detection",
-      title: "1. 2D & Oriented Bounding Boxes (OBB)",
-      what: "Tight rectangular coordinates (x, y, w, h) — or rotated Oriented Bounding Boxes (x, y, w, h, θ) for angled warehouse parcels and robotic pick-and-place grippers.",
+      title: "1. 2D & Angled Bounding Boxes (OBB)",
+      what: "Neat rectangles drawn around objects — or tilted boxes for angled boxes on conveyor belts so robot arms know how to grab them.",
       edges: [
-        "Inconsistent Tightness / Shadow Bleed: Leaving >2px air gaps or stretching the bottom edge to wrap dark floor shadows (drops IoU below 0.85).",
-        "Occlusion vs. Truncation: Occlusion = blocked by another object inside the scene (Visible-Only vs. Amodal per spec). Truncation = cut off by camera border.",
-        "Reflections & Posters: Falsely boxing reflections of workers in polished floors, mirrors, or safety signage."
+        "Loose Edges / Shadow Included: Leaving >2px empty gaps or stretching the bottom down to cover dark floor shadows (drops IoU below 0.85).",
+        "Occlusion vs. Truncation: Occlusion = blocked by another object inside the photo. Truncation = cut off by the camera screen edge.",
+        "Reflections & Posters: Boxing reflections of workers on shiny floors, mirrors, or printed posters."
       ],
-      bridge: "Mathematical Bridge: Pixel box bounds [x_min, y_min, x_max, y_max] map directly to 2D matrix slicing in MATLAB and NumPy."
+      bridge: "Simple Math Link: Box edges [x_min, y_min, x_max, y_max] work just like picking rows/columns in MATLAB and NumPy."
     },
     {
       id: "rob_seg",
       tag: "Pixel-Level Masks",
-      title: "2. Polygon — Semantic vs. Instance Segmentation",
-      what: "Semantic: Every pixel gets a class ID (drivable floor, wall, conveyor). Instance: Separates individual overlapping items (Parcel_01, Parcel_02). Panoptic: Combines both.",
+      title: "2. Outlines — Semantic vs. Instance Masks",
+      what: "Coloring every pixel of an object. Semantic colors all 'Floor' the same. Instance separates each item (Box #1, Box #2). Panoptic does both.",
       edges: [
-        "Low Vertex Density (Jagged Curves): Clicking only 5 vertices around curved cables or drums, causing background pixel bleed.",
-        "Missing Interior Cutouts (Donut Holes): Forgetting to subtract background visible through pallet gaps or handles.",
-        "Z-Order / Void Slivers: Leaving 1–2px unlabeled gaps between drivable floor and obstacle polygons."
+        "Not Enough Dots (Boxy Curves): Putting only 5 dots around a round drum or cable, grabbing extra background pixels.",
+        "Forgetting Holes: Not cutting out empty gaps inside handles or wooden pallets.",
+        "Empty Slivers: Leaving tiny 1–2px blank gaps between the floor outline and an obstacle."
       ],
-      bridge: "Mathematical Bridge: Directly analogous to contouring anatomical organ boundaries across 3D MRI slices."
+      bridge: "Simple Math Link: Very similar to tracing organ outlines slice-by-slice in 3D MRI scans."
     },
     {
       id: "rob_kp",
       tag: "Pose & Kinematics",
-      title: "3. Keypoints / Skeletal Pose & Robotic Joints",
-      what: "Ordered landmark graphs (x, y, visibility_flag) tracking human worker ergonomics/safety or multi-joint robotic arm kinematics (base → elbow → wrist → gripper tips).",
+      title: "3. Keypoints / Body Dots & Robot Joints",
+      what: "Putting dots on key joints (shoulder, elbow, wrist) to show worker posture or how a robot arm bends.",
       edges: [
-        "Anatomical Left/Right Swap: Labeling Left Wrist from viewer's left instead of subject's own left when facing the camera.",
-        "Visibility State Error: Marking an occluded joint behind a torso (visibility=1) as clearly visible (visibility=2) or deleting it.",
-        "Motion-Blur Drift: Placing wrist keypoints at the tip of a motion-blur streak instead of true joint center."
+        "Left / Right Mix-Up: Marking 'Left Wrist' based on the screen's left instead of the person's OWN left side.",
+        "Wrong Visibility Flag: Marking a hidden joint (behind the body) as fully visible instead of occluded.",
+        "Blur Slip: Putting a wrist dot at the edge of a blurry trail instead of the real joint center."
       ],
-      bridge: "Mathematical Bridge: Connected kinematic graphs in Euclidean coordinate space."
+      bridge: "Simple Math Link: Simple connected dots in 2D/3D coordinate space."
     },
     {
       id: "rob_track",
       tag: "Temporal Video",
-      title: "4. Video Object Tracking (ID Persistence)",
-      what: "Maintaining one persistent track_id per physical actor across hundreds of frames via keyframes and interpolation so robots forecast velocity and trajectory.",
+      title: "4. Video Object Tracking (Keep Same ID)",
+      what: "Keeping the EXACT same ID number for each moving person or robot across the whole video so AI knows where it is going.",
       edges: [
-        "Track ID Switching (Critical): Worker_04 walks behind a pillar at Frame 50 and emerges at Frame 65 as Worker_19—breaking trajectory continuity.",
-        "Linear Interpolation Drift: Keyframes at Frame 0 and 40 while a robot arm arcs nonlinearly, causing the box to drift off-target at Frame 20.",
-        "Ghosting / After-Images: Boxing blurred camera trails on fast conveyor items."
+        "Track ID Switch (Major): Worker #4 walks behind a pillar at Frame 50 and comes out at Frame 65 as Worker #19.",
+        "Middle-Frame Drift: Putting boxes on Frame 0 and 40 while a robot turns sharply, so the auto-moved box slips off at Frame 20.",
+        "Blurry Trails: Drawing boxes on fast blurry motion trails instead of the real object."
       ],
-      bridge: "Mathematical Bridge: Mirrors inspecting frame-by-frame temporal evolution in COMSOL laminar fluid-flow (.avi) animations."
+      bridge: "Simple Math Link: Just like checking frame-by-frame movement in COMSOL fluid-flow (.avi) videos."
     },
     {
       id: "rob_lidar",
       tag: "3D Spatial Intelligence",
-      title: "5. 3D Cuboids & LiDAR Point Clouds",
-      what: "7-DoF / 9-DoF 3D bounding boxes (x, y, z, l, w, h, yaw) fitted around sparse laser/depth points and projected simultaneously onto 2D RGB camera views.",
+      title: "5. 3D Boxes (Cuboids) & LiDAR Maps",
+      what: "Wrapping a 3D transparent box around laser dots (point clouds) and double-checking it matches the normal 2D camera photo.",
       edges: [
-        "180° Yaw / Heading Flip: Cuboid fits points snugly, but heading arrow points backward—teaching autonomous robots parked carts are reversing!",
-        "Floating / Sunken Ground Plane: Bottom face hovers 15cm above floor z-plane or cuts underground.",
-        "Sparse Distant Clipping: Shrinking a vehicle's 3D cuboid to only its visible front bumper points instead of true physical length, or wrapping LiDAR multipath noise."
+        "180° Backwards Arrow (Yaw Flip): The 3D box fits nicely, but its front arrow points backwards — making the AI think the car is driving in reverse!",
+        "Floating / Sinking Box: Bottom of the box floats in the air or sinks below the floor.",
+        "Too Short Box: Shrinking a car's 3D box to only the front bumper points you can see, instead of its true full length."
       ],
-      bridge: "Mathematical Bridge: 3D MRI volumetric (x, y, z) slicing transfers directly to 3D point-cloud-to-2D camera projection."
+      bridge: "Simple Math Link: Viewing 3D MRI slices from top/side/front prepares you directly for 3D LiDAR boxes!"
     },
     {
       id: "rob_vla",
       tag: "Vision-Language-Action",
-      title: "6. Multimodal Embodied Robotics Labeling",
-      what: "Pairing egocentric robot camera video + depth maps with natural-language task prompts ('Pick up the bruised apple and place in Bin B'), grasp affordances, and action timestamps.",
+      title: "6. Robot Video + Text Instructions",
+      what: "Matching what a robot sees with clear text commands (like 'Pick up the bruised apple and put it in Bin B') and exact start/end times.",
       edges: [
-        "Action Timestamp Slop: Marking grasp_complete 0.8s before gripper fingers physically close and stabilize.",
-        "Spatial Referent Ambiguity: Writing 'pick up the blue box' when three blue boxes exist in frame (must specify 'top-left blue box beside tape dispenser').",
-        "Sensor Desync: RGB camera and depth/IMU stream misaligned by 150ms during turns."
+        "Wrong Action Timing: Marking 'grab finished' almost 1 second before the robot fingers actually close.",
+        "Unclear Text: Writing 'pick up the blue box' when there are 3 blue boxes (say 'top-left blue box next to the tape').",
+        "Out-of-Sync Camera & Sensors: Video image and depth map don't line up in time during turns."
       ],
-      bridge: "Mathematical Bridge: Multi-sensor alignment combining visual geometry with structured telemetry validation."
+      bridge: "Simple Math Link: Connecting visual shapes with clean time-stamped data checks."
     }
   ],
 
