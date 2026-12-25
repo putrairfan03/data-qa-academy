@@ -264,7 +264,7 @@
     ty: Math.max(90, window.innerHeight - 175),
     vx: 0,
     vy: 0,
-    roaming: true,
+    roaming: false,
     dragging: false,
     movedDuringDrag: false,
     dragOffX: 0,
@@ -390,7 +390,14 @@
       qbot.tx = qbot.x;
       qbot.ty = qbot.y;
     } else {
-      pickNewQBotWaypoint();
+      if (qbot.roaming) pickNewQBotWaypoint();
+      else {
+        const sz = getQBotSize();
+        qbot.x = Math.max(12, window.innerWidth - sz.w);
+        qbot.y = Math.max(sz.minY, window.innerHeight - sz.h);
+        qbot.tx = qbot.x;
+        qbot.ty = qbot.y;
+      }
       qbotSay('I\'m back! Ready for QA!', 2500);
     }
   };
