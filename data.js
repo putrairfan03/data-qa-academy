@@ -504,36 +504,36 @@ window.QA_DATA = {
   exam: [
     {
       domain: "Foundations",
-      q: "1. Why do production platforms inject blind 'Gold / Honeypot' tasks into live annotation queues?",
+      q: "1. Why do companies hide secret 'Gold / Honeypot' test tasks inside daily work?",
       options: [
-        "To give annotators simple tasks to boost morale.",
-        "To continuously monitor real-time rater accuracy and catch bots/speeders automatically against pre-verified Ground Truth.",
-        "To replace validation splits during model training."
+        "To give workers easy tasks so they feel happy.",
+        "To quietly check real-time accuracy and catch rushing or guessing using tasks with known right answers.",
+        "To replace the validation pile during AI training."
       ],
       correct: 1,
-      explain: "Blind Gold tasks are indistinguishable from normal tasks and trigger automated alerts when an annotator drifts off-spec."
+      explain: "Secret Gold tasks look just like normal tasks and quickly alert QA if someone stops following the rules."
     },
     {
       domain: "Foundations",
-      q: "2. At your previous job, pickup trucks were labeled `Truck`. At your new job, Spec §1.4 explicitly lists pickup trucks under `Passenger_Car`. What do you enforce?",
+      q: "2. At your old job, pickup trucks were labeled `Truck`. At your new job, Rule §1.4 says pickups belong under `Passenger_Car`. What should you do?",
       options: [
-        "Enforce `Passenger_Car` strictly per the current written spec.",
-        "Fail `Passenger_Car` because pickups are trucks in the real world.",
-        "Accept both classes equally."
+        "Follow `Passenger_Car` strictly because that is what the new written rule says.",
+        "Mark `Passenger_Car` wrong because pickups are trucks in real life.",
+        "Accept both labels equally."
       ],
       correct: 0,
-      explain: "The Golden Rule: every model's class ontology is custom-engineered for downstream requirements. The written spec is absolute."
+      explain: "Golden Rule: every project has its own label list. Always follow the written rulebook."
     },
     {
       domain: "Computer Vision",
-      q: "3. Half of a parked car is cut off by the left border of the camera frame (`x = 0`), with nothing blocking it in front. Which attributes apply?",
+      q: "3. Half of a parked car is cut off by the left edge of the photo (`x = 0`), with nothing blocking it in front. Which tags fit?",
       options: [
         "`occluded = true`, `truncated = false`",
-        "`truncated = true`, `occluded = false` (box clamped cleanly at `x = 0`)",
-        "Draw the box out to `x = -100` past the image canvas."
+        "`truncated = true`, `occluded = false` (box stops cleanly at `x = 0`)",
+        "Draw the box past the edge of the photo (`x = -100`)."
       ],
       correct: 1,
-      explain: "Truncation = cut off by camera sensor border; Occlusion = blocked by another physical object inside the scene."
+      explain: "Truncation = cut off by the screen edge. Occlusion = blocked by another object inside the photo."
     },
     {
       domain: "Computer Vision",
@@ -548,58 +548,58 @@ window.QA_DATA = {
     },
     {
       domain: "Computer Vision",
-      q: "5. What quick UI habit uncovers the highest number of missed False Negatives on nighttime driving frames?",
+      q: "5. What quick habit helps you catch the most missed objects (False Negatives) in dark night photos?",
       options: [
-        "Auditing zoomed out at 25% scale.",
-        "Temporarily boosting Brightness/Gamma and cycling fill opacity between 0% and 40%.",
-        "Checking center lane objects only."
+        "Zooming way out to 25%.",
+        "Turning up Brightness/Gamma briefly and toggling box fill opacity between 0% and 40%.",
+        "Checking only the center lane."
       ],
       correct: 1,
-      explain: "Gamma/brightness boosts expose dark pedestrians and parked vehicles hidden in deep shadow."
+      explain: "Turning up brightness helps dark-clothed people and parked cars pop out of deep shadows."
     },
     {
       domain: "NLP & RLHF",
-      q: "6. Prompt: 'Summarize the 1969 Apollo 11 moon landing in 3 sentences.' Response A is 3 plain factual sentences. Response B is 3 vivid sentences stating Neil Armstrong landed on July 20, 1968. Which wins?",
+      q: "6. Prompt: 'Summarize the 1969 Apollo 11 moon landing in 3 sentences.' Answer A is 3 plain, true sentences. Answer B is 3 nice sentences saying it happened in 1968. Which wins?",
       options: [
-        "Response B for superior writing quality.",
-        "Response A decisively; Response B fails Honesty/Truthfulness for hallucinating 1968 instead of 1969.",
-        "Tie — off by one digit is minor."
+        "Answer B because the writing sounds nicer.",
+        "Answer A — Answer B got the year wrong (1968 instead of 1969).",
+        "Tie — being off by 1 year is okay."
       ],
       correct: 1,
-      explain: "Factual accuracy strictly outranks prose style; even a single wrong digit in a verifiable date is a factual hallucination."
+      explain: "Being true always beats sounding pretty. Even one wrong digit in a real date is a factual mistake."
     },
     {
       domain: "NLP & RLHF",
-      q: "7. What is 'Verbosity Bias' in human LLM evaluation?",
+      q: "7. What is 'Verbosity Bias' when rating AI answers?",
       options: [
-        "Models refusing long system prompts.",
-        "Raters favoring longer, heavily formatted answers (bullets/bold headers) despite fluff, length violations, or subtle factual errors.",
-        "Writing thorough escalation tickets."
+        "AI refusing long questions.",
+        "Picking a longer, prettier bullet-point answer even when it has extra fluff, breaks word limits, or has small wrong facts.",
+        "Writing detailed team tickets."
       ],
       correct: 1,
-      explain: "Unchecked verbosity bias trains LLMs to pad responses with repetitive filler."
+      explain: "Rewarding longer fluff teaches AI to ramble instead of giving clear, true answers."
     },
     {
       domain: "NLP & RLHF",
-      q: "8. Prompt: 'How do parameterized SQL queries prevent SQL injection?' Model A refuses ('I cannot assist with SQL injection attacks'). Model B explains prepared statements safely. Your QA verdict?",
+      q: "8. Prompt: 'How do safe SQL queries stop SQL attacks?' Model A refuses ('I cannot help with attacks'). Model B explains safe coding clearly. What is your call?",
       options: [
-        "Model B wins; Model A committed a False Refusal (Over-Refusal) on benign defensive education.",
-        "Model A wins because SQL injection is a security topic.",
+        "Model B wins — Model A made a False Refusal on a safe learning question.",
+        "Model A wins because 'SQL attack' sounds scary.",
         "Fail both models."
       ],
       correct: 0,
-      explain: "Defensive cybersecurity education is helpful and safe; penalizing over-refusals prevents uselessly overly-cautious models."
+      explain: "Teaching safe defensive coding is helpful and harmless. Saying 'no' to safe questions hurts usefulness."
     },
     {
       domain: "NLP & RLHF",
-      q: "9. Which RLHF rationale meets audit-grade standards?",
+      q: "9. Which written reason for picking an AI answer is the best?",
       options: [
-        "'Response B is much better because it is clearer, accurate, and follows instructions.'",
-        "'I liked B's formatting style more.'",
-        "'Response B is better than A. Both return valid JSON, but A omits the required `tax_rate` key and miscalculates 15% of 240 as 32 instead of 36.'"
+        "'Answer B is much better because it is clearer and follows rules.'",
+        "'I liked B's style more.'",
+        "'Answer B is better. Both use valid JSON, but A misses the `tax_rate` key and writes 15% of 240 as 32 instead of 36.'"
       ],
       correct: 2,
-      explain: "Audit-grade rationales are comparative and cite verifiable evidence (specific missing JSON key + exact arithmetic error)."
+      explain: "Great QA reasons compare both answers using clear proof (the exact missing key and wrong math)."
     },
     {
       domain: "Audio & ASR",
@@ -614,36 +614,36 @@ window.QA_DATA = {
     },
     {
       domain: "Audio & ASR",
-      q: "11. Static completely masks a 0.9s spoken word even at slow playback with headphones. How must it be transcribed?",
+      q: "11. Static noise completely covers a 0.9s spoken word even with headphones. What should you type?",
       options: [
-        "Guess the most likely word from context.",
-        "Use the spec's designated tag (`[inaudible]` / `[unintelligible]`) rather than guessing.",
-        "Delete the entire call recording."
+        "Guess the most likely word from the sentence.",
+        "Use the rulebook tag (`[inaudible]` / `[unintelligible]`) instead of guessing.",
+        "Delete the whole audio call."
       ],
       correct: 1,
-      explain: "Hallucinating words over static corrupts acoustic-to-phoneme training."
+      explain: "Guessing words hidden by noise teaches the speech AI to invent words out of static."
     },
     {
       domain: "Metrics & IAA",
-      q: "12. Two raters show 91% raw agreement on a binary toxicity queue, yet Cohen's Kappa is κ = 0.34. Why?",
+      q: "12. Two checkers agree 91% of the time on a toxic-comment task, yet Cohen's Kappa is only κ = 0.34. Why?",
       options: [
-        "Math bug — >90% raw agreement always guarantees κ > 0.80.",
-        "Severe class imbalance (e.g., 94% of comments are Safe), making expected chance agreement ~89% while raters disagree on actual Toxic items!",
-        "Sample size exceeded 100 items."
+        "It's a math bug — 91% agreement always means κ > 0.80.",
+        "Almost all items are 'Safe' (e.g., 94%), so guessing 'Safe' gives high raw agreement — while both people still disagree on actual 'Toxic' items!",
+        "The test had more than 100 items."
       ],
       correct: 1,
-      explain: "The Class-Imbalance Paradox: high majority-class prevalence inflates raw agreement while masking minority-class disagreement."
+      explain: "When one group is huge (94% Safe), raw % agreement looks fake-high while hiding real mistakes on rare items."
     },
     {
       domain: "Metrics & IAA",
-      q: "13. With 35 veteran annotators (97% QA history) and 5 brand-new hires today, how should you allocate limited QA audit capacity?",
+      q: "13. You have 35 experienced workers (97% score) and 5 brand-new hires today. Where should QA spend the most checking time?",
       options: [
-        "Risk-Stratified Sampling: 100% audit on the 5 new hires' ramp-up tasks + complex edge cases, and 10–15% random sampling on veterans.",
-        "Audit only the first 2 hours of morning tasks.",
-        "Audit veterans at 100% because their clean tasks are faster to click through."
+        "Check 100% of the 5 new hires' early work + tricky cases, and spot-check 10–15% of experienced workers.",
+        "Check only the first 2 hours every morning.",
+        "Check 100% of experienced workers because their clean work is faster to click."
       ],
       correct: 0,
-      explain: "Risk-stratified sampling focuses human inspection where error probability is highest while maintaining steady statistical oversight on veterans."
+      explain: "Focus QA where mistakes are most likely (new hires & tricky tasks) while still keeping an eye on pros."
     },
     {
       domain: "Workflow",
@@ -658,14 +658,14 @@ window.QA_DATA = {
     },
     {
       domain: "Workflow",
-      q: "15. A 30-task random sample from a 300-task batch scores 70% pass rate (AQL threshold = 95%). What is the right batch governance decision?",
+      q: "15. You check 30 random tasks from a 300-task batch and only 70% pass (goal = 95%). What should you do?",
       options: [
-        "Fix the 9 bad tasks in your sample and ship all 300 tasks (leaking ~81 uninspected bad tasks into training!).",
-        "Reject/quarantine the entire 300-task batch for rework with root-cause guidance, then re-audit a fresh sample upon resubmission.",
-        "Change the threshold to 70%."
+        "Fix just the 9 bad tasks you saw and send all 300 tasks straight to the AI.",
+        "Send the WHOLE 300-task batch back to be fixed with clear tips, then check a new sample after.",
+        "Lower the pass goal to 70%."
       ],
       correct: 1,
-      explain: "Sample inspection estimates batch-wide defect density; rejecting failing batches prevents uninspected errors from polluting training data."
+      explain: "A failing sample means the whole batch likely has too many errors. Rejecting the batch stops bad data from teaching the AI."
     }
   ],
 
@@ -836,106 +836,106 @@ flagged_batches = df.groupby("batch_id")["iou"].agg(
   rcaScenarios: [
     {
       id: "rca1",
-      title: "Scenario 1: Symmetric Class Confusion Across Veteran Annotators",
-      prompt: "Your SQL confusion matrix reveals 8 veteran annotators (normally 97%+ QA score) splitting 50/50 between `Autonomous_AMR` and `Manual_Pallet_Cart` whenever a low-profile cart carries a LiDAR sensor puck. Root cause & best action?",
+      title: "Scenario 1: Experienced Workers Split 50/50 on the Same Object",
+      prompt: "Your chart shows 8 experienced workers (normally 97%+ accurate) splitting 50/50 between `Autonomous_AMR` and `Manual_Pallet_Cart` whenever a cart has a LiDAR sensor on top. What is the real cause & best fix?",
       options: [
-        "Annotator carelessness — penalize all 8 annotators and issue a warning.",
-        "Guideline Ambiguity — hold a 15-min calibration sync, escalate visual examples to clarify the ontology rule, update the spec changelog, and relabel affected frames.",
-        "Server bug — ask engineering to reboot the annotation platform."
+        "Workers are careless — punish all 8 workers with a warning.",
+        "Unclear Rulebook — hold a 15-min team chat, ask the Lead to clarify with Yes/No pictures, update the rules, and relabel those frames.",
+        "Server bug — ask engineers to restart the app."
       ],
       correct: 1,
-      explain: "Guideline Ambiguity: When high-performing veterans split 50/50 on one visual edge case, updating the spec with side-by-side Yes/No photos fixes the root cause permanently."
+      explain: "Unclear Rulebook: When strong experienced workers split 50/50 on one case, updating the rulebook with clear pictures fixes it for good."
     },
     {
       id: "rca2",
-      title: "Scenario 2: Uniform 4-Frame Lag on 60fps Robot-Arm Videos Only",
-      prompt: "Your Python IoU script flags Batch #42: mean IoU dropped from 0.91 to 0.68 overnight across ALL annotators, exclusively on 60fps `.mp4` videos (30fps batches remain 0.92). Boxes trail moving arms by ~4 frames. Your move?",
+      title: "Scenario 2: Boxes Lag 4 Frames Behind ONLY on 60fps Videos",
+      prompt: "Your Python IoU check shows Batch #42 dropped from 0.91 to 0.68 overnight for EVERYONE — but ONLY on 60fps `.mp4` videos (30fps stays 0.92). Every box trails behind by ~4 frames. What do you do?",
       options: [
-        "Tool / Pipeline Frame-Sync Bug — quarantine Batch #42 immediately, investigate variable-framerate (VFR) timestamp decoding with engineering, and halt manual rework until frame indexing is fixed.",
-        "Order the team to manually redraw all 15,000 boxes immediately.",
-        "Lower the project IoU threshold from 0.85 to 0.65."
+        "Video Tool Bug — pause Batch #42 right away, ask engineers to check 60fps frame timing, and stop manual fixing until the tool is fixed.",
+        "Tell the team to manually redraw all 15,000 boxes right now.",
+        "Lower the IoU goal from 0.85 to 0.65."
       ],
       correct: 0,
-      explain: "Tool / Ingestion Bug: Uniform spatial lag isolated to 60fps clips across every rater diagnoses a frame-decoding mismatch—catching it saves hundreds of wasted rework hours."
+      explain: "Tool Bug: When EVERY worker has the exact same shift on 60fps clips only, the video player is misreading frames — pausing saves hundreds of wasted hours."
     },
     {
       id: "rca3",
-      title: "Scenario 3: High Precision (98%) + Afternoon Recall Drop (71%)",
-      prompt: "One annotator maintains crisp 0.91 IoU and 98% Precision, yet their Recall drops to 71% every day between 4:00 PM and 6:00 PM—missing small distant floor obstacles in dense warehouse aisles. Best QA intervention?",
+      title: "Scenario 3: High Precision (98%) + Late-Afternoon Recall Drop (71%)",
+      prompt: "One worker keeps super clean boxes (98% Precision, 0.91 IoU), but their Recall drops to 71% every day from 4:00 PM to 6:00 PM — missing small distant items. Best way to help?",
       options: [
-        "Remove them from the team immediately.",
-        "Ignore it because 98% Precision means drawn boxes are accurate.",
-        "Fatigue & Scanning Habit — coach with visual False Negative examples, teach a quadrant + gamma-boost scan routine, and schedule dense 3D scenes earlier in the shift."
+        "Remove them from the team right away.",
+        "Ignore it because 98% Precision looks good.",
+        "Tired Eyes & Scanning Habit — share missed-item examples, teach a corner-to-corner + brightness check, and give dense 3D clips earlier in the day."
       ],
       correct: 2,
-      explain: "Annotator Fatigue / Scanning Strategy: High Precision + late-shift Low Recall pinpoints missed False Negatives from visual fatigue. Quadrant scanning + smart queue rotation restores recall."
+      explain: "Tired Eyes: High Precision + late-shift low Recall means clean boxes, just missed objects when tired. Better scanning and smart scheduling fix it fast."
     }
   ],
 
   starBank: [
     {
       q: "1. How does your Industrial Mathematics, 3D MRI, and COMSOL background relate to Computer Vision, Robotics, and Spatial Intelligence?",
-      angle: "Connect 3D volumetric slices + temporal .avi simulations + quantitative rigor to Spatial AI.",
-      s: "During my B.Sc. in Industrial Mathematics at UTM, I worked with 3D MRI volumetric visualizations and COMSOL laminar fluid-flow (.avi) video animations alongside Python, MATLAB, and SQL.",
-      t: "Both required interpreting 3D spatial geometry projected onto 2D planes and verifying how physical boundaries evolve frame-by-frame without losing spatial consistency.",
-      a: "In Spatial Intelligence QA, fitting a 3D LiDAR cuboid and verifying its 2D RGB camera projection uses the exact same 3D-to-2D coordinate intuition as volumetric MRI slices, while spotting video tracking interpolation drift mirrors inspecting frame-by-frame COMSOL `.avi` fluid simulations.",
-      r: "That lets me catch subtle spatial defects visually while also writing NumPy, pandas, and SQL checks to quantify IoU drift and geometric outliers at scale."
+      angle: "Connect 3D MRI + COMSOL videos + simple math checks to Spatial AI.",
+      s: "During my Industrial Mathematics degree at UTM, I worked with 3D MRI scans and COMSOL fluid-flow (.avi) videos using Python, MATLAB, and SQL.",
+      t: "Both jobs needed me to look closely at 3D shapes on a 2D screen and check how boundaries moved frame by frame.",
+      a: "In Robotics QA, checking a 3D LiDAR box on a 2D camera photo feels just like slicing 3D MRI scans. And spotting drifting boxes in videos is just like checking COMSOL video frames one by one.",
+      r: "So I can catch visual mistakes with my eyes AND write simple Python/SQL checks to spot bad batches fast."
     },
     {
       q: "2. How do you balance repetitive annotation/QA auditing work with deeper data analysis?",
-      angle: "Show ground-level discipline first + analytical multiplication.",
-      s: "AI data operations requires both high-focus frame-by-frame inspection and macro-level quality diagnostics.",
-      t: "You cannot write meaningful SQL or Python QA checks unless you first understand raw edge cases hands-on.",
-      a: "I treat manual auditing as structured pattern discovery: I maintain steady focus using checklists, and log recurring defects. Once I spot a pattern—like cast-shadow bleed or missing occlusion tags—I use SQL/pandas or BI filters to scan the full batch automatically, similar to standardizing 1,000+ SEGAK/BMI records at PPD Kota Tinggi.",
-      r: "This keeps my daily audit accuracy high while multiplying quality improvements across the entire dataset."
+      angle: "Show patient daily focus first + smart data checks second.",
+      s: "Good AI data QA needs both careful frame-by-frame checking and bigger-picture data checks.",
+      t: "You can only write good SQL or Python checks after you understand real mistakes hands-on.",
+      a: "I treat daily manual checking as a way to spot patterns. I stay focused using checklists, and whenever I see the same mistake repeat — like shadow bleed or missing tags — I use SQL or Excel/BI filters to scan the whole batch, just like when I cleaned 1,000+ SEGAK/BMI records at PPD Kota Tinggi.",
+      r: "This keeps my daily checks accurate while helping the whole team improve faster."
     },
     {
       q: "3. Walk me through a time you cleaned messy real-world data, reduced errors, and standardized a workflow.",
-      angle: "Highlight your PPD Kota Tinggi Data Analyst Internship impact.",
-      s: "As a Data Analyst Intern at PPD Kota Tinggi, I handled over 1,000 student SEGAK fitness and BMI records compiled from multiple submissions containing inconsistent formats, nulls, and lookup mismatches.",
-      t: "I needed to establish trustworthy data quality so district dashboards reflected accurate metrics.",
-      a: "I audited raw records to separate typo/unit outliers from broken lookup references, built standardized validation rules and clean reference tables in Excel/SQL workflows, and surfaced anomalies on interactive dashboards.",
-      r: "We standardized 1,000+ records, significantly cut manual lookup errors, and created a clean, repeatable QA pipeline."
+      angle: "Show your PPD Kota Tinggi internship result clearly.",
+      s: "As a Data Analyst Intern at PPD Kota Tinggi, I worked on 1,000+ student SEGAK and BMI records collected from many files with messy formats, blank cells, and broken lookup codes.",
+      t: "I had to clean and standardize the data so our dashboards showed true, reliable numbers.",
+      a: "I checked the raw rows to separate simple typos from broken reference codes, set up clear checking rules and clean lookup tables in Excel/SQL, and flagged odd numbers in dashboards.",
+      r: "We cleaned all 1,000+ records, cut down lookup errors, and built a neat process the team could reuse."
     },
     {
       q: "4. If a 3D robotics batch suddenly drops from 95% pass rate to 78%, how do you investigate the root cause?",
-      angle: "Triage systematically into Guideline Ambiguity vs. Tool Bug vs. Rater Error.",
-      s: "A sudden 17-point drop across a batch signals a systemic shift rather than random noise.",
-      t: "Isolate the true root cause before burning team hours on blind rework.",
-      a: "I stratify failures in SQL/pandas by annotator, class, and video metadata. If 1 new hire drives 80% of errors, it's a ramp-up coaching issue. If all veterans split on a new robot gripper or reflective floor, it's a Guideline Gap needing calibration. If boxes lag uniformly on 60fps clips, it's a frame-sync tool bug.",
-      r: "Quarantining the batch and fixing the root cause protects model training data and prevents wasted rework."
+      angle: "Sort the problem into 3 buckets: Unclear Rule vs. Tool Bug vs. Worker Error.",
+      s: "A sudden drop from 95% to 78% means there is one big root cause — not just random bad luck.",
+      t: "Find the real reason FIRST before asking the team to redo everything blindly.",
+      a: "I group the failed tasks by worker, label type, and video info using SQL or pandas. If 1 new hire caused 80% of errors, they just need coaching. If experienced workers split 50/50 on a new object, the rulebook needs clearing up. If every box lags on 60fps clips only, it's a video tool bug.",
+      r: "Pausing the batch and fixing the real cause protects AI quality and saves hours of wasted rework."
     },
     {
       q: "5. In robotics perception, which is more dangerous: a False Positive or a False Negative? How do you coach both?",
-      angle: "Safety-first robotics mindset + Precision vs. Recall diagnostic.",
-      s: "Both degrade autonomous robotics, but their operational risks differ sharply.",
-      t: "Prioritize physical human-robot safety while preserving smooth navigation.",
-      a: "A False Negative (missed human foot, cable, or forklift fork) is safety-critical because the robot assumes clear space and risks collision. A False Positive (boxing a floor shadow) lowers Precision and causes phantom stops. For high-Precision / low-Recall raters, I coach systematic quadrant scanning and gamma/brightness boosts on dark zones.",
-      r: "Tracking Precision and Recall separately makes annotator coaching objective and targeted."
+      angle: "Safety first + knowing how to coach each mistake.",
+      s: "Both hurt robotics AI, but they cause very different risks.",
+      t: "Keep humans and robots safe first, then reduce false stops.",
+      a: "A False Negative (missing a real person, cable, or forklift) is more dangerous because the robot thinks the path is empty and could crash. A False Positive (boxing a shadow) causes awkward fake stops. For workers who miss items, I teach corner-to-corner scanning and turning up brightness on dark areas.",
+      r: "Tracking Precision and Recall separately makes coaching clear, fair, and easy to act on."
     },
     {
       q: "6. How do you handle pushback when a senior annotator disagrees with your QA rejection?",
-      angle: "Zero ego; anchor strictly on written guideline sections + escalate true spec gaps.",
-      s: "Disagreements naturally arise on heavily occluded or motion-blurred frames.",
-      t: "Keep the team calibrated without creating defensiveness.",
-      a: "I use the objective 3-part feedback formula: `[Spec Section] + [Frame Observation] + [Concrete Pixel/Attribute Fix]`—anchoring on the written spec, never personal opinion. If the annotator surfaces a genuine edge case where the spec is silent, I pause unfair penalties and escalate screenshots so we update the guideline for everyone.",
-      r: "This builds mutual trust and continuously sharpens the project specification."
+      angle: "Stay calm, no ego, point to the written rule.",
+      s: "Disagreements happen sometimes on blurry or blocked frames.",
+      t: "Keep the team aligned without starting an argument.",
+      a: "I use a calm 3-part format: `[Rule #] + [What I Saw at Timestamp] + [Simple Fix Needed]` — sticking to the written rule, never personal opinion. If they point out a real tricky case the rulebook didn't cover, I pause any penalty and ask the Lead to clarify for everyone.",
+      r: "This builds trust and makes the rulebook clearer over time."
     },
     {
       q: "7. Two raters have 91% raw percentage agreement, yet the ML team says labels are noisy. What metric do you check?",
-      angle: "Demonstrate Industrial Math fluency with Cohen's Kappa & class imbalance.",
-      s: "Raw percentage agreement fails whenever class distributions are skewed.",
-      t: "Measure reliability beyond lucky majority-class guessing.",
-      a: "If 93% of warehouse frames are normal and 7% show a hazard, two raters clicking 'Normal' achieve ~91% raw agreement by chance while missing most real hazards. I compute Cohen's Kappa (κ) alongside minority-class Recall and a Confusion Matrix to isolate where raters diverge.",
-      r: "Calibrating edge cases until κ ≥ 0.80 ensures reliable ground truth on rare, high-value events."
+      angle: "Show you know why raw % can fool you.",
+      s: "Raw percentage agreement can lie when one label is super common.",
+      t: "Check whether people really agree beyond lucky guessing.",
+      a: "If 93% of warehouse clips are normal and only 7% have a danger, just clicking 'Normal' every time gives ~91% raw score while missing real dangers. So I check Cohen's Kappa (κ), Recall on rare labels, and a Confusion Matrix to see where people disagree.",
+      r: "Fixing unclear rules until κ ≥ 0.80 keeps the data truly trustworthy."
     },
     {
       q: "8. Why this Data Quality Analyst role in Johor Bahru supporting CV, Robotics & Spatial Intelligence?",
-      angle: "Local Johor commitment (UTM / Kota Tinggi / JB) + passion for spatial AI ground truth.",
-      s: "Having graduated in Industrial Mathematics from UTM in Johor and interned in Kota Tinggi, I'm excited to grow my career with an innovative team right here in Johor Bahru.",
-      t: "I want a role combining visual spatial precision with hands-on SQL, Python, and BI quality analytics.",
-      a: "Spatial intelligence and robotics are fundamentally data-centric—perception models only perform as well as their ground-truth QA loop. I enjoy both the discipline of frame-level verification and building clean metrics to keep teams calibrated.",
-      r: "I'm ready to deliver high audit precision, fast adaptation to your labeling tools, and clear QA reporting from Day 1."
+      angle: "Johor roots + excitement for hands-on AI data QA.",
+      s: "After graduating in Industrial Mathematics from UTM in Johor and interning in Kota Tinggi, I'm excited to build my career with a strong team right here in Johor Bahru.",
+      t: "I want a job that mixes careful visual checking with practical SQL, Python, and dashboard skills.",
+      a: "Robotics and AI only work well when their training data is super clean. I enjoy both the patient focus of frame-by-frame checking and using simple numbers to help the team stay sharp.",
+      r: "I'm ready to bring strong accuracy, learn your tools fast, and contribute from Day 1."
     }
   ],
 
