@@ -2469,44 +2469,112 @@
       ctx.fillStyle = '#dfc4aa'; ctx.font = '11px sans-serif';
       ctx.fillText(fix ? 'Split into 2 separate Track IDs' : 'Never wrap 2 people in 1 group box', 88, 286);
 
-      // Right: 3D LiDAR Top-Down BEV — White Delivery Van 180° Yaw Flip
+      // Right: Top-Down View (Like a Drone) — Clear White Delivery Van + Front/Back Heading Arrow
       ctx.fillStyle = '#34d399'; ctx.font = 'bold 11px monospace';
-      ctx.fillText('LiDAR BEV (TOP-DOWN) • HEADING YAW', 382, 26);
-      // Grid
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)'; ctx.lineWidth = 1;
+      ctx.fillText('TOP-DOWN VIEW (LIKE A DRONE) • VAN DIRECTION', 376, 26);
+      // Subtle Ground Grid
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.12)'; ctx.lineWidth = 1;
       for (let gx = 380; gx < 710; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 40); ctx.lineTo(gx, 320); ctx.stroke(); }
       for (let gy = 50; gy < 320; gy += 32) { ctx.beginPath(); ctx.moveTo(375, gy); ctx.lineTo(710, gy); ctx.stroke(); }
-      // Dock label at top
-      ctx.fillStyle = '#784d33'; ctx.fillRect(462, 48, 160, 20);
-      ctx.fillStyle = '#fdf4ea'; ctx.font = 'bold 10px monospace'; ctx.fillText('▲ LOADING DOCK (FRONT)', 475, 62);
-      // Point cloud dots around van
-      ctx.fillStyle = '#fbbf24';
-      for (let i = 0; i < 42; i++) {
-        const px = 498 + ((i * 29) % 88);
-        const py = 128 + ((i * 17) % 128);
-        ctx.fillRect(px, py, 2.5, 2.5);
-      }
-      // Van cuboid outline
-      ctx.strokeStyle = fix ? '#34d399' : '#fb7185'; ctx.lineWidth = 3;
-      ctx.strokeRect(496, 126, 92, 134);
-      // Cab windshield indicator at TOP (toward dock)
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(508, 132, 68, 14);
-      ctx.fillStyle = '#fdf4ea'; ctx.font = 'bold 9px monospace'; ctx.fillText('CAB', 532, 142);
 
-      // Yaw Heading Arrow (WRONG = pointing DOWN toward camera, FIXED = pointing UP toward dock!)
+      // Loading Dock at top
+      ctx.fillStyle = '#784d33'; ctx.fillRect(452, 42, 180, 22);
+      ctx.fillStyle = '#fdf4ea'; ctx.font = 'bold 10px monospace';
+      ctx.fillText('▲ LOADING DOCK (VAN FACES UP)', 460, 57);
+
+      // --- Clearly recognizable top-down WHITE DELIVERY VAN ---
+      const vx = 502, vy = 116, vw = 80, vh = 136;
+
+      // Subtle glowing headlight beams pointing UP (front)
+      const beam = ctx.createLinearGradient(0, vy - 28, 0, vy);
+      beam.addColorStop(0, 'rgba(253, 224, 71, 0)');
+      beam.addColorStop(1, 'rgba(253, 224, 71, 0.34)');
+      ctx.fillStyle = beam;
+      ctx.beginPath(); ctx.moveTo(vx + 6, vy); ctx.lineTo(vx - 6, vy - 28); ctx.lineTo(vx + 28, vy - 28); ctx.lineTo(vx + 22, vy); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(vx + vw - 22, vy); ctx.lineTo(vx + vw - 28, vy - 28); ctx.lineTo(vx + vw + 6, vy - 28); ctx.lineTo(vx + vw - 6, vy); ctx.fill();
+
+      // 4 black tires peeking out on left & right
+      ctx.fillStyle = '#0c0603';
+      ctx.fillRect(vx - 6, vy + 22, 7, 24);
+      ctx.fillRect(vx + vw - 1, vy + 22, 7, 24);
+      ctx.fillRect(vx - 6, vy + 94, 7, 24);
+      ctx.fillRect(vx + vw - 1, vy + 94, 7, 24);
+
+      // Side mirrors (front cab sides)
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(vx - 11, vy + 36, 11, 6);
+      ctx.fillRect(vx + vw, vy + 36, 11, 6);
+
+      // White van main body + rounded front hood
+      ctx.fillStyle = '#f1f5f9';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(vx, vy, vw, vh, [18, 18, 8, 8]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Front hood seam & yellow headlights
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(vx + 6, vy + 6, vw - 12, 16);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(vx + 6, vy + 2, 18, 6);
+      ctx.fillRect(vx + vw - 24, vy + 2, 18, 6);
+
+      // Front blue windshield
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.roundRect(vx + 9, vy + 24, vw - 18, 19, 4);
+      ctx.fill();
+
+      // Roof separation line (cab vs cargo box) + subtle roof ribs
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(vx + 4, vy + 54); ctx.lineTo(vx + vw - 4, vy + 54); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = 'bold 9px sans-serif';
+      ctx.fillText('DELIVERY', vx + 18, vy + 86);
+      ctx.fillText('VAN', vx + 29, vy + 98);
+
+      // Rear red brake lights (BACK end at bottom!)
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(vx + 6, vy + vh - 6, 18, 6);
+      ctx.fillRect(vx + vw - 24, vy + vh - 6, 18, 6);
+
+      // Outer LiDAR 3D Box outline + subtle laser edge dots
+      ctx.strokeStyle = fix ? '#34d399' : '#fb7185';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(vx - 12, vy - 8, vw + 24, vh + 16);
+      ctx.fillStyle = '#fbbf24';
+      for (let i = 0; i < 16; i++) {
+        ctx.fillRect(vx - 10 + (i * 6.4), vy - 5, 2.5, 2.5);
+        ctx.fillRect(vx - 10 + (i * 6.4), vy + vh + 3, 2.5, 2.5);
+      }
+
+      // Clear FRONT / BACK tags
+      ctx.fillStyle = '#fef08a'; ctx.font = 'bold 10px monospace';
+      ctx.fillText('FRONT (Lights)', vx + vw + 16, vy + 16);
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText('BACK (Red)', vx + vw + 16, vy + vh - 4);
+
+      // Bold Heading Direction Arrow (WRONG = points DOWN to Back, FIXED = points UP to Front!)
       ctx.save();
       ctx.strokeStyle = fix ? '#34d399' : '#fb7185';
       ctx.fillStyle = fix ? '#34d399' : '#fb7185';
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 6;
       ctx.beginPath();
       if (fix) {
-        ctx.moveTo(542, 224); ctx.lineTo(542, 96); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(542, 84); ctx.lineTo(530, 108); ctx.lineTo(554, 108); ctx.closePath(); ctx.fill();
-        ctx.font = 'bold 11px monospace'; ctx.fillText('✓ YAW CORRECT (+180°)', 468, 294);
+        ctx.moveTo(542, 224); ctx.lineTo(542, 88); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(542, 72); ctx.lineTo(528, 98); ctx.lineTo(556, 98); ctx.closePath(); ctx.fill();
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText('✓ RIGHT! Arrow points to FRONT', 428, 294);
+        ctx.fillStyle = '#dfc4aa'; ctx.font = '10.5px sans-serif';
+        ctx.fillText('Rotated +180° to match headlights & dock', 435, 314);
       } else {
-        ctx.moveTo(542, 162); ctx.lineTo(542, 282); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(542, 294); ctx.lineTo(530, 270); ctx.lineTo(554, 270); ctx.closePath(); ctx.fill();
-        ctx.font = 'bold 11px monospace'; ctx.fillText('⚠ FLIPPED 180° BACKWARDS!', 455, 316);
+        ctx.moveTo(542, 146); ctx.lineTo(542, 272); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(542, 286); ctx.lineTo(528, 260); ctx.lineTo(556, 260); ctx.closePath(); ctx.fill();
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText('✗ WRONG! Arrow points to BACK!', 425, 304);
+        ctx.fillStyle = '#dfc4aa'; ctx.font = '10.5px sans-serif';
+        ctx.fillText('AI thinks this van is facing backwards (180° flip)', 412, 322);
       }
       ctx.restore();
     }
